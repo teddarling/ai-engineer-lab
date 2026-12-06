@@ -46,7 +46,7 @@ The repo includes an [`AGENTS.md`](./AGENTS.md) file with shared instructions fo
 
 ## Contributing
 
-Work in a feature branch created from `develop`, and merge it back into `develop`. `main` is for releases only. See [`AGENTS.md`](./AGENTS.md#git-workflow) for details.
+Each course module or chapter has its own branch (for example, `module/01-first-model` or `chapter/01-02-streaming`). Check out a branch to see the code at that point in the course. These branches are created from `develop` and merged back into it. `main` is for releases only. See [`AGENTS.md`](./AGENTS.md#git-workflow) for details.
 
 ## Where this leads
 

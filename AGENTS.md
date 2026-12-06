@@ -31,8 +31,12 @@ Step 1 of a free AI engineering course in TypeScript. Everything runs in the bro
 ## Git workflow
 
 - `main` is the release branch. `develop` is the integration branch.
-- Do all work in a feature branch created from `develop`, named `feature/<short-description>` (or `fix/<short-description>` for bug fixes).
-- Merge feature branches into `develop`. Never commit or push directly to `main` or `develop`.
+- Instead of feature branches, work happens in **course branches**. Each one matches a module or chapter of the course:
+  - `module/<nn>-<short-name>` for a whole module (for example, `module/01-first-model`)
+  - `chapter/<nn>-<nn>-<short-name>` for a chapter inside a module (for example, `chapter/01-02-streaming`)
+- Create course branches from `develop` and merge them back into `develop`. Never commit or push directly to `main` or `develop`.
+- Keep course branches after merging. Learners check them out to see the code at that point in the course.
+- Each branch should contain only what its chapter or module teaches, so the diff can be used as a lesson.
 - Before merging, make sure lint, format check, typecheck, and tests pass.
 
 ## Commands
