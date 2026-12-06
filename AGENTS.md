@@ -14,6 +14,7 @@ Step 1 of a free AI engineering course in TypeScript. Everything runs in the bro
 - **Tailwind CSS 4 + shadcn/ui**: shared components live in the `ui` package (`packages/ui`). Add shadcn components there, not inside individual apps.
 - **Hugging Face Transformers.js** (`@huggingface/transformers`) for in-browser inference (WebGPU, falling back to WASM)
 - **PGlite** (`@electric-sql/pglite`), the browser build, for local Postgres storage (IndexedDB-backed)
+- **Drizzle ORM v1 RC** (`drizzle-orm` + `drizzle-kit`) for schema, queries, and migrations on top of PGlite. Install with the `@rc` tag, because npm's `latest` tag still points to 0.x. Don't mix in 0.x APIs or docs.
 - **Zod 4** for validating model output, tool inputs, and data at boundaries
 - **Vitest** for unit tests, **Playwright** for end-to-end tests
 - **oxlint** for linting, **oxfmt** for formatting. Don't add ESLint or Prettier.

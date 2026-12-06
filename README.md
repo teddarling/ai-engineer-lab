@@ -29,6 +29,7 @@ This repo is Step 1 of a free course on AI engineering. You start with a small m
 | UI | [Tailwind CSS](https://tailwindcss.com) + [shadcn/ui](https://ui.shadcn.com), in a shared `ui` package | 4.3 / 4.24 |
 | AI models | [Hugging Face Transformers.js](https://huggingface.co/docs/transformers.js) running 1B to 3B models in the browser | 4.3 |
 | Database | [PGlite](https://pglite.dev), Postgres running in the browser | 0.6 |
+| ORM | [Drizzle ORM](https://orm.drizzle.team) + Drizzle Kit, on top of PGlite | 1.0 RC |
 | Validation | [Zod](https://zod.dev) | 4.6 |
 | Unit tests | [Vitest](https://vitest.dev) | 5.1 |
 | E2E tests | [Playwright](https://playwright.dev) | 1.65 |
