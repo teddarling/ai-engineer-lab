@@ -21,9 +21,19 @@ This repo is Step 1 of a free course on AI engineering. You start with a small m
 
 ## Tech stack
 
-- **TypeScript**
-- **React Router 8** in SPA mode (no SSR), with static prerendering for some routes where it helps
-- **In-browser models** with 1B to 3B parameters
+| Area | Tool | Version |
+| --- | --- | --- |
+| Language | [TypeScript](https://www.typescriptlang.org) | 7.0 |
+| App framework | [React Router](https://reactrouter.com) in SPA mode (no SSR), with static prerendering for some routes | 8.5 |
+| Monorepo | [Turborepo](https://turborepo.com) | 2.11 |
+| UI | [Tailwind CSS](https://tailwindcss.com) + [shadcn/ui](https://ui.shadcn.com), in a shared `ui` package | 4.3 / 4.24 |
+| AI models | [Hugging Face Transformers.js](https://huggingface.co/docs/transformers.js) running 1B to 3B models in the browser | 4.3 |
+| Database | [PGlite](https://pglite.dev), Postgres running in the browser | 0.6 |
+| Validation | [Zod](https://zod.dev) | 4.6 |
+| Unit tests | [Vitest](https://vitest.dev) | 5.1 |
+| E2E tests | [Playwright](https://playwright.dev) | 1.65 |
+| Linting | [oxlint](https://oxc.rs) | 1.96 |
+| Formatting | [oxfmt](https://oxc.rs) | 0.81 |
 
 ## Getting started
 
@@ -31,7 +41,11 @@ This repo is Step 1 of a free course on AI engineering. You start with a small m
 
 ## Working with AI coding assistants
 
-The repo includes an [`AGENTS.md`](./AGENTS.md) file with shared instructions for AI coding tools such as Codex, Cursor, Gemini, and Copilot. Claude Code reads [`CLAUDE.md`](./CLAUDE.md), which loads `AGENTS.md`, so every tool follows the same instructions.
+The repo includes an [`AGENTS.md`](./AGENTS.md) file with shared instructions for AI coding tools such as Codex, Cursor, Gemini, and Copilot. [`CLAUDE.md`](./CLAUDE.md) just points Claude Code to `AGENTS.md`, so every tool follows the same instructions.
+
+## Contributing
+
+Work in a feature branch created from `develop`, and merge it back into `develop`. `main` is for releases only. See [`AGENTS.md`](./AGENTS.md#git-workflow) for details.
 
 ## Where this leads
 
