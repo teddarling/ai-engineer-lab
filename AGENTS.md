@@ -30,7 +30,7 @@ The course builds one app, the **Creator Workbench**. It takes a creator's brief
 - **No API keys or paid services.** Don't add code that needs secrets or cloud LLM APIs.
 - **No Python.** Everything is TypeScript/JavaScript.
 - **Hardware floor and model sizes.** The minimum learner machine is a GPU with 8 GB of VRAM, or Apple Silicon with 16 GB of unified memory (tier G1). Default to 0.6B–4B models. Every feature must work at G1. Larger tiers (7–8B, gpt-oss-20b) are opt-in and never required. WASM is for reference demos only. Keep prompts short and output formats simple, and validate structured output with Zod.
-- **Trace every model call.** Every engine call is wrapped in a span from `packages/tracing`.
+- **Trace every model call, with token usage.** Every engine call is wrapped in a span from `packages/tracing`. The span records input, output, and reasoning tokens (counted with the model's tokenizer), plus TTFT, output and prefill tokens/sec, and % of the context window used. Eval results store tokens and speed next to scores. Cost estimates use the dated `data/model-prices.json` and are never fetched at runtime.
 - **This is teaching code.** Choose clarity over cleverness. Keep files small and easy to read, and add comments where a learner would otherwise get stuck.
 - Use as few dependencies as possible. Don't add one without a clear reason.
 
