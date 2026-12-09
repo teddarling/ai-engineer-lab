@@ -183,8 +183,11 @@ export const createTextRuntime = (): TextRuntime => {
       let pending = "";
       let pendingTokens = 0; // counted from token ids, not from the text
       let timer: ReturnType<typeof setTimeout> | undefined;
+      let lastFlush = performance.now();
       const flush = () => {
+        clearTimeout(timer);
         timer = undefined;
+        lastFlush = performance.now();
         if (!pending) return;
         emit({ type: "token", requestId: message.requestId, text: pending, tokens: pendingTokens });
         pending = "";
@@ -208,7 +211,11 @@ export const createTextRuntime = (): TextRuntime => {
             callback_function: (text: string) => {
               if (!message.stream) return;
               pending += text;
-              timer ??= setTimeout(flush, 16);
+              // Flush from here once a frame's worth has built up. On WASM the model keeps
+              // this worker busy until generation ends, so a timer alone would never fire
+              // and the whole draft would arrive at once. The timer sends the tail.
+              if (performance.now() - lastFlush >= 16) flush();
+              else timer ??= setTimeout(flush, 16);
             },
             token_callback_function: (ids: bigint[]) => {
               firstTokenAt ??= performance.now();
