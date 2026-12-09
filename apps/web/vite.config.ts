@@ -1,7 +1,7 @@
 import { reactRouter } from "@react-router/dev/vite";
 import tailwindcss from "@tailwindcss/vite";
 import { type Connect, defineConfig, type Plugin } from "vite";
-import { ortAssets } from "./ort-assets";
+import { ortAssets } from "./ort-assets.ts";
 
 /**
  * Cross-origin isolation. Multi-threaded WASM needs SharedArrayBuffer, and the
