@@ -14,6 +14,7 @@ This repo is Step 1 of a free course on AI engineering for experienced TypeScrip
 ## What you need
 
 - **Chrome.** The course is built and tested in Chrome. Other browsers may work, but aren't supported.
+- **Node 24 LTS.** The repo pins it in `.nvmrc`, so `nvm use` picks the right version.
 - **A GPU with 8 GB+ of VRAM, or Apple Silicon with 16 GB+ of unified memory.** WASM-only machines can run the reference demos, but not the course.
 
 | Tier | Machine | What you can run |
