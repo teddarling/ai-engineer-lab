@@ -3,6 +3,7 @@ import { BadMessagePanel } from "~/components/bad-message-panel";
 import { BusyPanel } from "~/components/busy-panel";
 import { EnvironmentCard, type Environment } from "~/components/environment-card";
 import { PingPanel } from "~/components/ping-panel";
+import { SqlPanel } from "~/components/sql-panel";
 import { courseMeta } from "~/course-meta";
 import { getInferenceClient } from "~/inference-client";
 import { useCourseMode } from "~/course-mode";
@@ -78,6 +79,8 @@ export default function Lab00({ loaderData }: Route.ComponentProps) {
         <PingPanel ping={ping} badge={badge} />
         <BadMessagePanel send={sendBadMessage} badge={badge} />
         <BusyPanel blockMain={blockMainThread} blockWorker={blockWorker} badge={badge} />
+        {/* Not wired yet: lesson 00-04 connects this to PGlite. */}
+        <SqlPanel run={async () => ({ ok: false, error: { message: "No database yet." } })} />
       </div>
     </main>
   );

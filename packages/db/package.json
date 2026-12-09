@@ -6,6 +6,7 @@
   "type": "module",
   "exports": {},
   "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
     "generate": "drizzle-kit generate"
   },
   "dependencies": {
