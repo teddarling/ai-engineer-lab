@@ -6,3 +6,4 @@ export * from "./stt.ts";
 export * from "./budget.ts";
 export * from "./overhead.ts";
 export * from "./stream.ts";
+export * from "./stream-reducer.ts";

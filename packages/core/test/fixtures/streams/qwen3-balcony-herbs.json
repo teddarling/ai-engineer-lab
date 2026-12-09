@@ -1,0 +1,149 @@
+{
+  "brief": "60-second video for first-time balcony gardeners: three herbs that survive a small, sunny balcony.",
+  "model": "onnx-community/Qwen3-0.6B-ONNX",
+  "recorded": "2026-12-09, M4 Max, WebGPU q4f16",
+  "chunks": [
+    {
+      "type": "token",
+      "text": "**Hook:**  \n"
+    },
+    {
+      "type": "token",
+      "text": "*Sunlight filters through "
+    },
+    {
+      "type": "token",
+      "text": "the balcony, "
+    },
+    {
+      "type": "token",
+      "text": "casting golden "
+    },
+    {
+      "type": "token",
+      "text": "hues. A "
+    },
+    {
+      "type": "token",
+      "text": "first-time balcony "
+    },
+    {
+      "type": "token",
+      "text": "gardener hands a "
+    },
+    {
+      "type": "token",
+      "text": "small basket of "
+    },
+    {
+      "type": "token",
+      "text": "herbs to a "
+    },
+    {
+      "type": "token",
+      "text": "neighbor.*\n\n"
+    },
+    {
+      "type": "token",
+      "text": "**Script:**  \n"
+    },
+    {
+      "type": "token",
+      "text": "*The basket is "
+    },
+    {
+      "type": "token",
+      "text": "filled with "
+    },
+    {
+      "type": "token",
+      "text": "basil, "
+    },
+    {
+      "type": "token",
+      "text": "rosemary, and "
+    },
+    {
+      "type": "token",
+      "text": "thyme. The "
+    },
+    {
+      "type": "token",
+      "text": "gardener smiles, "
+    },
+    {
+      "type": "token",
+      "text": "hands out. "
+    },
+    {
+      "type": "token",
+      "text": "The scene fades "
+    },
+    {
+      "type": "token",
+      "text": "slowly as the "
+    },
+    {
+      "type": "token",
+      "text": "sun sets.*\n\n"
+    },
+    {
+      "type": "token",
+      "text": "**Call to "
+    },
+    {
+      "type": "token",
+      "text": "Action:**  \n"
+    },
+    {
+      "type": "token",
+      "text": "*Take a walk "
+    },
+    {
+      "type": "token",
+      "text": "with your balcony "
+    },
+    {
+      "type": "token",
+      "text": "garden. Let me "
+    },
+    {
+      "type": "token",
+      "text": "know if you "
+    },
+    {
+      "type": "token",
+      "text": "need help growing "
+    },
+    {
+      "type": "token",
+      "text": "your own.*\n\n"
+    },
+    {
+      "type": "token",
+      "text": "---  \n"
+    },
+    {
+      "type": "token",
+      "text": "*60 seconds. "
+    },
+    {
+      "type": "token",
+      "text": "End.*"
+    },
+    {
+      "type": "done",
+      "result": {
+        "text": "**Hook:**  \n*Sunlight filters through the balcony, casting golden hues. A first-time balcony gardener hands a small basket of herbs to a neighbor.*\n\n**Script:**  \n*The basket is filled with basil, rosemary, and thyme. The gardener smiles, hands out. The scene fades slowly as the sun sets.*\n\n**Call to Action:**  \n*Take a walk with your balcony garden. Let me know if you need help growing your own.*\n\n---  \n*60 seconds. End.*",
+        "finishReason": "stop",
+        "usage": {
+          "inputTokens": 73,
+          "outputTokens": 104,
+          "totalTokens": 177
+        },
+        "ttftMs": 210.09999999403954,
+        "durationMs": 851.3899999856949
+      }
+    }
+  ]
+}

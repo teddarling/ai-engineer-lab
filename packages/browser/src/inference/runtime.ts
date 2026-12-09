@@ -2,6 +2,7 @@ import {
   AutoModelForCausalLM,
   AutoTokenizer,
   env,
+  InterruptableStoppingCriteria,
   TextStreamer,
   type Tensor,
   type PreTrainedModel,
@@ -49,10 +50,6 @@ const renderChat = (
     ...({ enable_thinking: vars.thinking } as object),
   });
 
-/** Lesson 02-02 adds abort. Until then it says so. */
-const abortNotYet: TextRuntime["abort"] = async (request, emit) =>
-  emit(workerError(request.requestId, "unsupported", "Not built yet: see lesson 02-02."));
-
 /** Tokens in the message contents alone, without the template around them. */
 const countContent = (
   tokenizer: PreTrainedTokenizer,
@@ -85,6 +82,8 @@ const loadFailure = (error: unknown): string => {
  */
 export const createTextRuntime = (): TextRuntime => {
   const loaded = new Map<string, Promise<LoadedModel>>();
+  // Running generations, so abort can stop one by its request id.
+  const running = new Map<string, InterruptableStoppingCriteria>();
   // Tokenizers are small and shared by every dtype and device of a model, so they're
   // cached by model id. render() needs only this, never the weights.
   const tokenizers = new Map<string, Promise<PreTrainedTokenizer>>();
@@ -165,18 +164,45 @@ export const createTextRuntime = (): TextRuntime => {
 
       const maxNewTokens = sampling.maxNewTokens ?? 256;
       const sample = (sampling.temperature ?? 0) > 0;
-      const output = (await model.generate({
-        ...inputs,
-        max_new_tokens: maxNewTokens,
-        do_sample: sample,
-        ...(sample ? { temperature: sampling.temperature, top_p: sampling.topP } : {}),
-        // The streamer only times the first token for now. Lesson 02-02 streams text.
-        streamer: new TextStreamer(tokenizer, {
-          skip_prompt: true,
-          callback_function: () => {},
-          token_callback_function: () => void (firstTokenAt ??= performance.now()),
-        }),
-      })) as Tensor;
+
+      // Stream text in batches of about 16 ms (one frame), not one message per token,
+      // so the main thread isn't flooded. The streamer decodes the text, which keeps
+      // multi-byte characters and emoji whole.
+      let pending = "";
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      const flush = () => {
+        timer = undefined;
+        if (!pending) return;
+        emit({ type: "token", requestId: message.requestId, text: pending });
+        pending = "";
+      };
+      const stopping = new InterruptableStoppingCriteria();
+      running.set(message.requestId, stopping);
+
+      let output: Tensor;
+      try {
+        output = (await model.generate({
+          ...inputs,
+          max_new_tokens: maxNewTokens,
+          do_sample: sample,
+          ...(sample ? { temperature: sampling.temperature, top_p: sampling.topP } : {}),
+          // Stop really stops: the worker ends the generation, not just the UI.
+          stopping_criteria: stopping,
+          streamer: new TextStreamer(tokenizer, {
+            skip_prompt: true,
+            callback_function: (text: string) => {
+              if (!message.stream) return;
+              pending += text;
+              timer ??= setTimeout(flush, 16);
+            },
+            token_callback_function: () => void (firstTokenAt ??= performance.now()),
+          }),
+        })) as Tensor;
+      } finally {
+        running.delete(message.requestId);
+        clearTimeout(timer);
+        flush();
+      }
 
       // The output is prompt + new tokens. Keep only the new ones.
       const generated = output.slice(null, [inputTokens, output.dims.at(-1) ?? inputTokens]);
@@ -203,6 +229,7 @@ export const createTextRuntime = (): TextRuntime => {
             attrs: {
               "workbench.ttft_ms": Math.round((firstTokenAt ?? end) - start),
               "workbench.decode_ms": Math.round(end - (firstTokenAt ?? end)),
+              "workbench.aborted": stopping.interrupted,
               "workbench.device": message.device,
               // What the template and system prompt add to every call.
               "workbench.prompt_overhead_tokens": inputTokens - countContent(tokenizer, messages),
@@ -216,7 +243,11 @@ export const createTextRuntime = (): TextRuntime => {
         requestId: message.requestId,
         result: {
           text: text.trim(),
-          finishReason: usage.outputTokens >= maxNewTokens ? "length" : "stop",
+          finishReason: stopping.interrupted
+            ? "abort"
+            : usage.outputTokens >= maxNewTokens
+              ? "length"
+              : "stop",
           usage,
           ttftMs: (firstTokenAt ?? end) - start,
           durationMs: end - start,
@@ -254,5 +285,11 @@ export const createTextRuntime = (): TextRuntime => {
     }
   };
 
-  return { load, generate, dispose, render, abort: abortNotYet };
+  /** Stops a running generation. It still replies, with what it wrote and its usage. */
+  const abort: TextRuntime["abort"] = async (request, emit) => {
+    running.get(request.targetId)?.interrupt();
+    emit({ type: "done", requestId: request.requestId });
+  };
+
+  return { load, generate, dispose, render, abort };
 };

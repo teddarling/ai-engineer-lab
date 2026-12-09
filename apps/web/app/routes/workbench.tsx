@@ -1,25 +1,54 @@
-import { fitsContext, promptOverhead } from "@workbench/core/engine";
-import { findModel, REGISTRY, STARTER_MODEL_ID } from "@workbench/core/models";
+import { detectCapabilities } from "@workbench/browser/capabilities";
+import { fitsContext, promptOverhead, speedOf } from "@workbench/core/engine";
+import {
+  findModel,
+  REGISTRY,
+  STARTER_MODEL_ID,
+  toProfile,
+  type ModelEntry,
+} from "@workbench/core/models";
+import { Button } from "@workbench/ui/components/button";
 import { CourseBadge } from "@workbench/ui/components/course-badge";
 import { useMemo, useState } from "react";
 import { BriefForm } from "~/components/brief-form";
+import { DraftView } from "~/components/draft-view";
 import { Panel } from "~/components/panel";
 import { TemplateViewer, TokenBars } from "~/components/template-viewer";
 import { courseMeta } from "~/course-meta";
 import { useCourseMode } from "~/course-mode";
 import { buildDraftMessages, PROMPT_VERSION } from "~/features/draft/prompts";
+import { useDraftStream } from "~/features/draft/useDraftStream";
 import { usePromptViews } from "~/features/draft/usePromptView";
+import { getForceWasm } from "~/force-wasm";
+import type { Route } from "./+types/workbench";
 
 export const course = courseMeta("M02", "Workbench");
 
 /** Room we leave for the draft. Lesson 02-03 turns this into the draft preset. */
 const MAX_NEW_TOKENS = 400;
 
+/** The device check, so the draft runs on the right device and weights. */
+export async function clientLoader() {
+  return { profile: toProfile(await detectCapabilities({ forcedWasm: getForceWasm() })) };
+}
+
+/** Sampling for drafts. Lesson 02-03 turns this into a named preset. */
+const SAMPLING = { maxNewTokens: MAX_NEW_TOKENS, temperature: 0 } as const;
+
+const STATUS: Record<string, string> = {
+  idle: "Ready.",
+  loading: "Loading the model…",
+  streaming: "Writing…",
+  done: "Done.",
+  aborted: "Stopped. The partial draft is kept.",
+  error: "Something went wrong.",
+};
+
 /** Every text model in the registry: the same brief through each one's template and tokenizer. */
 const TEXT_MODELS = REGISTRY.filter((m) => m.task === "text-generation");
 
 /** /workbench: the app. A brief goes in, a draft script comes out. It grows every module. */
-export default function Workbench() {
+export default function Workbench({ loaderData }: Route.ComponentProps) {
   const { on } = useCourseMode();
   const badge = on ? <CourseBadge {...course} /> : null;
   const [brief, setBrief] = useState(
@@ -36,6 +65,16 @@ export default function Workbench() {
   const briefViews = usePromptViews([STARTER_MODEL_ID], briefOnly);
 
   const starter = findModel(STARTER_MODEL_ID);
+  const { state, draft, stop } = useDraftStream({
+    model: starter as ModelEntry,
+    profile: loaderData.profile,
+    sampling: SAMPLING,
+  });
+  const busy = state.status === "loading" || state.status === "streaming";
+  const result = state.result;
+  const stats = result
+    ? `${result.usage.inputTokens} in · ${result.usage.outputTokens} out tokens · first token ${Math.round(result.ttftMs)} ms · ${speedOf(result).outputTokensPerSec.toFixed(0)} tokens/sec · ${(result.durationMs / 1000).toFixed(1)} s · ${result.finishReason}`
+    : undefined;
   const view = views[STARTER_MODEL_ID];
   const briefTokens = briefViews[STARTER_MODEL_ID];
   const budget =
@@ -71,7 +110,33 @@ export default function Workbench() {
           Write a brief, and get a draft video script. Prompt {PROMPT_VERSION}.
         </p>
       </header>
-      <BriefForm brief={brief} onBriefChange={setBrief} status={status} badge={badge} />
+      <BriefForm
+        brief={brief}
+        onBriefChange={setBrief}
+        status={status}
+        actions={
+          <>
+            <Button
+              onClick={() => draft(brief)}
+              disabled={busy || !brief.trim() || budget?.ok === false}
+              data-testid="draft"
+            >
+              Draft
+            </Button>
+            <Button variant="outline" onClick={stop} disabled={!busy} data-testid="stop">
+              Stop
+            </Button>
+          </>
+        }
+        badge={badge}
+      />
+      <DraftView
+        status={STATUS[state.status] ?? state.status}
+        text={state.text}
+        stats={stats}
+        error={state.error}
+        badge={badge}
+      />
 
       <Panel
         title="Same brief, different tokenizers"
