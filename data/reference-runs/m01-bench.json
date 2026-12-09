@@ -1,0 +1,70 @@
+{
+  "bench": "M01 bench: \"Write a short paragraph about a lighthouse keeper.\", 64 new tokens, greedy, median of 3 runs",
+  "machines": [
+    {
+      "machine": "Apple M4 Max, 48 GB unified",
+      "tier": "G3",
+      "recorded": "2026-12-09, Chrome 159, plugged in",
+      "runs": [
+        {
+          "model": "onnx-community/Qwen3-0.6B-ONNX",
+          "device": "webgpu",
+          "dtype": "q4f16",
+          "tokensPerSec": 171.0,
+          "ttftMs": 32,
+          "loadMs": 1600
+        },
+        {
+          "model": "onnx-community/Qwen3-0.6B-ONNX",
+          "device": "webgpu",
+          "dtype": "q4",
+          "tokensPerSec": 146.5,
+          "ttftMs": 36,
+          "loadMs": 2200
+        },
+        {
+          "model": "onnx-community/Qwen3-0.6B-ONNX",
+          "device": "webgpu",
+          "dtype": "q8",
+          "tokensPerSec": 11.0,
+          "ttftMs": 193,
+          "loadMs": 14700
+        },
+        {
+          "model": "onnx-community/Qwen3-0.6B-ONNX",
+          "device": "wasm",
+          "dtype": "q4",
+          "tokensPerSec": 8.4,
+          "ttftMs": 265,
+          "loadMs": 1500
+        },
+        {
+          "model": "onnx-community/granite-4.0-h-1b-ONNX",
+          "device": "webgpu",
+          "dtype": "q4f16",
+          "tokensPerSec": 57.2,
+          "ttftMs": 147,
+          "loadMs": 22900
+        }
+      ]
+    },
+    {
+      "machine": "Windows laptop, 32 GB RAM, RTX 4090 16 GB + Intel integrated GPU",
+      "tier": "G2",
+      "note": "Not recorded yet. The author records this machine.",
+      "runs": []
+    },
+    {
+      "machine": "Older Windows laptop, 8 GB RAM",
+      "tier": "W",
+      "note": "Not recorded yet. Below the course minimum; shown for reference.",
+      "runs": []
+    },
+    {
+      "machine": "2015 MacBook Pro",
+      "tier": "W",
+      "note": "Not recorded yet. WASM reference, if it still runs current Chrome.",
+      "runs": []
+    }
+  ]
+}

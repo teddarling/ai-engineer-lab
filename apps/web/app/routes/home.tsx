@@ -26,6 +26,9 @@ export default function Home() {
           <Link className="underline underline-offset-4" to="/labs/00-setup">
             Lab 00: Hello, worker
           </Link>
+          <Link className="underline underline-offset-4" to="/labs/01-first-model">
+            Lab 01: WASM vs WebGPU bench
+          </Link>
         </CardContent>
       </Card>
       <Card>

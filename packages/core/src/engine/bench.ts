@@ -8,6 +8,8 @@ export interface BenchRun extends Speed {
   readonly ttftMs: number;
   readonly inputTokens: number;
   readonly outputTokens: number;
+  /** Characters written. Token counts differ between tokenizers; characters don't. */
+  readonly outputChars: number;
 }
 
 /** A bench: every run, and the median decode speed. */
@@ -51,6 +53,7 @@ export const runBench = async (
       ttftMs: result.value.ttftMs,
       inputTokens: result.value.usage.inputTokens,
       outputTokens: result.value.usage.outputTokens,
+      outputChars: result.value.text.length,
     });
   }
   return {
