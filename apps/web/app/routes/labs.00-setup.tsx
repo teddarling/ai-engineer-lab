@@ -5,6 +5,7 @@ import { EnvironmentCard, type Environment } from "~/components/environment-card
 import { PingPanel } from "~/components/ping-panel";
 import { SqlPanel } from "~/components/sql-panel";
 import { courseMeta } from "~/course-meta";
+import { getDb } from "~/database";
 import { getInferenceClient } from "~/inference-client";
 import { useCourseMode } from "~/course-mode";
 import type { Route } from "./+types/labs.00-setup";
@@ -61,6 +62,9 @@ const blockWorker = async (ms: number): Promise<void> => {
   await getInferenceClient().request({ type: "block", ms });
 };
 
+/** Runs SQL against the tab's own Postgres. */
+const runSql = async (sql: string) => (await getDb()).sql(sql);
+
 /** Lab 00: Hello, worker. Each lesson in Module 00 adds a panel here. */
 export default function Lab00({ loaderData }: Route.ComponentProps) {
   const { on } = useCourseMode();
@@ -79,8 +83,7 @@ export default function Lab00({ loaderData }: Route.ComponentProps) {
         <PingPanel ping={ping} badge={badge} />
         <BadMessagePanel send={sendBadMessage} badge={badge} />
         <BusyPanel blockMain={blockMainThread} blockWorker={blockWorker} badge={badge} />
-        {/* Not wired yet: lesson 00-04 connects this to PGlite. */}
-        <SqlPanel run={async () => ({ ok: false, error: { message: "No database yet." } })} />
+        <SqlPanel run={runSql} badge={badge} />
       </div>
     </main>
   );

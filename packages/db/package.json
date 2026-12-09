@@ -4,7 +4,9 @@
   "private": true,
   "description": "Postgres in the browser: PGlite + pgvector, with a Drizzle schema and migrations.",
   "type": "module",
-  "exports": {},
+  "exports": {
+    ".": "./src/index.ts"
+  },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "generate": "drizzle-kit generate"
