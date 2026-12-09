@@ -1,0 +1,98 @@
+import {
+  AutoModelForCausalLM,
+  AutoTokenizer,
+  env,
+  type PreTrainedModel,
+  type PreTrainedTokenizer,
+  type ProgressInfo,
+} from "@huggingface/transformers";
+import type { TextRuntime } from "../worker/handler.ts";
+import { workerError, type LoadRequest, type RuntimeKey } from "../worker/protocol.ts";
+
+/**
+ * Points ONNX Runtime at the WASM files the app serves itself, at /ort/.
+ * By default Transformers.js fetches them from a CDN, so the app would break offline.
+ * Call it once in the worker, before the first model loads.
+ */
+export const useLocalOnnxRuntime = (): void => {
+  const wasm = env.backends.onnx.wasm;
+  if (!wasm) return;
+  wasm.wasmPaths = {
+    mjs: "/ort/ort-wasm-simd-threaded.asyncify.mjs",
+    wasm: "/ort/ort-wasm-simd-threaded.asyncify.wasm",
+  };
+};
+
+/** A loaded model and its tokenizer. */
+export interface LoadedModel {
+  readonly tokenizer: PreTrainedTokenizer;
+  readonly model: PreTrainedModel;
+}
+
+const keyOf = (k: RuntimeKey) => `${k.modelId}|${k.device}|${k.dtype}`;
+
+/** Turns a load failure into words. A blocked Hub shows up as a failed fetch. */
+const loadFailure = (error: unknown): string => {
+  const message = error instanceof Error ? error.message : String(error);
+  return /fetch|network/i.test(message)
+    ? `Couldn't download from huggingface.co (${message}). A proxy or firewall may be blocking it.`
+    : message;
+};
+
+/**
+ * The worker's model runtime, backed by Transformers.js. Loaded models are kept by
+ * model × device × dtype, so a second load of the same model is instant.
+ */
+export const createTextRuntime = (): TextRuntime => {
+  const loaded = new Map<string, Promise<LoadedModel>>();
+
+  const load = async (request: LoadRequest, emit: Parameters<TextRuntime["load"]>[1]) => {
+    const start = performance.now();
+    // A model is several files (weights, tokenizer, config). Add up the bytes of every
+    // file, and use the registry's size as the total, so the bar never jumps backwards
+    // when the next file starts.
+    const files = new Map<string, { loaded: number; total: number }>();
+    let lastEmit = 0;
+    const onProgress = (info: ProgressInfo) => {
+      if (info.status !== "progress") return;
+      files.set(info.file, { loaded: info.loaded, total: info.total });
+      const now = performance.now();
+      if (now - lastEmit < 100 && info.loaded < info.total) return; // about 10 updates a second
+      lastEmit = now;
+      const sum = [...files.values()].reduce(
+        (acc, f) => ({ loaded: acc.loaded + f.loaded, total: acc.total + f.total }),
+        { loaded: 0, total: 0 },
+      );
+      emit({
+        type: "progress",
+        requestId: request.requestId,
+        file: info.file,
+        loaded: sum.loaded,
+        total: Math.max(sum.total, request.expectedBytes ?? 0),
+      });
+    };
+
+    const key = keyOf(request);
+    const pending =
+      loaded.get(key) ??
+      Promise.all([
+        AutoTokenizer.from_pretrained(request.modelId, { progress_callback: onProgress }),
+        AutoModelForCausalLM.from_pretrained(request.modelId, {
+          device: request.device,
+          dtype: request.dtype,
+          progress_callback: onProgress,
+        }),
+      ]).then(([tokenizer, model]) => ({ tokenizer, model }));
+    loaded.set(key, pending);
+
+    try {
+      await pending;
+      emit({ type: "loaded", requestId: request.requestId, loadMs: performance.now() - start });
+    } catch (error) {
+      loaded.delete(key); // so the next try starts over
+      emit(workerError(request.requestId, "load_failed", loadFailure(error)));
+    }
+  };
+
+  return { load };
+};
