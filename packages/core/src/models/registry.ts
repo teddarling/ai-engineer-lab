@@ -103,6 +103,9 @@ export const REGISTRY: readonly ModelEntry[] = Object.freeze(
 /** Model ids the registry knows. */
 export type ModelId = (typeof ENTRIES)[number]["id"];
 
+/** The model Module 01 starts with: small and fast on G1. Later modules' evals pick others. */
+export const STARTER_MODEL_ID: ModelId = "onnx-community/Qwen3-0.6B-ONNX";
+
 /** Finds a registry entry by id. */
 export const findModel = (
   id: string,

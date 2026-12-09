@@ -2,12 +2,22 @@ import {
   AutoModelForCausalLM,
   AutoTokenizer,
   env,
+  TextStreamer,
+  type Tensor,
   type PreTrainedModel,
   type PreTrainedTokenizer,
   type ProgressInfo,
 } from "@huggingface/transformers";
+import { countUsage } from "@workbench/core/engine";
 import type { TextRuntime } from "../worker/handler.ts";
-import { workerError, type Emit, type LoadRequest, type RuntimeKey } from "../worker/protocol.ts";
+import {
+  workerError,
+  type DisposeRequest,
+  type Emit,
+  type GenerateMessage,
+  type LoadRequest,
+  type RuntimeKey,
+} from "../worker/protocol.ts";
 
 /**
  * Points ONNX Runtime at the WASM files the app serves itself, at /ort/.
@@ -23,9 +33,21 @@ export const useLocalOnnxRuntime = (): void => {
   };
 };
 
-/** Lesson 01-03 runs the model. Until then, generate and dispose say so. */
-const notYet = async (request: { readonly requestId: string }, emit: Emit) =>
-  emit(workerError(request.requestId, "unsupported", "Not built yet: see lesson 01-03."));
+/**
+ * Renders chat messages with the model's own chat template, as text. Extra keys such
+ * as `enable_thinking` (Qwen3) become template variables; Transformers.js passes them
+ * through, but its types don't list them, hence the `object` spread.
+ */
+const renderChat = (
+  tokenizer: PreTrainedTokenizer,
+  messages: readonly { role: string; content: string }[],
+  vars: { readonly thinking: boolean },
+): string =>
+  tokenizer.apply_chat_template([...messages], {
+    tokenize: false,
+    add_generation_prompt: true,
+    ...({ enable_thinking: vars.thinking } as object),
+  });
 
 /** A loaded model and its tokenizer. */
 export interface LoadedModel {
@@ -98,5 +120,71 @@ export const createTextRuntime = (): TextRuntime => {
     }
   };
 
-  return { load, generate: notYet, dispose: notYet };
+  const generate = async (message: GenerateMessage, emit: Emit) => {
+    const entry = loaded.get(keyOf(message));
+    if (!entry) {
+      emit(workerError(message.requestId, "not_loaded", "Load the model before generating."));
+      return;
+    }
+    try {
+      const { tokenizer, model } = await entry;
+      const { messages, sampling = {} } = message.request;
+      const start = performance.now();
+      let firstTokenAt: number | undefined;
+
+      // The chat template turns messages into the exact text the model was trained on.
+      // Thinking stays off until lesson 02-03.
+      const prompt = renderChat(tokenizer, messages, { thinking: false });
+      const inputs = tokenizer(prompt, { add_special_tokens: false });
+      const inputTokens = (inputs.input_ids as Tensor).dims.at(-1) ?? 0;
+
+      const maxNewTokens = sampling.maxNewTokens ?? 256;
+      const sample = (sampling.temperature ?? 0) > 0;
+      const output = (await model.generate({
+        ...inputs,
+        max_new_tokens: maxNewTokens,
+        do_sample: sample,
+        ...(sample ? { temperature: sampling.temperature, top_p: sampling.topP } : {}),
+        // The streamer only times the first token for now. Lesson 02-02 streams text.
+        streamer: new TextStreamer(tokenizer, {
+          skip_prompt: true,
+          callback_function: () => {},
+          token_callback_function: () => void (firstTokenAt ??= performance.now()),
+        }),
+      })) as Tensor;
+
+      // The output is prompt + new tokens. Keep only the new ones.
+      const generated = output.slice(null, [inputTokens, output.dims.at(-1) ?? inputTokens]);
+      const generatedIds = (generated.tolist() as bigint[][])[0] ?? [];
+      const [text = ""] = tokenizer.batch_decode(generated, { skip_special_tokens: true });
+      const usage = countUsage({ inputTokens, generatedIds });
+      const end = performance.now();
+      emit({
+        type: "generated",
+        requestId: message.requestId,
+        result: {
+          text: text.trim(),
+          finishReason: usage.outputTokens >= maxNewTokens ? "length" : "stop",
+          usage,
+          ttftMs: (firstTokenAt ?? end) - start,
+          durationMs: end - start,
+        },
+      });
+    } catch (error) {
+      // Out of memory, or WebGPU "device lost" after sleep: report it, and let the user reload.
+      const text = error instanceof Error ? error.message : String(error);
+      emit(workerError(message.requestId, "generate_failed", text));
+    }
+  };
+
+  const dispose = async (request: DisposeRequest, emit: Emit) => {
+    const key = keyOf(request);
+    const entry = loaded.get(key);
+    loaded.delete(key);
+    // Frees the ONNX sessions, and with them the GPU buffers.
+    if (entry) await (await entry.catch(() => undefined))?.model.dispose();
+    emit({ type: "done", requestId: request.requestId });
+  };
+
+  return { load, generate, dispose };
 };

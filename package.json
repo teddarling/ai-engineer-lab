@@ -10,7 +10,7 @@
     "typecheck": "turbo run typecheck && tsc -p tsconfig.json",
     "test": "vitest run",
     "e2e": "playwright test --grep-invert @model",
-    "e2e:model": "playwright test --grep @model",
+    "e2e:model": "playwright test --grep @model --workers=1",
     "lint": "oxlint",
     "format": "oxfmt",
     "format:check": "oxfmt --check",

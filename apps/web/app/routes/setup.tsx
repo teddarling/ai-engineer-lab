@@ -1,23 +1,25 @@
 import { detectCapabilities } from "@workbench/browser/capabilities";
 import {
   canDownload,
+  chooseRuntime,
   findModel,
   modelPack,
   REGISTRY,
+  STARTER_MODEL_ID,
   toProfile,
   type CapabilityProfile,
-  type Dtype,
   type ModelEntry,
 } from "@workbench/core/models";
 import { CourseBadge } from "@workbench/ui/components/course-badge";
 import { useRevalidator } from "react-router";
 import { CapabilityCard } from "~/components/capability-card";
 import { DownloadPanel, type DownloadOutcome } from "~/components/download-panel";
+import { GeneratePanel, type GenerateOutcome } from "~/components/generate-panel";
 import { ModelPackCard, type PackItem } from "~/components/model-pack-card";
 import { courseMeta } from "~/course-meta";
 import { useCourseMode } from "~/course-mode";
 import { getForceWasm, setForceWasm } from "~/force-wasm";
-import { getInferenceClient } from "~/inference-client";
+import { disposeTextEngine, getTextEngine } from "~/engines";
 import type { Route } from "./+types/setup";
 
 export const course = courseMeta("M01", "Setup");
@@ -28,38 +30,47 @@ export async function clientLoader() {
   return { profile: toProfile(facts) };
 }
 
-/** q4f16 when the GPU has shader-f16, otherwise q4. Lesson 01-03 adds the device choice. */
-const dtypeFor =
-  (profile: CapabilityProfile) =>
-  (model: ModelEntry): Dtype =>
-    profile.webgpu.shaderF16 && !profile.forcedWasm && model.dtypes.q4f16 ? "q4f16" : "q4";
-
-const deviceFor = (profile: CapabilityProfile) =>
-  profile.webgpu.available && !profile.forcedWasm ? "webgpu" : "wasm";
-
-/** Asks the worker to download and load a model, passing progress events to the bar. */
+/** Loads a model through the tab's text engine, passing progress events to the bar. */
 const download =
   (profile: CapabilityProfile) =>
   async (
     item: PackItem,
     onProgress: (loaded: number, total: number) => void,
   ): Promise<DownloadOutcome> => {
-    const reply = await getInferenceClient().request(
-      {
-        type: "load",
-        modelId: item.id,
-        device: deviceFor(profile),
-        dtype: item.dtype,
-        expectedBytes: item.bytes,
-      },
-      (event) => event.type === "progress" && onProgress(event.loaded, event.total),
-    );
-    if (!reply.ok) return reply;
+    const model = findModel(item.id);
+    if (!model) return { ok: false, error: { message: "Unknown model." } };
+    const engine = await getTextEngine(model, chooseRuntime(profile, model));
+    const loaded = await engine.load((p) => onProgress(p.loaded, p.total));
     // After the first big download, ask the browser not to evict it when disk space runs low.
-    await navigator.storage.persist?.();
-    return reply.value.type === "loaded"
-      ? { ok: true, value: { loadMs: reply.value.loadMs } }
-      : { ok: false, error: { message: `Unexpected reply: ${reply.value.type}` } };
+    if (loaded.ok) await navigator.storage.persist?.();
+    return loaded;
+  };
+
+/**
+ * Generates with the starter model. If WebGPU fails to load, it retries on WASM and
+ * says so: the failure is a value, and the caller decides what to do with it.
+ */
+const generate =
+  (profile: CapabilityProfile) =>
+  async (prompt: string): Promise<GenerateOutcome> => {
+    const model = findModel(STARTER_MODEL_ID) as ModelEntry;
+    let choice = chooseRuntime(profile, model);
+    let engine = await getTextEngine(model, choice);
+    let loaded = await engine.load();
+    let ranOn: string = choice.device;
+    if (!loaded.ok && choice.device === "webgpu") {
+      choice = { device: "wasm", dtype: "q4" };
+      engine = await getTextEngine(model, choice);
+      ranOn = `wasm (WebGPU failed: ${loaded.error.message})`;
+      loaded = await engine.load();
+    }
+    if (!loaded.ok) return loaded;
+
+    const result = await engine.generate({
+      messages: [{ role: "user", content: prompt }],
+      sampling: { maxNewTokens: 128 },
+    });
+    return result.ok ? { ok: true, value: { ...result.value, ranOn } } : result;
   };
 
 /** /setup: what this device can do, which models to download, and a first generation. */
@@ -76,10 +87,11 @@ export default function Setup({ loaderData }: Route.ComponentProps) {
   const copyProfile = () => navigator.clipboard.writeText(JSON.stringify(profile, null, 2));
 
   // The pack for this tier, shown before anything downloads.
-  const pack = modelPack(profile.recommendedTier, REGISTRY, dtypeFor(profile));
+  const dtypeFor = (model: ModelEntry) => chooseRuntime(profile, model).dtype;
+  const pack = modelPack(profile.recommendedTier, REGISTRY, dtypeFor);
   // Every text model can be downloaded here, not just the pack.
   const items = REGISTRY.filter((m) => m.task === "text-generation").map((m) => {
-    const dtype = dtypeFor(profile)(m);
+    const dtype = dtypeFor(m);
     return { id: m.id, label: m.label, dtype, bytes: m.dtypes[dtype] ?? 0 };
   });
   const preflight = (item: PackItem) => {
@@ -117,6 +129,12 @@ export default function Setup({ loaderData }: Route.ComponentProps) {
           items={items}
           preflight={preflight}
           download={download(profile)}
+          badge={badge}
+        />
+        <GeneratePanel
+          model={findModel(STARTER_MODEL_ID)?.label ?? STARTER_MODEL_ID}
+          generate={generate(profile)}
+          dispose={disposeTextEngine}
           badge={badge}
         />
       </div>
