@@ -1,6 +1,12 @@
 import { runBench, type BenchReport } from "@workbench/core/engine";
-import type { CapabilityProfile, ModelEntry, RuntimeChoice } from "@workbench/core/models";
-import { saveDeviceProfile } from "@workbench/db";
+import {
+  STARTER_MODEL_ID,
+  type BenchResult,
+  type CapabilityProfile,
+  type ModelEntry,
+  type RuntimeChoice,
+} from "@workbench/core/models";
+import { saveDeviceProfile, type DeviceProfileRow } from "@workbench/db";
 import { getDb } from "~/database";
 import { getTextEngine } from "~/engines";
 import { getTracer } from "~/tracer";
@@ -10,6 +16,25 @@ export interface SavedBench extends BenchReport {
   readonly loadMs: number;
   readonly downloadBytes: number;
 }
+
+/**
+ * The bench that sets the tier: the fastest WebGPU run of the starter model. The tier
+ * thresholds are speeds for that model, so a run of a bigger model must not lower the
+ * tier, and neither must a slow experiment like q8 (the lab shows q8 is slow on WebGPU).
+ */
+export const tierBench = (saved: readonly DeviceProfileRow[]): BenchResult | undefined => {
+  const [latest] = saved
+    .filter((p) => p.device === "webgpu" && p.modelId === STARTER_MODEL_ID)
+    .toSorted((a, b) => b.tokensPerSec - a.tokensPerSec);
+  return latest
+    ? {
+        model: latest.modelId,
+        device: "webgpu",
+        dtype: latest.dtype,
+        tokensPerSec: latest.tokensPerSec,
+      }
+    : undefined;
+};
 
 /**
  * Loads a model, runs the bench in one trace, and saves the result for this device in
