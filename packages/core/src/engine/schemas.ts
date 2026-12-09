@@ -24,6 +24,7 @@ export const SamplingParamsSchema = z.object({
   maxNewTokens: z.int().positive().optional(),
   /** Above 1 makes repeating a token less likely. Small models loop without it. */
   repetitionPenalty: z.number().min(1).max(2).optional(),
+  /** Transformers.js 4.3 doesn't take a seed, so sampling isn't reproducible yet. Kept for engines that do. */
   seed: z.int().optional(),
 });
 /** How the model picks tokens. Leave a field out to use the model's default. */
@@ -32,6 +33,8 @@ export interface SamplingParams extends z.infer<typeof SamplingParamsSchema> {}
 export const GenerateRequestSchema = z.object({
   messages: z.array(ChatMessageSchema).min(1),
   sampling: SamplingParamsSchema.optional(),
+  /** Let a thinking model (Qwen3) think before it answers. Off by default. */
+  thinking: z.boolean().optional(),
   /** The span this call belongs under. Passed explicitly: async context doesn't cross postMessage. */
   traceContext: SpanContextSchema.optional(),
 });
@@ -52,7 +55,10 @@ export const FinishReasonSchema = z.enum(["stop", "length", "abort", "error"]);
 export type FinishReason = z.infer<typeof FinishReasonSchema>;
 
 export const GenerateResultSchema = z.object({
+  /** The answer only. Thinking is never part of it. */
   text: z.string(),
+  /** What a thinking model wrote inside <think>…</think>, if anything. */
+  reasoning: z.string().optional(),
   finishReason: FinishReasonSchema,
   usage: UsageSchema,
   /** Time to first token. */
