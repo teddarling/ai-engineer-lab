@@ -56,9 +56,21 @@ When you finish, the Creator Workbench is yours. Use it as the starting point fo
 
 ## Getting started
 
-> Setup instructions will be added as the project is scaffolded.
-
 You run the course on your own machine. After the first model download, everything keeps working offline.
+
+```sh
+git clone https://github.com/teddarling/ai-engineer-lab.git
+cd ai-engineer-lab
+nvm use              # Node 24, from .nvmrc
+corepack enable pnpm # pnpm 12, pinned in package.json
+pnpm install
+pnpm doctor          # checks Node, pnpm, Chrome, and the dev server headers
+pnpm dev             # http://localhost:5173
+```
+
+Then open <http://localhost:5173/labs/00-setup> in Chrome.
+
+On Windows, run `git config --global core.longpaths true` before you clone. pnpm creates deep folder paths.
 
 ## Working with AI coding assistants
 
