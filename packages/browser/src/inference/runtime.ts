@@ -181,12 +181,14 @@ export const createTextRuntime = (): TextRuntime => {
       // so the main thread isn't flooded. The streamer decodes the text, which keeps
       // multi-byte characters and emoji whole.
       let pending = "";
+      let pendingTokens = 0; // counted from token ids, not from the text
       let timer: ReturnType<typeof setTimeout> | undefined;
       const flush = () => {
         timer = undefined;
         if (!pending) return;
-        emit({ type: "token", requestId: message.requestId, text: pending });
+        emit({ type: "token", requestId: message.requestId, text: pending, tokens: pendingTokens });
         pending = "";
+        pendingTokens = 0;
       };
       const stopping = new InterruptableStoppingCriteria();
       running.set(message.requestId, stopping);
@@ -208,7 +210,10 @@ export const createTextRuntime = (): TextRuntime => {
               pending += text;
               timer ??= setTimeout(flush, 16);
             },
-            token_callback_function: () => void (firstTokenAt ??= performance.now()),
+            token_callback_function: (ids: bigint[]) => {
+              firstTokenAt ??= performance.now();
+              pendingTokens += ids.length;
+            },
           }),
         })) as Tensor;
       } finally {

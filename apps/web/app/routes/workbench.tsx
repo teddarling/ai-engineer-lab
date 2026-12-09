@@ -25,6 +25,7 @@ import { buildDraftMessages, PROMPT_VERSION } from "~/features/draft/prompts";
 import { useDraftStream } from "~/features/draft/useDraftStream";
 import { usePromptViews } from "~/features/draft/usePromptView";
 import { getForceWasm } from "~/force-wasm";
+import { loadPresets, type Preset } from "~/features/playground/presets";
 import { getSttEngine, SPEECH_MODEL_ID } from "~/speech";
 import type { Route } from "./+types/workbench";
 
@@ -35,7 +36,10 @@ const THINKING_SAMPLING = { ...SAMPLING_PRESETS.draft, maxNewTokens: 1024 } as c
 
 /** The device check, so the draft runs on the right device and weights. */
 export async function clientLoader() {
-  return { profile: toProfile(await detectCapabilities({ forcedWasm: getForceWasm() })) };
+  return {
+    profile: toProfile(await detectCapabilities({ forcedWasm: getForceWasm() })),
+    presets: loadPresets(),
+  };
 }
 
 const STATUS: Record<string, string> = {
@@ -59,11 +63,14 @@ export default function Workbench({ loaderData }: Route.ComponentProps) {
   );
   const [shown, setShown] = useState<string>(STARTER_MODEL_ID);
   const [thinking, setThinking] = useState(false);
+  // Stretch (lab 02): settings saved in the playground.
+  const [preset, setPreset] = useState<Preset | null>(null);
   const [source, setSource] = useState<"typed" | "spoken">("typed");
   const [talk, setTalk] = useState<"idle" | "recording" | "transcribing">("idle");
   const [speechNote, setSpeechNote] = useState<string | null>(null);
   const recording = useRef<Promise<Awaited<ReturnType<typeof startRecording>>> | null>(null);
-  const sampling = thinking ? THINKING_SAMPLING : SAMPLING_PRESETS.draft;
+  const sampling =
+    preset?.settings.sampling ?? (thinking ? THINKING_SAMPLING : SAMPLING_PRESETS.draft);
 
   const messages = useMemo(() => buildDraftMessages(brief || " "), [brief]);
   const briefOnly = useMemo(() => [{ role: "user" as const, content: brief || " " }], [brief]);
@@ -75,10 +82,11 @@ export default function Workbench({ loaderData }: Route.ComponentProps) {
 
   const starter = findModel(STARTER_MODEL_ID);
   const { state, draft, stop } = useDraftStream({
-    model: starter as ModelEntry,
+    model: findModel(preset?.settings.modelId ?? STARTER_MODEL_ID) ?? (starter as ModelEntry),
     profile: loaderData.profile,
     sampling,
-    thinking,
+    thinking: preset?.settings.thinking ?? thinking,
+    system: preset?.settings.system,
   });
   const busy = state.status === "loading" || state.status === "streaming";
   const result = state.result;
@@ -198,6 +206,22 @@ export default function Workbench({ loaderData }: Route.ComponentProps) {
               onStop={stopTalk}
               disabled={busy}
             />
+            {loaderData.presets.length ? (
+              <select
+                className="rounded-md border bg-background px-2 py-1.5 text-sm"
+                value={preset?.name ?? ""}
+                onChange={(e) =>
+                  setPreset(loaderData.presets.find((p) => p.name === e.target.value) ?? null)
+                }
+                aria-label="Preset"
+                data-testid="preset"
+              >
+                <option value="">Default settings</option>
+                {loaderData.presets.map((p) => (
+                  <option key={p.name}>{p.name}</option>
+                ))}
+              </select>
+            ) : null}
             <label className="flex items-center gap-2 text-sm text-muted-foreground">
               <Switch
                 checked={thinking}

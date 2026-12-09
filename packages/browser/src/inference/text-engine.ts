@@ -107,7 +107,8 @@ export const createWorkerTextEngine = (opts: WorkerTextEngineOptions): TextEngin
               request: { ...request, traceContext: { traceId: span.traceId, spanId: span.spanId } },
             },
             (event) => {
-              if (event.type === "token") chunks.push({ type: "token", text: event.text });
+              if (event.type === "token")
+                chunks.push({ type: "token", text: event.text, tokens: event.tokens });
               if (event.type === "span") tracer.record(event.span);
             },
             signal,

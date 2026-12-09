@@ -168,6 +168,8 @@ export const TokenEventSchema = z.object({
   type: z.literal("token"),
   requestId: RequestIdSchema,
   text: z.string(),
+  /** Stretch (lab 02): how many tokens this text holds, counted from the ids. */
+  tokens: z.int().min(0).optional(),
 });
 
 /** The reply to `transcribe`. */

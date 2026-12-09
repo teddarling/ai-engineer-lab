@@ -7,7 +7,7 @@ import { GenerateResultSchema } from "./schemas.ts";
  * the full result and usage) or one `error`. The app adds `start` and `abort`.
  */
 export const GenerateChunkSchema = z.discriminatedUnion("type", [
-  z.object({ type: z.literal("token"), text: z.string() }),
+  z.object({ type: z.literal("token"), text: z.string(), tokens: z.int().min(0).optional() }),
   z.object({ type: z.literal("done"), result: GenerateResultSchema }),
   z.object({ type: z.literal("error"), message: z.string() }),
 ]);

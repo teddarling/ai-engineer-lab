@@ -12,6 +12,8 @@ import { TokenBars, type TemplateView } from "./template-viewer";
 
 /** One run in a column, as it streams and once it's done. */
 export interface RunView {
+  /** Stretch: tokens/sec samples while streaming, for the sparkline. */
+  readonly rates?: readonly number[];
   readonly text: string;
   readonly thinking: string;
   readonly result?: GenerateResult;
@@ -42,6 +44,50 @@ function Slider(props: {
       />
       <span className="text-right font-mono">{props.value}</span>
     </label>
+  );
+}
+
+/** Stretch: tokens/sec over the run, as a tiny line. */
+function Sparkline({ rates }: { readonly rates: readonly number[] }) {
+  if (rates.length < 2) return null;
+  const max = Math.max(...rates, 1);
+  const points = rates
+    .map((r, i) => `${(i / (rates.length - 1)) * 100},${20 - (r / max) * 18}`)
+    .join(" ");
+  return (
+    <span
+      className="inline-flex items-center gap-2 text-xs text-muted-foreground"
+      data-testid="sparkline"
+    >
+      <svg viewBox="0 0 100 20" className="h-5 w-24" preserveAspectRatio="none" aria-hidden="true">
+        <polyline points={points} fill="none" stroke="currentColor" strokeWidth="1.5" />
+      </svg>
+      {rates.at(-1)?.toFixed(0)} tok/s
+    </span>
+  );
+}
+
+/** Stretch: saves this column's settings under a name, for /workbench. */
+function SavePreset(props: { readonly onSave: (name: string) => void }) {
+  const [name, setName] = useState("");
+  return (
+    <span className="flex items-center gap-1">
+      <input
+        className="w-28 rounded-md border bg-background px-2 py-1 text-xs"
+        placeholder="Preset name"
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        aria-label="Preset name"
+      />
+      <Button
+        size="sm"
+        variant="outline"
+        disabled={!name.trim()}
+        onClick={() => props.onSave(name.trim())}
+      >
+        Save preset
+      </Button>
+    </span>
   );
 }
 
@@ -90,6 +136,7 @@ export function PlaygroundColumn(props: {
     note: string,
   ) => Promise<string | null>;
   readonly extra?: ReactNode;
+  readonly onSavePreset?: (name: string) => void;
 }) {
   const { settings, onChange } = props;
   const sampling = (patch: Partial<ColumnSettings["sampling"]>) =>
@@ -122,7 +169,8 @@ export function PlaygroundColumn(props: {
           ))}
         </select>
       </header>
-      <div className="flex gap-2 text-xs">
+      <div className="flex flex-wrap gap-2 text-xs">
+        {props.onSavePreset ? <SavePreset onSave={props.onSavePreset} /> : null}
         <Button
           size="sm"
           variant="outline"
@@ -223,6 +271,7 @@ export function PlaygroundColumn(props: {
                 <p className="whitespace-pre-wrap">{run.thinking.trim()}</p>
               </details>
             ) : null}
+            {run.rates && !run.result ? <Sparkline rates={run.rates} /> : null}
             <p className="whitespace-pre-wrap">{run.text || (run.error ? "" : "…")}</p>
             {run.error ? <p className="text-destructive">{run.error}</p> : null}
             {run.result ? (

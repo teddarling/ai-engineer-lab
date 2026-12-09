@@ -29,6 +29,8 @@ import { useCourseMode } from "~/course-mode";
 import { getDb } from "~/database";
 import { getTextEngine } from "~/engines";
 import { EVAL_CASE_SPAN } from "~/features/evals/run-golden";
+import { diffWords } from "~/features/playground/diff";
+import { savePreset } from "~/features/playground/presets";
 import { createScriptedEngine, scriptedRender } from "~/features/playground/scripted-engine";
 import {
   columnMessages,
@@ -166,13 +168,21 @@ export default function Lab02({ loaderData }: Route.ComponentProps) {
           });
           span.setInput({ brief });
           let split = initialThinkState;
+          // Stretch: live tokens/sec, from the token counts the worker sends with each batch.
+          let tokens = 0;
+          let firstAt: number | undefined;
+          const rates: number[] = [];
           for await (const chunk of engine.stream({
             ...columnRequest(settings, brief),
             traceContext: span,
           })) {
             if (chunk.type === "token") {
               split = thinkStep(split, chunk.text);
-              update(i, { text: split.answer, thinking: split.thinking });
+              const now = performance.now();
+              firstAt ??= now;
+              tokens += chunk.tokens ?? 0;
+              if (now > firstAt) rates.push((tokens / (now - firstAt)) * 1000);
+              update(i, { text: split.answer, thinking: split.thinking, rates: [...rates] });
             }
             if (chunk.type === "done") {
               split = finishThinking(split);
@@ -217,6 +227,14 @@ export default function Lab02({ loaderData }: Route.ComponentProps) {
         return saved.ok ? null : saved.error.message;
       }
     : undefined;
+
+  // Stretch: compare any two runs word by word.
+  const allRuns = (["A", "B"] as const).flatMap((name) =>
+    runs[name].map((run, i) => ({ key: `${name}${i + 1}`, run })),
+  );
+  const [pair, setPair] = useState<readonly [string, string]>(["A1", "B1"]);
+  const left = allRuns.find((r) => r.key === pair[0])?.run.text ?? "";
+  const right = allRuns.find((r) => r.key === pair[1])?.run.text ?? "";
 
   const startTalk = () => {
     setSpeechNote(null);
@@ -313,9 +331,48 @@ export default function Lab02({ loaderData }: Route.ComponentProps) {
             runs={runs[name]}
             busy={busy}
             onReview={review}
+            onSavePreset={(presetName) => savePreset(presetName, columns[name])}
           />
         ))}
       </div>
+      {allRuns.length ? (
+        <section className="space-y-3 rounded-lg border p-4" data-testid="diff">
+          <div className="flex items-center gap-2 text-sm">
+            <span>Compare</span>
+            {[0, 1].map((side) => (
+              <select
+                key={side}
+                className="rounded-md border bg-background px-2 py-1"
+                value={pair[side]}
+                onChange={(e) =>
+                  setPair(side === 0 ? [e.target.value, pair[1]] : [pair[0], e.target.value])
+                }
+                aria-label={side === 0 ? "First run" : "Second run"}
+              >
+                {allRuns.map((r) => (
+                  <option key={r.key}>{r.key}</option>
+                ))}
+              </select>
+            ))}
+          </div>
+          <p className="text-sm leading-relaxed">
+            {diffWords(left, right).map((part, i) => (
+              <span
+                key={i}
+                className={
+                  part.kind === "added"
+                    ? "bg-primary/20"
+                    : part.kind === "removed"
+                      ? "text-muted-foreground line-through"
+                      : ""
+                }
+              >
+                {part.word}{" "}
+              </span>
+            ))}
+          </p>
+        </section>
+      ) : null}
     </main>
   );
 }

@@ -25,10 +25,12 @@ export const useDraftStream = (opts: {
   readonly profile: CapabilityProfile;
   readonly sampling: SamplingParams;
   readonly thinking: boolean;
+  /** Stretch (lab 02): a system prompt from a saved preset. */
+  readonly system?: string;
 }) => {
   const [state, dispatch] = useReducer(streamReducer, initialStreamState);
   const controller = useRef<AbortController | null>(null);
-  const { model, profile, sampling, thinking } = opts;
+  const { model, profile, sampling, thinking, system } = opts;
 
   const draft = useCallback(
     async (brief: string, source: "typed" | "spoken" = "typed") => {
@@ -59,7 +61,7 @@ export const useDraftStream = (opts: {
           "workbench.thinking": thinking,
         });
         span.setInput(brief);
-        const messages = [...buildDraftMessages(brief)];
+        const messages = [...buildDraftMessages(brief, system)];
         const request = { messages, sampling, thinking, traceContext: span };
         for await (const chunk of engine.stream(request, abort.signal)) {
           dispatch(chunk);
@@ -88,7 +90,7 @@ export const useDraftStream = (opts: {
         traceId,
       });
     },
-    [model, profile, sampling, thinking],
+    [model, profile, sampling, thinking, system],
   );
 
   /** Stops the worker's generation. The partial draft stays, and is saved as aborted. */
