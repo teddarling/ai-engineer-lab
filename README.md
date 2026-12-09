@@ -64,7 +64,7 @@ cd ai-engineer-lab
 nvm use              # Node 24, from .nvmrc
 corepack enable pnpm # pnpm 12, pinned in package.json
 pnpm install
-pnpm doctor          # checks Node, pnpm, Chrome, and the dev server headers
+pnpm run doctor      # checks Node, pnpm, Chrome, and the dev server headers
 pnpm dev             # http://localhost:5173
 ```
 
