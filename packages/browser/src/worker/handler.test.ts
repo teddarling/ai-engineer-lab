@@ -53,6 +53,7 @@ describe("handleMessage", () => {
       }),
       generate: vi.fn(async () => {}),
       dispose: vi.fn(async () => {}),
+      render: vi.fn(async () => {}),
     } satisfies HandlerDeps["text"];
     const load = { type: "load", requestId: "r5", modelId: "m", device: "wasm", dtype: "q4" };
     expect((await run(load, { ...deps, text })).map((e) => e.type)).toEqual(["progress", "loaded"]);

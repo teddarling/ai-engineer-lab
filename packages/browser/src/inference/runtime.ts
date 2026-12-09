@@ -49,6 +49,10 @@ const renderChat = (
     ...({ enable_thinking: vars.thinking } as object),
   });
 
+/** Lesson 02-01 renders templates. Until then, render says so. */
+const renderNotYet: TextRuntime["render"] = async (request, emit) =>
+  emit(workerError(request.requestId, "unsupported", "Not built yet: see lesson 02-01."));
+
 /** A loaded model and its tokenizer. */
 export interface LoadedModel {
   readonly tokenizer: PreTrainedTokenizer;
@@ -211,5 +215,5 @@ export const createTextRuntime = (): TextRuntime => {
     emit({ type: "done", requestId: request.requestId });
   };
 
-  return { load, generate, dispose };
+  return { load, generate, dispose, render: renderNotYet };
 };
