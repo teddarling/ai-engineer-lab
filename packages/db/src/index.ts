@@ -15,3 +15,4 @@ export {
 export * as schema from "./schema/index.ts";
 export * from "./traces.ts";
 export * from "./drafts.ts";
+export * from "./evals.ts";
