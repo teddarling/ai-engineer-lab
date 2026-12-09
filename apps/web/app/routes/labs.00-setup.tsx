@@ -1,7 +1,32 @@
-import { EnvironmentCard } from "~/components/environment-card";
+import { CourseBadge } from "@workbench/ui/components/course-badge";
+import { EnvironmentCard, type Environment } from "~/components/environment-card";
+import { courseMeta } from "~/course-meta";
+import { useCourseMode } from "~/course-mode";
+import type { Route } from "./+types/labs.00-setup";
+
+export const course = courseMeta("M00", "Environment");
+
+const toMb = (bytes = 0) => Math.round(bytes / 1_000_000);
+
+/**
+ * Runs in the browser only, after the page loads. `navigator` and
+ * `crossOriginIsolated` don't exist at build time, so this is the place to read them.
+ */
+export async function clientLoader(): Promise<Environment> {
+  const estimate = await navigator.storage?.estimate?.();
+  const brands = (navigator as Navigator & { userAgentData?: { brands: { brand: string }[] } })
+    .userAgentData?.brands;
+  return {
+    crossOriginIsolated,
+    webgpu: "gpu" in navigator,
+    storage: estimate ? { usageMb: toMb(estimate.usage), quotaMb: toMb(estimate.quota) } : null,
+    isChrome: brands?.some((b) => b.brand === "Google Chrome") ?? false,
+  };
+}
 
 /** Lab 00: Hello, worker. Each lesson in Module 00 adds a panel here. */
-export default function Lab00() {
+export default function Lab00({ loaderData }: Route.ComponentProps) {
+  const { on } = useCourseMode();
   return (
     <main className="mx-auto max-w-5xl space-y-6 p-8">
       <header className="space-y-1">
@@ -12,7 +37,7 @@ export default function Lab00() {
         </p>
       </header>
       <div className="grid gap-6 md:grid-cols-2">
-        <EnvironmentCard />
+        <EnvironmentCard env={loaderData} badge={on ? <CourseBadge {...course} /> : null} />
       </div>
     </main>
   );

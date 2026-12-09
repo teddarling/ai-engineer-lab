@@ -1,5 +1,6 @@
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
 import { SiteHeader } from "~/components/site-header";
+import { CourseModeProvider, useCourseMode } from "~/course-mode";
 import "./app.css";
 
 /** The HTML shell every route renders into. */
@@ -23,11 +24,21 @@ export function Layout({ children }: { readonly children: React.ReactNode }) {
   );
 }
 
+function Header() {
+  const { on, setOn } = useCourseMode();
+  return <SiteHeader courseMode={on} onCourseModeChange={setOn} />;
+}
+
 export default function App() {
   return (
-    <>
-      <SiteHeader courseMode={false} onCourseModeChange={() => {}} />
+    <CourseModeProvider>
+      <Header />
       <Outlet />
-    </>
+    </CourseModeProvider>
   );
+}
+
+/** Shown while a route's clientLoader runs in the browser. */
+export function HydrateFallback() {
+  return <p className="p-8 text-muted-foreground">Loading…</p>;
 }
