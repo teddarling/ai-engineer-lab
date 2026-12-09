@@ -61,3 +61,32 @@ export const runBench = async (
     value: { runs, medianTokensPerSec: median(runs.map((r) => r.outputTokensPerSec)) },
   };
 };
+
+/** Time to first token over many runs: the spread matters as much as the middle. */
+export interface TtftReport {
+  readonly ttftMs: readonly number[];
+  readonly min: number;
+  readonly median: number;
+  readonly max: number;
+}
+
+/** Stretch: measures only the first token, `runs` times (10 by default), with 1 new token each. */
+export const runTtftBench = async (
+  engine: TextEngine,
+  opts: { readonly runs?: number; readonly traceContext?: SpanContext } = {},
+): Promise<Result<TtftReport>> => {
+  const ttftMs: number[] = [];
+  for (let i = 0; i < (opts.runs ?? 10); i++) {
+    const result = await engine.generate({
+      messages: [{ role: "user", content: BENCH_PROMPT }],
+      sampling: { maxNewTokens: 1, temperature: 0 },
+      traceContext: opts.traceContext,
+    });
+    if (!result.ok) return result;
+    ttftMs.push(result.value.ttftMs);
+  }
+  return {
+    ok: true,
+    value: { ttftMs, min: Math.min(...ttftMs), median: median(ttftMs), max: Math.max(...ttftMs) },
+  };
+};

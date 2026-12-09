@@ -1,4 +1,4 @@
-import { runBench, type BenchReport } from "@workbench/core/engine";
+import { runBench, runTtftBench, type BenchReport } from "@workbench/core/engine";
 import type { CapabilityProfile, ModelEntry, RuntimeChoice } from "@workbench/core/models";
 import { saveDeviceProfile } from "@workbench/db";
 import { getDb } from "~/database";
@@ -49,4 +49,17 @@ export const benchAndSave = async (
     traceId: outcome.traceId,
   });
   return { ok: true as const, value: { ...bench, traceId: outcome.traceId } };
+};
+
+/** Stretch: time to first token over 10 runs, in one trace. */
+export const benchFirstToken = async (model: ModelEntry, choice: RuntimeChoice) => {
+  const engine = await getTextEngine(model, choice);
+  const loaded = await engine.load();
+  if (!loaded.ok) return loaded;
+  const tracer = getTracer();
+  const report = await tracer.span("bench.ttft", "app", (span) =>
+    runTtftBench(engine, { traceContext: span }),
+  );
+  await tracer.flush();
+  return report;
 };

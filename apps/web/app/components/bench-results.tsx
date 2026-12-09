@@ -1,3 +1,4 @@
+import { Button } from "@workbench/ui/components/button";
 import { Switch } from "@workbench/ui/components/switch";
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
@@ -33,6 +34,8 @@ const short = (id: string) =>
 export function BenchResults(props: {
   readonly rows: readonly BenchRow[];
   readonly reference: readonly ReferenceMachine[];
+  /** Stretch: download your runs in the reference file's format. */
+  readonly onExport?: () => void;
   readonly badge?: ReactNode;
 }) {
   const [overlay, setOverlay] = useState(false);
@@ -100,6 +103,11 @@ export function BenchResults(props: {
           <p className="py-2 text-muted-foreground">No runs yet.</p>
         ) : null}
       </div>
+      {props.onExport ? (
+        <Button variant="outline" size="sm" onClick={props.onExport} data-testid="export-runs">
+          Export runs as JSON
+        </Button>
+      ) : null}
       <label className="flex items-center gap-2">
         <Switch checked={overlay} onCheckedChange={setOverlay} data-testid="reference-toggle" />
         Show the reference machines

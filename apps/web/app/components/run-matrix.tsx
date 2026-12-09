@@ -33,12 +33,15 @@ export function RunMatrix(props: {
   readonly profile: CapabilityProfile;
   readonly models: readonly ModelEntry[];
   readonly run: (model: ModelEntry, device: Device, dtype: Dtype) => Promise<void>;
+  /** Stretch: a first-token-only bench. Returns a line to show. */
+  readonly runFirstToken?: (model: ModelEntry, device: Device, dtype: Dtype) => Promise<string>;
   readonly badge?: ReactNode;
 }) {
   const [modelId, setModelId] = useState(props.models[0]?.id ?? "");
   const [device, setDevice] = useState<Device>(props.profile.webgpu.available ? "webgpu" : "wasm");
   const [dtype, setDtype] = useState<Dtype>("q4");
   const [busy, setBusy] = useState(false);
+  const [ttft, setTtft] = useState<string | null>(null);
   const model = props.models.find((m) => m.id === modelId);
   const blocked = model ? whyDisabled(props.profile, model, device, dtype) : "pick a model";
 
@@ -97,9 +100,31 @@ export function RunMatrix(props: {
           ? `Download: ${formatBytes(model.dtypes[dtype] ?? 0)}. Each dtype is a separate download.`
           : blocked}
       </p>
-      <Button onClick={start} disabled={busy || blocked !== null} data-testid="matrix-run">
-        {busy ? "Running…" : "Run"}
-      </Button>
+      <div className="flex gap-2">
+        <Button onClick={start} disabled={busy || blocked !== null} data-testid="matrix-run">
+          {busy ? "Running…" : "Run"}
+        </Button>
+        {props.runFirstToken ? (
+          <Button
+            variant="outline"
+            disabled={busy || blocked !== null}
+            data-testid="matrix-ttft"
+            onClick={async () => {
+              if (!model || !props.runFirstToken) return;
+              setBusy(true);
+              setTtft(await props.runFirstToken(model, device, dtype));
+              setBusy(false);
+            }}
+          >
+            First token ×10
+          </Button>
+        ) : null}
+      </div>
+      {ttft ? (
+        <p className="font-mono text-xs" data-testid="matrix-ttft-result">
+          {ttft}
+        </p>
+      ) : null}
     </Panel>
   );
 }

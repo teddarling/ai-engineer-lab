@@ -13,7 +13,7 @@ import { CourseBadge } from "@workbench/ui/components/course-badge";
 import { useState } from "react";
 import { useRevalidator } from "react-router";
 import referenceFile from "../../../../data/reference-runs/m01-bench.json";
-import { benchAndSave, type SavedBench } from "~/bench";
+import { benchAndSave, benchFirstToken, type SavedBench } from "~/bench";
 import { BenchResults, type BenchRow } from "~/components/bench-results";
 import { Panel } from "~/components/panel";
 import { RunMatrix } from "~/components/run-matrix";
@@ -120,6 +120,14 @@ const TASKS: readonly WorksheetTask[] = [
   },
 ];
 
+/** Stretch: time to first token over 10 runs, as one line. */
+const runFirstToken = async (model: ModelEntry, device: Device, dtype: Dtype) => {
+  const report = await benchFirstToken(model, { device, dtype });
+  if (!report.ok) return report.error.message;
+  const { min, median, max } = report.value;
+  return `First token over 10 runs: min ${min.toFixed(0)} ms · median ${median.toFixed(0)} ms · max ${max.toFixed(0)} ms`;
+};
+
 /** Lab 01: WASM vs WebGPU bench. */
 export default function Lab01({ loaderData }: Route.ComponentProps) {
   const { on } = useCourseMode();
@@ -133,6 +141,30 @@ export default function Lab01({ loaderData }: Route.ComponentProps) {
     const outcome = await benchAndSave(model, { device, dtype }, profile);
     if (!outcome.ok) setError(outcome.error.message);
     await revalidator.revalidate();
+  };
+
+  // The same shape as data/reference-runs/m01-bench.json, so your machine can join the overlay.
+  const exportRuns = () => {
+    const machine = {
+      machine: profile.browser ?? "My machine",
+      tier: profile.recommendedTier,
+      recorded: new Date().toISOString().slice(0, 10),
+      runs: rows.map((r) => ({
+        model: r.model,
+        device: r.device,
+        dtype: r.dtype,
+        tokensPerSec: r.outputTokensPerSec,
+        ttftMs: Math.round(r.ttftMs),
+        loadMs: Math.round(r.loadMs),
+      })),
+    };
+    const blob = new Blob([JSON.stringify(machine, null, 2)], { type: "application/json" });
+    const link = Object.assign(document.createElement("a"), {
+      href: URL.createObjectURL(blob),
+      download: "m01-bench-my-machine.json",
+    });
+    link.click();
+    URL.revokeObjectURL(link.href);
   };
 
   return (
@@ -149,6 +181,7 @@ export default function Lab01({ loaderData }: Route.ComponentProps) {
           profile={profile}
           models={REGISTRY.filter((m) => m.task === "text-generation" && m.inPack)}
           run={run}
+          runFirstToken={runFirstToken}
           badge={badge}
         />
         <Panel
@@ -174,7 +207,7 @@ export default function Lab01({ loaderData }: Route.ComponentProps) {
         </Panel>
       </div>
       {error ? <p className="text-destructive">{error}</p> : null}
-      <BenchResults rows={rows} reference={reference} badge={badge} />
+      <BenchResults rows={rows} reference={reference} onExport={exportRuns} badge={badge} />
     </main>
   );
 }

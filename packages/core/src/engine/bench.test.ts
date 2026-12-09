@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { runBench } from "./bench.ts";
+import { runBench, runTtftBench } from "./bench.ts";
 import type { TextEngine } from "./text.ts";
 
 /** An engine whose runs take the given decode times. No model needed. */
@@ -43,5 +43,39 @@ describe("runBench", () => {
       }),
     };
     expect(await runBench(failing)).toMatchObject({ ok: false, error: { message: "device lost" } });
+  });
+});
+
+describe("runTtftBench", () => {
+  it("reports min, median, and max time to first token", async () => {
+    let call = 0;
+    const ttfts = [90, 30, 40, 35, 31];
+    const engine: TextEngine = {
+      id: "fake",
+      info: {
+        modelId: "m",
+        family: "qwen3",
+        device: "webgpu",
+        dtype: "q4f16",
+        contextLength: 4096,
+      },
+      load: async () => ({ ok: true, value: { loadMs: 0 } }),
+      dispose: async () => {},
+      generate: async () => {
+        const ttftMs = ttfts[call++] ?? 0;
+        return {
+          ok: true,
+          value: {
+            text: "A",
+            finishReason: "length",
+            usage: { inputTokens: 20, outputTokens: 1, totalTokens: 21 },
+            ttftMs,
+            durationMs: ttftMs,
+          },
+        };
+      },
+    };
+    const report = await runTtftBench(engine, { runs: 5 });
+    expect(report.ok && report.value).toMatchObject({ min: 30, median: 35, max: 90 });
   });
 });
