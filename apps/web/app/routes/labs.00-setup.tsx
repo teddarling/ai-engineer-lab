@@ -4,6 +4,7 @@ import { BusyPanel } from "~/components/busy-panel";
 import { EnvironmentCard, type Environment } from "~/components/environment-card";
 import { PingPanel } from "~/components/ping-panel";
 import { SqlPanel } from "~/components/sql-panel";
+import { Worksheet, type WorksheetTask } from "~/components/worksheet";
 import { courseMeta } from "~/course-meta";
 import { getDb } from "~/database";
 import { getInferenceClient } from "~/inference-client";
@@ -29,6 +30,40 @@ export async function clientLoader(): Promise<Environment> {
     isChrome: brands?.some((b) => b.brand === "Google Chrome") ?? false,
   };
 }
+
+/** Lab 00 worksheet. */
+const TASKS: readonly WorksheetTask[] = [
+  {
+    change: "Block the main thread for 2 s, then the worker for 2 s.",
+    predict: "Which one freezes the spinner?",
+    record: "Note the longest frame gap for each. That gap is why every model runs in a worker.",
+  },
+  {
+    change: "Send 100 pings.",
+    predict: "What's the average round trip, in ms?",
+    record: "Write it down. It's the cost of the boundary: tiny next to a model call.",
+  },
+  {
+    change: "Send the bad message.",
+    predict: "A crash, silence, or an error event?",
+    record: "Find the Zod issue path in the reply.",
+  },
+  {
+    change: "Insert a row into app_meta, then reload the page.",
+    predict: "Is the row still there?",
+    record: "Find it in DevTools → Application → IndexedDB.",
+  },
+  {
+    change: "Turn on Course mode.",
+    predict: "How many badges, and which module?",
+    record: "Note them. The list grows every module.",
+  },
+  {
+    change: "Run select '[1,0]'::vector <=> '[0,1]'::vector",
+    predict: "What number comes back?",
+    record: "The cosine distance of perpendicular vectors is 1. You'll use this in Module 06.",
+  },
+];
 
 /** Round trip to the worker, in milliseconds. */
 const ping = async (): Promise<number> => {
@@ -78,6 +113,7 @@ export default function Lab00({ loaderData }: Route.ComponentProps) {
           cross.
         </p>
       </header>
+      <Worksheet tasks={TASKS} />
       <div className="grid gap-6 md:grid-cols-2">
         <EnvironmentCard env={loaderData} badge={badge} />
         <PingPanel ping={ping} badge={badge} />
