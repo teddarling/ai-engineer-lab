@@ -9,6 +9,7 @@ import {
   type GenerateMessage,
   type LoadRequest,
   type RenderRequest,
+  type TranscribeRequest,
 } from "./protocol.ts";
 
 /**
@@ -23,12 +24,19 @@ export interface TextRuntime {
   readonly abort: (request: AbortRequest, emit: Emit) => Promise<void>;
 }
 
+/** The speech side of a worker: browser/speech implements it with Transformers.js. */
+export interface SpeechRuntime {
+  readonly transcribe: (request: TranscribeRequest, emit: Emit) => Promise<void>;
+}
+
 /** Side effects the handler needs, passed in so tests can replace them. */
 export interface HandlerDeps {
   /** Keeps the worker busy for `ms` milliseconds. */
   readonly block: (ms: number) => void;
   /** Runs models. Missing in a worker that only answers pings. */
   readonly text?: TextRuntime;
+  /** Transcribes speech. Only the speech worker has it. */
+  readonly speech?: SpeechRuntime;
 }
 
 /** The request id from a message we couldn't parse, if it has one. */
@@ -89,5 +97,13 @@ export const handleMessage = (raw: unknown, deps: HandlerDeps, emit: Emit): Prom
       if (request.type === "abort") return deps.text.abort(request, emit);
       return deps.text.dispose(request, emit);
     }
+    case "transcribe":
+      if (!deps.speech) {
+        emit(
+          workerError(request.requestId, "unsupported", "This worker doesn't run speech models."),
+        );
+        return Promise.resolve();
+      }
+      return deps.speech.transcribe(request, emit);
   }
 };

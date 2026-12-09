@@ -93,6 +93,23 @@ const ENTRIES = [
     verified: true,
     usedIn: "M02 (tokenizer), M04–M05",
   },
+  {
+    id: "onnx-community/whisper-base",
+    label: "Whisper base",
+    family: "whisper",
+    task: "automatic-speech-recognition",
+    // Small enough for the WASM reference mode too.
+    minTier: "W",
+    // Encoder + merged decoder.
+    dtypes: {
+      q4: bytes(18_772_451, 123_602_419),
+      q8: bytes(23_201_314, 53_693_315),
+      fp16: bytes(41_332_612, 104_727_818),
+    },
+    inPack: true,
+    verified: true,
+    usedIn: "M02 (push-to-talk), M10",
+  },
 ] as const satisfies readonly ModelEntry[];
 
 /** Every model in the registry, parsed at startup. A bad entry is a bug, so it throws. */

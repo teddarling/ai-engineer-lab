@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { handleMessage } from "./handler.ts";
 import { WorkerEventSchema, WorkerRequestSchema } from "./protocol.ts";
 
 describe("WorkerRequestSchema", () => {
@@ -26,5 +27,52 @@ describe("WorkerEventSchema", () => {
       error: { code: "invalid_request", message: "bad", issues: [] },
     };
     expect(WorkerEventSchema.safeParse(event).success).toBe(true);
+  });
+});
+
+describe("speech messages", () => {
+  // Assessment 02.10
+  it("a transcribe request with Float32Array audio parses", () => {
+    const request = {
+      type: "transcribe",
+      requestId: "s1",
+      modelId: "onnx-community/whisper-base",
+      device: "webgpu",
+      dtype: "q4",
+      audio: new Float32Array(16_000),
+    };
+    expect(WorkerRequestSchema.safeParse(request).success).toBe(true);
+  });
+
+  it("a malformed transcribe request (audio as a plain array) returns an error event", async () => {
+    const events: unknown[] = [];
+    const bad = {
+      type: "transcribe",
+      requestId: "s2",
+      modelId: "m",
+      device: "wasm",
+      dtype: "q8",
+      audio: [0, 0.1],
+    };
+    await handleMessage(bad, { block: () => {} }, (e) => events.push(e));
+    expect(events[0]).toMatchObject({
+      type: "error",
+      requestId: "s2",
+      error: { code: "invalid_request" },
+    });
+  });
+
+  it("a worker without a speech runtime says so", async () => {
+    const events: unknown[] = [];
+    const ok = {
+      type: "transcribe",
+      requestId: "s3",
+      modelId: "m",
+      device: "wasm",
+      dtype: "q8",
+      audio: new Float32Array(4),
+    };
+    await handleMessage(ok, { block: () => {} }, (e) => events.push(e));
+    expect(events[0]).toMatchObject({ type: "error", error: { code: "unsupported" } });
   });
 });

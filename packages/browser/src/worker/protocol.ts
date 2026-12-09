@@ -81,6 +81,18 @@ export const RenderRequestSchema = z.object({
   messages: z.array(ChatMessageSchema).min(1),
 });
 
+/** Speech to text: 16 kHz mono samples in, a transcript out. Loads the model on first use. */
+export const TranscribeRequestSchema = RuntimeKeySchema.extend({
+  type: z.literal("transcribe"),
+  requestId: RequestIdSchema,
+  // A custom check, so the type is any Float32Array (z.instanceof narrows it to one buffer kind).
+  audio: z.custom<Float32Array>(
+    (value) => value instanceof Float32Array,
+    "Expected a Float32Array",
+  ),
+  language: z.string().optional(),
+});
+
 export const WorkerRequestSchema = z.discriminatedUnion("type", [
   PingRequestSchema,
   BlockRequestSchema,
@@ -89,6 +101,7 @@ export const WorkerRequestSchema = z.discriminatedUnion("type", [
   DisposeRequestSchema,
   RenderRequestSchema,
   AbortRequestSchema,
+  TranscribeRequestSchema,
 ]);
 export type WorkerRequest = z.infer<typeof WorkerRequestSchema>;
 export type LoadRequest = z.infer<typeof LoadRequestSchema>;
@@ -96,6 +109,7 @@ export type GenerateMessage = z.infer<typeof GenerateMessageSchema>;
 export type DisposeRequest = z.infer<typeof DisposeRequestSchema>;
 export type RenderRequest = z.infer<typeof RenderRequestSchema>;
 export type AbortRequest = z.infer<typeof AbortRequestSchema>;
+export type TranscribeRequest = z.infer<typeof TranscribeRequestSchema>;
 
 // Worker → main thread
 
@@ -156,6 +170,16 @@ export const TokenEventSchema = z.object({
   text: z.string(),
 });
 
+/** The reply to `transcribe`. */
+export const TranscribedEventSchema = z.object({
+  type: z.literal("transcribed"),
+  requestId: RequestIdSchema,
+  text: z.string(),
+  transcribeMs: z.number().min(0),
+  /** Time spent loading the model first, or 0 when it was already loaded. */
+  loadMs: z.number().min(0),
+});
+
 /** A span the worker finished, under the parent span id it was given. */
 export const SpanEventSchema = z.object({
   type: z.literal("span"),
@@ -193,6 +217,7 @@ export const WorkerEventSchema = z.discriminatedUnion("type", [
   GeneratedEventSchema,
   RenderedEventSchema,
   TokenEventSchema,
+  TranscribedEventSchema,
   SpanEventSchema,
   ErrorEventSchema,
 ]);

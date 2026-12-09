@@ -1,0 +1,10 @@
+{
+  "note": "Synthetic clips made with macOS `say -v Samantha`, so there are no licensing questions. Replace them with your own recordings for a fair test of a real microphone.",
+  "clips": [
+    {
+      "file": "brief-01.wav",
+      "transcript": "Make a sixty second video for first time balcony gardeners. Three herbs that survive a small, sunny balcony.",
+      "keywords": ["balcony", "gardeners", "herbs"]
+    }
+  ]
+}

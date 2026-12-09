@@ -42,7 +42,10 @@ describe("modelPack", () => {
   });
 
   it("only includes models in the pack that the tier meets", () => {
-    expect(modelPack("W", REGISTRY, () => "q4").models).toEqual([]);
+    // W is the reference mode: only the small speech model is in its pack.
+    expect(modelPack("W", REGISTRY, () => "q4").models.map((m) => m.id)).toEqual([
+      "onnx-community/whisper-base",
+    ]);
     const ids = modelPack("G1", REGISTRY, () => "q4").models.map((m) => m.id);
     expect(ids).toContain("onnx-community/Qwen3-0.6B-ONNX");
     expect(ids).not.toContain("onnx-community/Llama-3.2-1B-Instruct-ONNX"); // not in the pack yet
