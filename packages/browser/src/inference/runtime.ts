@@ -49,9 +49,15 @@ const renderChat = (
     ...({ enable_thinking: vars.thinking } as object),
   });
 
-/** Lesson 02-01 renders templates. Until then, render says so. */
-const renderNotYet: TextRuntime["render"] = async (request, emit) =>
-  emit(workerError(request.requestId, "unsupported", "Not built yet: see lesson 02-01."));
+/** Tokens in the message contents alone, without the template around them. */
+const countContent = (
+  tokenizer: PreTrainedTokenizer,
+  messages: readonly { readonly content: string }[],
+): number =>
+  messages.reduce(
+    (n, m) => n + tokenizer.encode(m.content, { add_special_tokens: false }).length,
+    0,
+  );
 
 /** A loaded model and its tokenizer. */
 export interface LoadedModel {
@@ -75,6 +81,17 @@ const loadFailure = (error: unknown): string => {
  */
 export const createTextRuntime = (): TextRuntime => {
   const loaded = new Map<string, Promise<LoadedModel>>();
+  // Tokenizers are small and shared by every dtype and device of a model, so they're
+  // cached by model id. render() needs only this, never the weights.
+  const tokenizers = new Map<string, Promise<PreTrainedTokenizer>>();
+  const getTokenizer = (modelId: string, onProgress?: (info: ProgressInfo) => void) => {
+    const cached = tokenizers.get(modelId);
+    if (cached) return cached;
+    const pending = AutoTokenizer.from_pretrained(modelId, { progress_callback: onProgress });
+    tokenizers.set(modelId, pending);
+    pending.catch(() => tokenizers.delete(modelId));
+    return pending;
+  };
 
   const load = async (request: LoadRequest, emit: Emit) => {
     const start = performance.now();
@@ -106,7 +123,7 @@ export const createTextRuntime = (): TextRuntime => {
     const pending =
       loaded.get(key) ??
       Promise.all([
-        AutoTokenizer.from_pretrained(request.modelId, { progress_callback: onProgress }),
+        getTokenizer(request.modelId, onProgress),
         AutoModelForCausalLM.from_pretrained(request.modelId, {
           device: request.device,
           dtype: request.dtype,
@@ -183,6 +200,8 @@ export const createTextRuntime = (): TextRuntime => {
               "workbench.ttft_ms": Math.round((firstTokenAt ?? end) - start),
               "workbench.decode_ms": Math.round(end - (firstTokenAt ?? end)),
               "workbench.device": message.device,
+              // What the template and system prompt add to every call.
+              "workbench.prompt_overhead_tokens": inputTokens - countContent(tokenizer, messages),
             },
             input: { prompt },
           },
@@ -215,5 +234,21 @@ export const createTextRuntime = (): TextRuntime => {
     emit({ type: "done", requestId: request.requestId });
   };
 
-  return { load, generate, dispose, render: renderNotYet };
+  /** The exact text the model reads, and its token counts: total and content only. */
+  const render: TextRuntime["render"] = async (request, emit) => {
+    try {
+      const tokenizer = await getTokenizer(request.modelId);
+      const text = renderChat(tokenizer, request.messages, { thinking: false });
+      const inputTokens = tokenizer.encode(text, { add_special_tokens: false }).length;
+      emit({
+        type: "rendered",
+        requestId: request.requestId,
+        prompt: { text, inputTokens, contentTokens: countContent(tokenizer, request.messages) },
+      });
+    } catch (error) {
+      emit(workerError(request.requestId, "load_failed", loadFailure(error)));
+    }
+  };
+
+  return { load, generate, dispose, render };
 };
