@@ -4,7 +4,12 @@
   "private": true,
   "description": "Browser-only code built on core: workers, WebGPU, speech.",
   "type": "module",
-  "exports": {},
+  "exports": {
+    "./worker": "./src/worker/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
   "dependencies": {
     "@huggingface/transformers": "4.3.2",
     "@huggingface/transformers-structured-output": "4.3.2",
