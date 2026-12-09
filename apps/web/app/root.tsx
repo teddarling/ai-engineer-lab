@@ -1,4 +1,5 @@
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
+import { SiteHeader } from "~/components/site-header";
 import "./app.css";
 
 /** The HTML shell every route renders into. */
@@ -23,5 +24,10 @@ export function Layout({ children }: { readonly children: React.ReactNode }) {
 }
 
 export default function App() {
-  return <Outlet />;
+  return (
+    <>
+      <SiteHeader courseMode={false} onCourseModeChange={() => {}} />
+      <Outlet />
+    </>
+  );
 }
