@@ -60,7 +60,43 @@ export const recommendTier = (facts: DeviceFacts): TierAdvice => {
       ? "The GPU allows 4 GiB buffers, which usually means room for 4B models. This is an estimate: the browser can't report VRAM."
       : "This is an estimate: the browser can't report VRAM. Every lesson works at G1.",
   );
-  return estimate(large ? "G2" : "G1", reasons);
+  const estimated = estimate(large ? "G2" : "G1", reasons);
+  return facts.bench?.device === "webgpu"
+    ? withBench(estimated, facts.bench.tokensPerSec)
+    : estimated;
+};
+
+/** Measured decode speed (tokens/sec, the bench model) below which a tier doesn't hold. */
+export const BENCH_THRESHOLDS = { G1: 20, G2: 60 } as const;
+
+/**
+ * Turns an estimate into a measurement. The bench can only lower the tier: a fast
+ * small model doesn't prove there's room for a 4B one.
+ */
+const withBench = (advice: TierAdvice, tokensPerSec: number): TierAdvice => {
+  const speed = `The bench measured ${tokensPerSec.toFixed(0)} tokens/sec`;
+  if (tokensPerSec < BENCH_THRESHOLDS.G1) {
+    return {
+      tier: "W",
+      measured: true,
+      reasons: [`${speed}, below the ${BENCH_THRESHOLDS.G1} the course needs. ${BELOW_MINIMUM}`],
+    };
+  }
+  if (advice.tier === "G2" && tokensPerSec < BENCH_THRESHOLDS.G2) {
+    return {
+      tier: "G1",
+      measured: true,
+      reasons: [
+        ...advice.reasons,
+        `${speed}, below the ${BENCH_THRESHOLDS.G2} expected at G2, so this is G1.`,
+      ],
+    };
+  }
+  return {
+    ...advice,
+    measured: true,
+    reasons: [...advice.reasons, `${speed}, which backs this tier.`],
+  };
 };
 
 /** Detection facts plus the tier advice: the profile /setup shows and copies. */

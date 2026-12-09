@@ -1,4 +1,5 @@
 import { detectCapabilities } from "@workbench/browser/capabilities";
+import { runBench } from "@workbench/core/engine";
 import {
   canDownload,
   chooseRuntime,
@@ -12,6 +13,8 @@ import {
 } from "@workbench/core/models";
 import { CourseBadge } from "@workbench/ui/components/course-badge";
 import { useRevalidator } from "react-router";
+import { listDeviceProfiles, saveDeviceProfile } from "@workbench/db";
+import { BenchPanel, type BenchOutcome } from "~/components/bench-panel";
 import { CapabilityCard } from "~/components/capability-card";
 import { DownloadPanel, type DownloadOutcome } from "~/components/download-panel";
 import { GeneratePanel, type GenerateOutcome } from "~/components/generate-panel";
@@ -19,7 +22,9 @@ import { ModelPackCard, type PackItem } from "~/components/model-pack-card";
 import { courseMeta } from "~/course-meta";
 import { useCourseMode } from "~/course-mode";
 import { getForceWasm, setForceWasm } from "~/force-wasm";
+import { getDb } from "~/database";
 import { disposeTextEngine, getTextEngine } from "~/engines";
+import { getTracer } from "~/tracer";
 import type { Route } from "./+types/setup";
 
 export const course = courseMeta("M01", "Setup");
@@ -27,8 +32,52 @@ export const course = courseMeta("M01", "Setup");
 /** Runs in the browser after the page loads: detection needs navigator, which prerender doesn't have. */
 export async function clientLoader() {
   const facts = await detectCapabilities({ forcedWasm: getForceWasm() });
-  return { profile: toProfile(facts) };
+  // The newest WebGPU bench on this machine turns the estimate into a measurement.
+  const [latest] = (await listDeviceProfiles(await getDb())).filter((p) => p.device === "webgpu");
+  const bench = latest
+    ? {
+        model: latest.modelId,
+        device: "webgpu" as const,
+        dtype: latest.dtype,
+        tokensPerSec: latest.tokensPerSec,
+      }
+    : undefined;
+  return { profile: toProfile({ ...facts, bench }) };
 }
+
+/**
+ * Runs the bench on the starter model, in one trace, and saves the result for this
+ * device. The span is written first, because the saved row links to its trace.
+ */
+const bench = (profile: CapabilityProfile) => async (): Promise<BenchOutcome> => {
+  const model = findModel(STARTER_MODEL_ID) as ModelEntry;
+  const choice = chooseRuntime(profile, model);
+  const engine = await getTextEngine(model, choice);
+  const loaded = await engine.load();
+  if (!loaded.ok) return loaded;
+
+  const tracer = getTracer();
+  const outcome = await tracer.span("bench", "app", async (span) => {
+    const report = await runBench(engine, { traceContext: span });
+    if (!report.ok) span.fail(report.error.message);
+    else span.set({ "workbench.bench.median_tokens_per_sec": report.value.medianTokensPerSec });
+    return { report, traceId: span.traceId };
+  });
+  await tracer.flush();
+  if (!outcome.report.ok) return outcome.report;
+
+  await saveDeviceProfile(await getDb(), {
+    id: outcome.traceId,
+    modelId: model.id,
+    device: choice.device,
+    dtype: choice.dtype,
+    tokensPerSec: outcome.report.value.medianTokensPerSec,
+    bench: outcome.report.value,
+    profile,
+    traceId: outcome.traceId,
+  });
+  return { ok: true, value: { ...outcome.report.value, traceId: outcome.traceId } };
+};
 
 /** Loads a model through the tab's text engine, passing progress events to the bar. */
 const download =
@@ -114,7 +163,7 @@ export default function Setup({ loaderData }: Route.ComponentProps) {
       <div className="grid gap-6 md:grid-cols-2">
         <CapabilityCard
           profile={profile}
-          measured={false}
+          measured={profile.bench !== undefined}
           onForceWasmChange={forceWasm}
           onCopy={copyProfile}
           badge={badge}
@@ -129,6 +178,15 @@ export default function Setup({ loaderData }: Route.ComponentProps) {
           items={items}
           preflight={preflight}
           download={download(profile)}
+          badge={badge}
+        />
+        <BenchPanel
+          label={findModel(STARTER_MODEL_ID)?.label ?? STARTER_MODEL_ID}
+          run={async () => {
+            const outcome = await bench(profile)();
+            await revalidator.revalidate(); // show the measured tier
+            return outcome;
+          }}
           badge={badge}
         />
         <GeneratePanel

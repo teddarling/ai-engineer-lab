@@ -1,4 +1,7 @@
 {
-  "extends": "../config/tsconfig.core.json",
+  // tracing runs anywhere, but its database sink reaches packages/db, which Vite bundles
+  // (import.meta.glob), so it type-checks like db does.
+  "extends": "../config/tsconfig.base.json",
+  "compilerOptions": { "types": ["vite/client"] },
   "include": ["src"]
 }

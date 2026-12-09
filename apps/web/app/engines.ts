@@ -2,6 +2,7 @@ import { createWorkerTextEngine } from "@workbench/browser/inference";
 import type { TextEngine } from "@workbench/core/engine";
 import type { ModelEntry, RuntimeChoice } from "@workbench/core/models";
 import { getInferenceClient } from "~/inference-client";
+import { getTracer } from "~/tracer";
 
 let current: { readonly key: string; readonly engine: TextEngine } | undefined;
 
@@ -17,7 +18,12 @@ export const getTextEngine = async (
   const key = `${model.id}|${choice.device}|${choice.dtype}`;
   if (current?.key === key) return current.engine;
   await current?.engine.dispose();
-  const engine = createWorkerTextEngine({ client: getInferenceClient(), model, ...choice });
+  const engine = createWorkerTextEngine({
+    client: getInferenceClient(),
+    model,
+    ...choice,
+    tracer: getTracer(),
+  });
   current = { key, engine };
   return engine;
 };

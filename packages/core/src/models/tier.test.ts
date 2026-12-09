@@ -45,6 +45,37 @@ describe("recommendTier", () => {
   });
 });
 
+const bench = (tokensPerSec: number) => ({
+  model: "onnx-community/Qwen3-0.6B-ONNX",
+  device: "webgpu" as const,
+  dtype: "q4f16",
+  tokensPerSec,
+});
+
+describe("recommendTier with a bench", () => {
+  // Assessment 01.2
+  it("lowers G2 to G1 when the measured speed is under the G2 threshold", () => {
+    const advice = recommendTier({ ...facts(m4Max), bench: bench(45) });
+    expect(advice).toMatchObject({ tier: "G1", measured: true });
+    expect(advice.reasons.at(-1)).toMatch(/measured 45 tokens\/sec/);
+  });
+
+  it("drops to W when the measured speed is under the G1 threshold", () => {
+    expect(recommendTier({ ...facts(noF16), bench: bench(8) }).tier).toBe("W");
+  });
+
+  it("keeps the estimate, now measured, when the speed backs it", () => {
+    expect(recommendTier({ ...facts(m4Max), bench: bench(160) })).toMatchObject({
+      tier: "G2",
+      measured: true,
+    });
+  });
+
+  it("never raises the tier", () => {
+    expect(recommendTier({ ...facts(noF16), bench: bench(500) }).tier).toBe("G1");
+  });
+});
+
 describe("device profile JSON", () => {
   // Assessment 01.5c: what "Copy device profile" puts on the clipboard parses back.
   it("parses with CapabilityProfileSchema", () => {

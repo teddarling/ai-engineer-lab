@@ -351,6 +351,9 @@ importers:
       '@workbench/config':
         specifier: workspace:*
         version: link:../config
+      vite:
+        specifier: 8.4.2
+        version: 8.4.2(@types/node@24.19.4)(jiti@2.7.0)
 
   packages/ui:
     dependencies:

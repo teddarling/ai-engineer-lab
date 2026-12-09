@@ -159,6 +159,31 @@ export const createTextRuntime = (): TextRuntime => {
       const [text = ""] = tokenizer.batch_decode(generated, { skip_special_tokens: true });
       const usage = countUsage({ inputTokens, generatedIds });
       const end = performance.now();
+      // Report the worker's own span under the caller's span, so it joins the same trace.
+      const trace = message.request.traceContext;
+      if (trace) {
+        emit({
+          type: "span",
+          requestId: message.requestId,
+          span: {
+            traceId: trace.traceId,
+            spanId: `${trace.spanId}.worker`,
+            parentId: trace.spanId,
+            name: "worker.generate",
+            kind: "app",
+            // performance.timeOrigin + now() is epoch time, so worker and page spans line up.
+            startMs: performance.timeOrigin + start,
+            endMs: performance.timeOrigin + end,
+            status: "ok",
+            attrs: {
+              "workbench.ttft_ms": Math.round((firstTokenAt ?? end) - start),
+              "workbench.decode_ms": Math.round(end - (firstTokenAt ?? end)),
+              "workbench.device": message.device,
+            },
+            input: { prompt },
+          },
+        });
+      }
       emit({
         type: "generated",
         requestId: message.requestId,

@@ -5,7 +5,8 @@
   "description": "Spans for every model call, with tokens and speed.",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./db": "./src/db-sink.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"
@@ -15,6 +16,7 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@workbench/config": "workspace:*"
+    "@workbench/config": "workspace:*",
+    "vite": "8.4.2"
   }
 }
