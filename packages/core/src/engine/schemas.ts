@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SpanContextSchema } from "@workbench/tracing";
 import { DeviceSchema, DtypeSchema, ModelFamilySchema } from "../models/index.ts";
 
 /**
@@ -29,6 +30,8 @@ export interface SamplingParams extends z.infer<typeof SamplingParamsSchema> {}
 export const GenerateRequestSchema = z.object({
   messages: z.array(ChatMessageSchema).min(1),
   sampling: SamplingParamsSchema.optional(),
+  /** The span this call belongs under. Passed explicitly: async context doesn't cross postMessage. */
+  traceContext: SpanContextSchema.optional(),
 });
 /** Everything a text engine needs for one generation. Later modules add tools and constraints. */
 export interface GenerateRequest extends z.infer<typeof GenerateRequestSchema> {}

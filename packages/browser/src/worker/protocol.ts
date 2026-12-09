@@ -1,5 +1,6 @@
 import { GenerateRequestSchema, GenerateResultSchema } from "@workbench/core/engine";
 import { DeviceSchema, DtypeSchema } from "@workbench/core/models";
+import { SpanSchema } from "@workbench/tracing";
 import { z } from "zod";
 
 /**
@@ -104,6 +105,13 @@ export const GeneratedEventSchema = z.object({
   result: GenerateResultSchema,
 });
 
+/** A span the worker finished, under the parent span id it was given. */
+export const SpanEventSchema = z.object({
+  type: z.literal("span"),
+  requestId: RequestIdSchema,
+  span: SpanSchema,
+});
+
 export const ErrorCodeSchema = z.enum([
   "invalid_request",
   "unsupported",
@@ -132,6 +140,7 @@ export const WorkerEventSchema = z.discriminatedUnion("type", [
   ProgressEventSchema,
   LoadedEventSchema,
   GeneratedEventSchema,
+  SpanEventSchema,
   ErrorEventSchema,
 ]);
 export type WorkerEvent = z.infer<typeof WorkerEventSchema>;
@@ -139,7 +148,7 @@ export type ErrorEvent = z.infer<typeof ErrorEventSchema>;
 export type ProgressEvent = z.infer<typeof ProgressEventSchema>;
 
 /** Events that report on a request that's still running. Every other event is its reply. */
-const INTERIM: ReadonlySet<WorkerEvent["type"]> = new Set(["progress"]);
+const INTERIM: ReadonlySet<WorkerEvent["type"]> = new Set(["progress", "span"]);
 
 /** True when this event is the reply that finishes its request. */
 export const isReply = (event: WorkerEvent): boolean => !INTERIM.has(event.type);
