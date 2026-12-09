@@ -27,6 +27,12 @@ import type { Route } from "./+types/labs.01-first-model";
 
 export const course = courseMeta("M01", "WASM vs WebGPU bench");
 
+/**
+ * Every text model in the registry, not just this tier's pack: anything /setup can
+ * download can be benched here. The matrix shows each download size before it runs.
+ */
+const TEXT_MODELS = REGISTRY.filter((m) => m.task === "text-generation");
+
 /** The run closest to the median: its timings and tokens go in the table. */
 const medianRun = (bench: SavedBench) =>
   bench.runs.toSorted(
@@ -137,12 +143,7 @@ export default function Lab01({ loaderData }: Route.ComponentProps) {
       </header>
       <Worksheet tasks={TASKS} />
       <div className="grid gap-6 md:grid-cols-2">
-        <RunMatrix
-          profile={profile}
-          models={REGISTRY.filter((m) => m.task === "text-generation" && m.inPack)}
-          run={run}
-          badge={badge}
-        />
+        <RunMatrix profile={profile} models={TEXT_MODELS} run={run} badge={badge} />
         <Panel
           title="Environment"
           description="Check these before comparing numbers."
