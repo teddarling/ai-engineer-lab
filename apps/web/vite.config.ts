@@ -1,6 +1,7 @@
 import { reactRouter } from "@react-router/dev/vite";
 import tailwindcss from "@tailwindcss/vite";
 import { type Connect, defineConfig, type Plugin } from "vite";
+import { ortAssets } from "./ort-assets";
 
 /**
  * Cross-origin isolation. Multi-threaded WASM needs SharedArrayBuffer, and the
@@ -30,10 +31,12 @@ const crossOriginIsolation = (): Plugin => ({
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
-  plugins: [crossOriginIsolation(), tailwindcss(), reactRouter()],
+  plugins: [crossOriginIsolation(), ortAssets(), tailwindcss(), reactRouter()],
   // Scan the app at startup so Vite finds every dependency before the first page load.
   // Without it, the first load after a restart can fail while Vite re-bundles dependencies.
-  server: { warmup: { clientFiles: ["./app/**/*.tsx"] } },
+  // The workers are listed too: otherwise Vite finds Transformers.js only when a model
+  // first loads, and reloads the page in the middle of it.
+  server: { warmup: { clientFiles: ["./app/**/*.tsx", "./app/workers/*.ts"] } },
   // Workers are ES modules, so they can import packages like the main thread does.
   worker: { format: "es" },
 });

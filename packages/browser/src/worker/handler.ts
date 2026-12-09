@@ -1,10 +1,26 @@
 import type { z } from "zod";
-import { WorkerRequestSchema, type ErrorEvent, type WorkerEvent } from "./protocol.ts";
+import {
+  WorkerRequestSchema,
+  workerError,
+  type Emit,
+  type ErrorEvent,
+  type LoadRequest,
+} from "./protocol.ts";
+
+/**
+ * The model side of the worker. browser/inference implements it with Transformers.js;
+ * tests pass a fake. The worker package never imports Transformers.js itself.
+ */
+export interface TextRuntime {
+  readonly load: (request: LoadRequest, emit: Emit) => Promise<void>;
+}
 
 /** Side effects the handler needs, passed in so tests can replace them. */
 export interface HandlerDeps {
   /** Keeps the worker busy for `ms` milliseconds. */
   readonly block: (ms: number) => void;
+  /** Runs models. Missing in a worker that only answers pings. */
+  readonly text?: TextRuntime;
 }
 
 /** The request id from a message we couldn't parse, if it has one. */
@@ -27,20 +43,34 @@ const invalidRequest = (raw: unknown, error: z.ZodError): ErrorEvent => ({
 });
 
 /**
- * Handles one message that arrived in the worker and returns the events to send back.
+ * Handles one message that arrived in the worker and sends events back through `emit`.
  * A bad message is expected (it's an untyped boundary), so it becomes an error
  * event: a value, not an exception. The worker keeps running.
+ *
+ * Model requests are async and send several events (progress, then a reply), which
+ * is why events go out through `emit` instead of being returned.
  */
-export const handleMessage = (raw: unknown, deps: HandlerDeps): readonly WorkerEvent[] => {
+export const handleMessage = (raw: unknown, deps: HandlerDeps, emit: Emit): Promise<void> => {
   const parsed = WorkerRequestSchema.safeParse(raw);
-  if (!parsed.success) return [invalidRequest(raw, parsed.error)];
+  if (!parsed.success) {
+    emit(invalidRequest(raw, parsed.error));
+    return Promise.resolve();
+  }
 
   const request = parsed.data;
   switch (request.type) {
     case "ping":
-      return [{ type: "pong", requestId: request.requestId }];
+      emit({ type: "pong", requestId: request.requestId });
+      return Promise.resolve();
     case "block":
       deps.block(request.ms);
-      return [{ type: "done", requestId: request.requestId }];
+      emit({ type: "done", requestId: request.requestId });
+      return Promise.resolve();
+    case "load":
+      if (!deps.text) {
+        emit(workerError(request.requestId, "unsupported", "This worker doesn't run models."));
+        return Promise.resolve();
+      }
+      return deps.text.load(request, emit);
   }
 };

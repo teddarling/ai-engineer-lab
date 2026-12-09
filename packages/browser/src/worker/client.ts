@@ -1,6 +1,7 @@
 import type { AppError, Result } from "@workbench/core/result";
 import { pendingReducer, type PendingState } from "./pending.ts";
 import {
+  isReply,
   WorkerEventSchema,
   WorkerRequestSchema,
   type WorkerEvent,
@@ -23,8 +24,14 @@ export type RequestBody = WorkerRequest extends infer R
 
 /** A typed way to talk to the worker. */
 export interface WorkerClient {
-  /** Sends a request and resolves with its reply event, or an error. */
-  readonly request: (body: RequestBody) => Promise<Result<WorkerEvent>>;
+  /**
+   * Sends a request and resolves with its reply event, or an error. Interim events
+   * (progress) for the request go to `onInterim`.
+   */
+  readonly request: (
+    body: RequestBody,
+    onInterim?: (event: WorkerEvent) => void,
+  ) => Promise<Result<WorkerEvent>>;
   /** Calls `listener` for every valid event from the worker. Returns an unsubscribe function. */
   readonly onEvent: (listener: (event: WorkerEvent) => void) => () => void;
   /** Posts anything, unvalidated. Only for the lab's bad-message demo. */
@@ -48,6 +55,11 @@ export const createWorkerClient = (worker: WorkerLike): WorkerClient => {
   const resolvers = new Map<string, (result: Result<WorkerEvent>) => void>();
   const listeners = new Set<(event: WorkerEvent) => void>();
 
+  const subscribe = (listener: (event: WorkerEvent) => void) => {
+    listeners.add(listener);
+    return () => void listeners.delete(listener);
+  };
+
   worker.addEventListener("message", (message) => {
     // Validate what comes back, too: the boundary is untyped in both directions.
     const parsed = WorkerEventSchema.safeParse(message.data);
@@ -58,6 +70,8 @@ export const createWorkerClient = (worker: WorkerLike): WorkerClient => {
     const event = parsed.data;
     for (const listener of listeners) listener(event);
 
+    // Progress events go to listeners only. The request resolves with its reply.
+    if (!isReply(event)) return;
     const id = event.requestId;
     const resolve = id === null ? undefined : resolvers.get(id);
     if (id === null || !resolve) return;
@@ -71,7 +85,7 @@ export const createWorkerClient = (worker: WorkerLike): WorkerClient => {
   });
 
   return {
-    request: (body) => {
+    request: (body, onInterim) => {
       const request = WorkerRequestSchema.safeParse({ ...body, requestId: crypto.randomUUID() });
       if (!request.success)
         return Promise.resolve(failure("invalid_request", request.error.message));
@@ -82,15 +96,20 @@ export const createWorkerClient = (worker: WorkerLike): WorkerClient => {
         request: type,
         at: performance.now(),
       });
+      const stop = onInterim
+        ? subscribe((event) => {
+            if (event.requestId === requestId && !isReply(event)) onInterim(event);
+          })
+        : () => {};
       return new Promise((resolve) => {
-        resolvers.set(requestId, resolve);
+        resolvers.set(requestId, (result) => {
+          stop();
+          resolve(result);
+        });
         worker.postMessage(request.data);
       });
     },
-    onEvent: (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
+    onEvent: subscribe,
     postRaw: (message) => worker.postMessage(message),
     pending: () => pending,
     close: () => {

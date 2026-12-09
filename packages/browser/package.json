@@ -6,6 +6,7 @@
   "type": "module",
   "exports": {
     "./capabilities": "./src/capabilities/index.ts",
+    "./inference": "./src/inference/index.ts",
     "./worker": "./src/worker/index.ts"
   },
   "scripts": {
