@@ -14,6 +14,7 @@
     "@workbench/browser": "workspace:*",
     "@workbench/core": "workspace:*",
     "@workbench/db": "workspace:*",
+    "@workbench/evals": "workspace:*",
     "@workbench/tracing": "workspace:*",
     "@workbench/ui": "workspace:*",
     "ai": "7.1.1",

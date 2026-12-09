@@ -22,6 +22,8 @@ export const SamplingParamsSchema = z.object({
   temperature: z.number().min(0).max(2).optional(),
   topP: z.number().gt(0).max(1).optional(),
   maxNewTokens: z.int().positive().optional(),
+  /** Above 1 makes repeating a token less likely. Small models loop without it. */
+  repetitionPenalty: z.number().min(1).max(2).optional(),
   seed: z.int().optional(),
 });
 /** How the model picks tokens. Leave a field out to use the model's default. */

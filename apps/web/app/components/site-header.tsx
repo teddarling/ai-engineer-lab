@@ -16,6 +16,12 @@ export function SiteHeader({ courseMode, onCourseModeChange }: SiteHeaderProps) 
           <Link to="/" className="font-semibold tracking-tight">
             AI Engineer Lab
           </Link>
+          <Link to="/workbench" className="text-muted-foreground hover:text-foreground">
+            Workbench
+          </Link>
+          <Link to="/evals" className="text-muted-foreground hover:text-foreground">
+            Evals
+          </Link>
           <Link to="/setup" className="text-muted-foreground hover:text-foreground">
             Setup
           </Link>

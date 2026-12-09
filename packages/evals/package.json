@@ -1,0 +1,22 @@
+{
+  "name": "@workbench/evals",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Datasets, reviews, and (from Module 03) scorers and runs.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@workbench/db": "workspace:*",
+    "@workbench/tracing": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@workbench/config": "workspace:*",
+    "vite": "8.4.2"
+  }
+}
