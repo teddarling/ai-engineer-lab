@@ -26,9 +26,17 @@ export const BlockRequestSchema = z.object({
   ms: z.int().min(0).max(10_000),
 });
 
+// Stretch task: echo sends text to the worker and gets the same text back.
+export const EchoRequestSchema = z.object({
+  type: z.literal("echo"),
+  requestId: RequestIdSchema,
+  text: z.string().max(10_000),
+});
+
 export const WorkerRequestSchema = z.discriminatedUnion("type", [
   PingRequestSchema,
   BlockRequestSchema,
+  EchoRequestSchema,
 ]);
 export type WorkerRequest = z.infer<typeof WorkerRequestSchema>;
 
@@ -58,8 +66,15 @@ export const ErrorEventSchema = z.object({
   }),
 });
 
+export const EchoEventSchema = z.object({
+  type: z.literal("echo"),
+  requestId: RequestIdSchema,
+  text: z.string(),
+});
+
 export const WorkerEventSchema = z.discriminatedUnion("type", [
   PongEventSchema,
+  EchoEventSchema,
   DoneEventSchema,
   ErrorEventSchema,
 ]);

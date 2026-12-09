@@ -26,6 +26,14 @@ describe("migrations", () => {
     expect(await migrate(client)).toEqual([]);
   });
 
+  it("include the lab_notes table (stretch task)", async () => {
+    const db = await createMemoryDb();
+    const r = await db.sql(
+      "insert into lab_notes (task, note) values (1, 'frozen') returning task",
+    );
+    expect(r.ok && r.value.rows).toEqual([{ task: 1 }]);
+  });
+
   it("are sorted by folder name, and only pending ones run", () => {
     const all = toMigrations({
       "./migrations/20260102_b/migration.sql": "B",

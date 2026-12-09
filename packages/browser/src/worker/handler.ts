@@ -42,5 +42,7 @@ export const handleMessage = (raw: unknown, deps: HandlerDeps): readonly WorkerE
     case "block":
       deps.block(request.ms);
       return [{ type: "done", requestId: request.requestId }];
+    case "echo":
+      return [{ type: "echo", requestId: request.requestId, text: request.text }];
   }
 };

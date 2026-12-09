@@ -20,6 +20,12 @@ describe("handleMessage", () => {
     expect(event.error.issues[0]?.path).toEqual(["type"]);
   });
 
+  it("echoes text back (stretch task)", () => {
+    expect(handleMessage({ type: "echo", requestId: "r4", text: "hi" }, deps)).toEqual([
+      { type: "echo", requestId: "r4", text: "hi" },
+    ]);
+  });
+
   it("handles messages that aren't even objects", () => {
     expect(handleMessage("hello", deps)[0]).toMatchObject({ type: "error", requestId: null });
   });

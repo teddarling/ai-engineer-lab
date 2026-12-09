@@ -24,6 +24,10 @@ const EXAMPLES = [
     sql: "insert into app_meta (key, value) values ('first-visit', now()::text)\non conflict (key) do update set value = excluded.value, updated_at = now()\nreturning *;",
   },
   { label: "Read app_meta", sql: "select * from app_meta order by key;" },
+  {
+    label: "Add a lab note",
+    sql: "insert into lab_notes (task, note) values (2, 'about 0.2 ms per ping') returning *;",
+  },
 ] as const;
 
 const show = (value: unknown) => (value instanceof Date ? value.toISOString() : String(value));
