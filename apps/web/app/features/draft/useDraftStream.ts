@@ -1,5 +1,11 @@
 import type { SamplingParams } from "@workbench/core/engine";
-import { initialStreamState, streamReducer } from "@workbench/core/engine";
+import {
+  finishThinking,
+  initialStreamState,
+  initialThinkState,
+  streamReducer,
+  thinkStep,
+} from "@workbench/core/engine";
 import type { CapabilityProfile, ModelEntry } from "@workbench/core/models";
 import { chooseRuntime } from "@workbench/core/models";
 import { saveBrief, saveDraft } from "@workbench/db";
@@ -18,10 +24,11 @@ export const useDraftStream = (opts: {
   readonly model: ModelEntry;
   readonly profile: CapabilityProfile;
   readonly sampling: SamplingParams;
+  readonly thinking: boolean;
 }) => {
   const [state, dispatch] = useReducer(streamReducer, initialStreamState);
   const controller = useRef<AbortController | null>(null);
-  const { model, profile, sampling } = opts;
+  const { model, profile, sampling, thinking } = opts;
 
   const draft = useCallback(
     async (brief: string, source: "typed" | "spoken" = "typed") => {
@@ -40,24 +47,28 @@ export const useDraftStream = (opts: {
 
       const tracer = getTracer();
       const briefId = crypto.randomUUID();
-      // The text is collected here too: reading `state` in this async function would
+      // The answer is collected here too: reading `state` in this async function would
       // see the value from when it started (a stale closure). The reducer is for React.
-      let text = "";
+      // It goes through the same think splitter, so thinking is never saved.
+      let split = initialThinkState;
       let status: "done" | "aborted" | null = null;
       const traceId = await tracer.span("draft", "app", async (span) => {
-        span.set({ "workbench.prompt_version": PROMPT_VERSION, "workbench.brief_source": source });
+        span.set({
+          "workbench.prompt_version": PROMPT_VERSION,
+          "workbench.brief_source": source,
+          "workbench.thinking": thinking,
+        });
         span.setInput(brief);
         const messages = [...buildDraftMessages(brief)];
-        for await (const chunk of engine.stream(
-          { messages, sampling, traceContext: span },
-          abort.signal,
-        )) {
+        const request = { messages, sampling, thinking, traceContext: span };
+        for await (const chunk of engine.stream(request, abort.signal)) {
           dispatch(chunk);
-          if (chunk.type === "token" && !abort.signal.aborted) text += chunk.text;
+          if (chunk.type === "token" && !abort.signal.aborted) split = thinkStep(split, chunk.text);
           if (chunk.type === "done") status = abort.signal.aborted ? "aborted" : "done";
           if (chunk.type === "error") span.fail(chunk.message);
         }
-        span.setOutput(text);
+        split = finishThinking(split);
+        span.setOutput(split.answer);
         return span.traceId;
       });
       controller.current = null;
@@ -70,14 +81,14 @@ export const useDraftStream = (opts: {
       await saveDraft(db, {
         id: crypto.randomUUID(),
         briefId,
-        text,
+        text: split.answer,
         modelId: model.id,
         promptVersion: PROMPT_VERSION,
         status,
         traceId,
       });
     },
-    [model, profile, sampling],
+    [model, profile, sampling, thinking],
   );
 
   /** Stops the worker's generation. The partial draft stays, and is saved as aborted. */

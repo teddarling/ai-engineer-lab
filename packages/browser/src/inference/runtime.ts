@@ -9,7 +9,7 @@ import {
   type PreTrainedTokenizer,
   type ProgressInfo,
 } from "@huggingface/transformers";
-import { countUsage } from "@workbench/core/engine";
+import { countReasoning, countUsage, splitThinking } from "@workbench/core/engine";
 import type { TextRuntime } from "../worker/handler.ts";
 import {
   workerError,
@@ -49,6 +49,18 @@ const renderChat = (
     add_generation_prompt: true,
     ...({ enable_thinking: vars.thinking } as object),
   });
+
+/**
+ * The token IDs of <think> and </think>, when the tokenizer has them as single tokens
+ * (Qwen3 does). Other families get -1, which never matches, so they count no reasoning.
+ */
+const thinkTags = (tokenizer: PreTrainedTokenizer) => {
+  const id = (tag: string) => {
+    const ids = tokenizer.encode(tag, { add_special_tokens: false });
+    return ids.length === 1 ? Number(ids[0]) : -1;
+  };
+  return { open: id("<think>"), close: id("</think>") };
+};
 
 /** Tokens in the message contents alone, without the template around them. */
 const countContent = (
@@ -152,13 +164,13 @@ export const createTextRuntime = (): TextRuntime => {
     }
     try {
       const { tokenizer, model } = await entry;
-      const { messages, sampling = {} } = message.request;
+      const { messages, sampling = {}, thinking = false } = message.request;
       const start = performance.now();
       let firstTokenAt: number | undefined;
 
       // The chat template turns messages into the exact text the model was trained on.
-      // Thinking stays off until lesson 02-03.
-      const prompt = renderChat(tokenizer, messages, { thinking: false });
+      // Qwen3's template reads `enable_thinking`; other templates ignore it.
+      const prompt = renderChat(tokenizer, messages, { thinking });
       const inputs = tokenizer(prompt, { add_special_tokens: false });
       const inputTokens = (inputs.input_ids as Tensor).dims.at(-1) ?? 0;
 
@@ -186,6 +198,7 @@ export const createTextRuntime = (): TextRuntime => {
           max_new_tokens: maxNewTokens,
           do_sample: sample,
           ...(sample ? { temperature: sampling.temperature, top_p: sampling.topP } : {}),
+          ...(sampling.repetitionPenalty ? { repetition_penalty: sampling.repetitionPenalty } : {}),
           // Stop really stops: the worker ends the generation, not just the UI.
           stopping_criteria: stopping,
           streamer: new TextStreamer(tokenizer, {
@@ -207,8 +220,14 @@ export const createTextRuntime = (): TextRuntime => {
       // The output is prompt + new tokens. Keep only the new ones.
       const generated = output.slice(null, [inputTokens, output.dims.at(-1) ?? inputTokens]);
       const generatedIds = (generated.tolist() as bigint[][])[0] ?? [];
-      const [text = ""] = tokenizer.batch_decode(generated, { skip_special_tokens: true });
-      const usage = countUsage({ inputTokens, generatedIds });
+      const [decoded = ""] = tokenizer.batch_decode(generated, { skip_special_tokens: true });
+      // Thinking is split from the answer, and its tokens are counted from the IDs.
+      const split = splitThinking([decoded]);
+      const usage = countUsage({
+        inputTokens,
+        generatedIds,
+        reasoningTokens: countReasoning(generatedIds, thinkTags(tokenizer)),
+      });
       const end = performance.now();
       // Report the worker's own span under the caller's span, so it joins the same trace.
       const trace = message.request.traceContext;
@@ -242,7 +261,8 @@ export const createTextRuntime = (): TextRuntime => {
         type: "generated",
         requestId: message.requestId,
         result: {
-          text: text.trim(),
+          text: split.answer.trim(),
+          ...(split.thinking.trim() ? { reasoning: split.thinking.trim() } : {}),
           finishReason: stopping.interrupted
             ? "abort"
             : usage.outputTokens >= maxNewTokens

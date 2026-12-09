@@ -9,13 +9,31 @@ import type { GenerateResult, Usage } from "./schemas.ts";
 export const countUsage = (counts: {
   readonly inputTokens: number;
   readonly generatedIds: ArrayLike<unknown>;
+  /** Of the output tokens, how many were thinking. */
+  readonly reasoningTokens?: number;
 }): Usage => {
   const outputTokens = counts.generatedIds.length;
   return {
     inputTokens: counts.inputTokens,
     outputTokens,
+    reasoningTokens: counts.reasoningTokens ?? 0,
     totalTokens: counts.inputTokens + outputTokens,
   };
+};
+
+/**
+ * Counts the thinking tokens in a generation, from its IDs: everything from the
+ * opening think token up to and including the closing one. If the block never closes
+ * (the budget ran out), every token is thinking. Reasoning tokens are output tokens the
+ * user never sees, and they cost the same time.
+ */
+export const countReasoning = (
+  generatedIds: readonly (number | bigint)[],
+  tags: { readonly open: number; readonly close: number },
+): number => {
+  if (Number(generatedIds[0]) !== tags.open) return 0;
+  const close = generatedIds.findIndex((id) => Number(id) === tags.close);
+  return close >= 0 ? close + 1 : generatedIds.length;
 };
 
 /** How much of the model's context window the prompt used, in percent. */
@@ -44,7 +62,7 @@ export const speedOf = (result: GenerateResult): Speed => {
 export const generationAttrs = (
   result: GenerateResult,
   contextLength: number,
-): Record<string, number | string> => {
+): Record<string, number | string | boolean> => {
   const speed = speedOf(result);
   return {
     [ATTR.inputTokens]: result.usage.inputTokens,
@@ -58,5 +76,7 @@ export const generationAttrs = (
       contextUsedPct(result.usage.inputTokens, contextLength).toFixed(2),
     ),
     [ATTR.finishReason]: result.finishReason,
+    // Output hit the budget: the draft was probably cut off mid-sentence.
+    "workbench.truncated": result.finishReason === "length",
   };
 };

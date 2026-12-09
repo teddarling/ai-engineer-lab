@@ -1,11 +1,17 @@
 import { describe, expect, it } from "vitest";
-import { contextUsedPct, countUsage, generationAttrs, speedOf } from "./usage.ts";
+import { splitThinking } from "./think.ts";
+import { contextUsedPct, countReasoning, countUsage, generationAttrs, speedOf } from "./usage.ts";
 
 // Assessment 01.7c
 describe("countUsage", () => {
   it("counts output from generated IDs, and total = input + output", () => {
     const usage = countUsage({ inputTokens: 30, generatedIds: [11n, 12n, 13n, 14n] });
-    expect(usage).toEqual({ inputTokens: 30, outputTokens: 4, totalTokens: 34 });
+    expect(usage).toEqual({
+      inputTokens: 30,
+      outputTokens: 4,
+      reasoningTokens: 0,
+      totalTokens: 34,
+    });
   });
 
   it("counts an empty generation as zero output tokens", () => {
@@ -43,5 +49,49 @@ describe("speedOf", () => {
       "workbench.output_tokens_per_sec": 80,
       "workbench.context_used_pct": 10,
     });
+  });
+});
+
+describe("countReasoning", () => {
+  // Qwen3's think tokens. Real ids from its tokenizer.
+  const tags = { open: 151667, close: 151668 };
+  // <think> a b c </think> \n answer answer
+  const ids = [151667n, 11n, 12n, 13n, 151668n, 271n, 21n, 22n];
+
+  // Assessment 02.5b
+  it("counts the think block as reasoning, and it's part of the output", () => {
+    const reasoningTokens = countReasoning(ids, tags);
+    const usage = countUsage({ inputTokens: 40, generatedIds: ids, reasoningTokens });
+    expect(usage.reasoningTokens).toBe(5);
+    expect(usage.reasoningTokens).toBeGreaterThan(0);
+    expect(usage.reasoningTokens ?? 0).toBeLessThanOrEqual(usage.outputTokens);
+  });
+
+  it("keeps thinking out of the saved draft text", () => {
+    const draft = splitThinking(["<think>\nherbs?\n</think>\n\nThree herbs."]).answer;
+    expect(draft).toBe("Three herbs.");
+    expect(draft).not.toMatch(/think|herbs\?/);
+  });
+
+  it("an unclosed block is all reasoning; no block is none", () => {
+    expect(countReasoning([151667n, 11n, 12n], tags)).toBe(3);
+    expect(countReasoning([21n, 22n], tags)).toBe(0);
+  });
+});
+
+describe("truncation", () => {
+  // Assessment 02.5c (second half)
+  it("flags a draft whose output hit max_new_tokens", () => {
+    const cut = {
+      text: "",
+      finishReason: "length" as const,
+      usage: { inputTokens: 1, outputTokens: 400, totalTokens: 401 },
+      ttftMs: 1,
+      durationMs: 2,
+    };
+    expect(generationAttrs(cut, 1000)["workbench.truncated"]).toBe(true);
+    expect(generationAttrs({ ...cut, finishReason: "stop" }, 1000)["workbench.truncated"]).toBe(
+      false,
+    );
   });
 });

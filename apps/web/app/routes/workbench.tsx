@@ -1,5 +1,5 @@
 import { detectCapabilities } from "@workbench/browser/capabilities";
-import { fitsContext, promptOverhead, speedOf } from "@workbench/core/engine";
+import { fitsContext, promptOverhead, SAMPLING_PRESETS, speedOf } from "@workbench/core/engine";
 import {
   findModel,
   REGISTRY,
@@ -8,10 +8,12 @@ import {
   type ModelEntry,
 } from "@workbench/core/models";
 import { Button } from "@workbench/ui/components/button";
+import { Switch } from "@workbench/ui/components/switch";
 import { CourseBadge } from "@workbench/ui/components/course-badge";
 import { useMemo, useState } from "react";
 import { BriefForm } from "~/components/brief-form";
 import { DraftView } from "~/components/draft-view";
+import { ThinkingPanel } from "~/components/thinking-panel";
 import { Panel } from "~/components/panel";
 import { TemplateViewer, TokenBars } from "~/components/template-viewer";
 import { courseMeta } from "~/course-meta";
@@ -24,16 +26,13 @@ import type { Route } from "./+types/workbench";
 
 export const course = courseMeta("M02", "Workbench");
 
-/** Room we leave for the draft. Lesson 02-03 turns this into the draft preset. */
-const MAX_NEW_TOKENS = 400;
+/** Thinking spends tokens before the answer starts, so it gets a bigger budget. */
+const THINKING_SAMPLING = { ...SAMPLING_PRESETS.draft, maxNewTokens: 1024 } as const;
 
 /** The device check, so the draft runs on the right device and weights. */
 export async function clientLoader() {
   return { profile: toProfile(await detectCapabilities({ forcedWasm: getForceWasm() })) };
 }
-
-/** Sampling for drafts. Lesson 02-03 turns this into a named preset. */
-const SAMPLING = { maxNewTokens: MAX_NEW_TOKENS, temperature: 0 } as const;
 
 const STATUS: Record<string, string> = {
   idle: "Ready.",
@@ -55,6 +54,8 @@ export default function Workbench({ loaderData }: Route.ComponentProps) {
     "60-second video for first-time balcony gardeners: three herbs that survive a small, sunny balcony.",
   );
   const [shown, setShown] = useState<string>(STARTER_MODEL_ID);
+  const [thinking, setThinking] = useState(false);
+  const sampling = thinking ? THINKING_SAMPLING : SAMPLING_PRESETS.draft;
 
   const messages = useMemo(() => buildDraftMessages(brief || " "), [brief]);
   const briefOnly = useMemo(() => [{ role: "user" as const, content: brief || " " }], [brief]);
@@ -68,18 +69,27 @@ export default function Workbench({ loaderData }: Route.ComponentProps) {
   const { state, draft, stop } = useDraftStream({
     model: starter as ModelEntry,
     profile: loaderData.profile,
-    sampling: SAMPLING,
+    sampling,
+    thinking,
   });
   const busy = state.status === "loading" || state.status === "streaming";
   const result = state.result;
+  const reasoning = result?.usage.reasoningTokens ?? 0;
   const stats = result
-    ? `${result.usage.inputTokens} in · ${result.usage.outputTokens} out tokens · first token ${Math.round(result.ttftMs)} ms · ${speedOf(result).outputTokensPerSec.toFixed(0)} tokens/sec · ${(result.durationMs / 1000).toFixed(1)} s · ${result.finishReason}`
+    ? [
+        `${result.usage.inputTokens} in · ${result.usage.outputTokens} out tokens`,
+        reasoning ? `(${reasoning} of them thinking)` : "",
+        `· first token ${Math.round(result.ttftMs)} ms · ${speedOf(result).outputTokensPerSec.toFixed(0)} tokens/sec · ${(result.durationMs / 1000).toFixed(1)} s · ${result.finishReason}`,
+        result.finishReason === "length" ? "· cut off at max_new_tokens" : "",
+      ]
+        .filter(Boolean)
+        .join(" ")
     : undefined;
   const view = views[STARTER_MODEL_ID];
   const briefTokens = briefViews[STARTER_MODEL_ID];
   const budget =
     view?.ok && starter?.contextLength
-      ? fitsContext(view.value.inputTokens, starter.contextLength, MAX_NEW_TOKENS)
+      ? fitsContext(view.value.inputTokens, starter.contextLength, sampling.maxNewTokens)
       : null;
 
   const status =
@@ -126,6 +136,15 @@ export default function Workbench({ loaderData }: Route.ComponentProps) {
             <Button variant="outline" onClick={stop} disabled={!busy} data-testid="stop">
               Stop
             </Button>
+            <label className="flex items-center gap-2 text-sm text-muted-foreground">
+              <Switch
+                checked={thinking}
+                onCheckedChange={setThinking}
+                disabled={busy}
+                data-testid="thinking-toggle"
+              />
+              Thinking
+            </label>
           </>
         }
         badge={badge}
@@ -135,6 +154,13 @@ export default function Workbench({ loaderData }: Route.ComponentProps) {
         text={state.text}
         stats={stats}
         error={state.error}
+        thinking={
+          <ThinkingPanel
+            thinking={state.thinking.trim()}
+            active={state.isThinking}
+            tokens={reasoning}
+          />
+        }
         badge={badge}
       />
 

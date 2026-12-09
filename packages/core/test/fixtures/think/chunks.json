@@ -1,0 +1,14 @@
+{
+  "splitTag": [
+    "<thi",
+    "nk>\nThe user wants three herbs. Basil, mint, thyme.\n</th",
+    "ink>\n\n**Hook:** Three herbs",
+    " that love the sun."
+  ],
+  "noThink": ["**Hook:** Three herbs", " that love the sun."],
+  "unclosed": [
+    "<think>\nOkay, let me think about the balcony. Sun, wind, small pots.",
+    " Maybe basil? Or"
+  ],
+  "emptyBlock": ["<think>\n\n</think>\n\n", "Hello!"]
+}

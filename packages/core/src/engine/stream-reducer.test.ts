@@ -24,7 +24,7 @@ describe("streamReducer", () => {
       { type: "token", text: " there" },
       { type: "done", result },
     ]);
-    expect(done).toEqual({ status: "done", text: "Hi there", result });
+    expect(done).toMatchObject({ status: "done", text: "Hi there", result });
   });
 
   // Assessment 02.2
@@ -35,7 +35,7 @@ describe("streamReducer", () => {
       { type: "abort" },
       { type: "token", text: " sentence" },
     ]);
-    expect(state).toEqual({ status: "aborted", text: "Half a" });
+    expect(state).toMatchObject({ status: "aborted", text: "Half a" });
   });
 
   it("an aborted run still gets its usage from the final done", () => {
@@ -57,7 +57,7 @@ describe("streamReducer", () => {
       { type: "token", text: "Part" },
       { type: "error", message: "device lost" },
     ]);
-    expect(state).toEqual({ status: "error", text: "Part", error: "device lost" });
+    expect(state).toMatchObject({ status: "error", text: "Part", error: "device lost" });
   });
 
   it("ignores a second start while one is running", () => {
@@ -67,7 +67,7 @@ describe("streamReducer", () => {
 
   it("starts fresh after a finished run", () => {
     const done = run([{ type: "start" }, { type: "token", text: "Old" }, { type: "done", result }]);
-    expect(streamReducer(done, { type: "start" })).toEqual({ status: "loading", text: "" });
+    expect(streamReducer(done, { type: "start" })).toMatchObject({ status: "loading", text: "" });
   });
 
   it("ignores tokens and done when idle", () => {
@@ -77,6 +77,25 @@ describe("streamReducer", () => {
         { type: "done", result },
       ]),
     ).toBe(initialStreamState);
+  });
+});
+
+describe("thinking while streaming", () => {
+  it("keeps thinking apart from the answer, chunk by chunk", () => {
+    const thinking = run([{ type: "start" }, { type: "token", text: "<think>\nThree herbs" }]);
+    expect(thinking).toMatchObject({ isThinking: true, text: "", thinking: "\nThree herbs" });
+    const answered = run(
+      [
+        { type: "token", text: "?\n</think>\n\nBasil." },
+        { type: "done", result },
+      ],
+      thinking,
+    );
+    expect(answered).toMatchObject({
+      isThinking: false,
+      text: "Basil.",
+      thinking: "\nThree herbs?\n",
+    });
   });
 });
 
