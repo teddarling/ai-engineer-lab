@@ -1,4 +1,5 @@
 import { detectCapabilities } from "@workbench/browser/capabilities";
+import { startRecording, type Recording } from "@workbench/browser/speech";
 import { fitsContext, promptOverhead, SAMPLING_PRESETS, speedOf } from "@workbench/core/engine";
 import {
   findModel,
@@ -10,9 +11,11 @@ import {
 import { Button } from "@workbench/ui/components/button";
 import { Switch } from "@workbench/ui/components/switch";
 import { CourseBadge } from "@workbench/ui/components/course-badge";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { BriefForm } from "~/components/brief-form";
 import { DraftView } from "~/components/draft-view";
+import { formatBytes } from "~/components/model-pack-card";
+import { TalkButton } from "~/components/talk-button";
 import { ThinkingPanel } from "~/components/thinking-panel";
 import { Panel } from "~/components/panel";
 import { TemplateViewer, TokenBars } from "~/components/template-viewer";
@@ -22,6 +25,7 @@ import { buildDraftMessages, PROMPT_VERSION } from "~/features/draft/prompts";
 import { useDraftStream } from "~/features/draft/useDraftStream";
 import { usePromptViews } from "~/features/draft/usePromptView";
 import { getForceWasm } from "~/force-wasm";
+import { getSttEngine, SPEECH_MODEL_ID } from "~/speech";
 import type { Route } from "./+types/workbench";
 
 export const course = courseMeta("M02", "Workbench");
@@ -55,6 +59,10 @@ export default function Workbench({ loaderData }: Route.ComponentProps) {
   );
   const [shown, setShown] = useState<string>(STARTER_MODEL_ID);
   const [thinking, setThinking] = useState(false);
+  const [source, setSource] = useState<"typed" | "spoken">("typed");
+  const [talk, setTalk] = useState<"idle" | "recording" | "transcribing">("idle");
+  const [speechNote, setSpeechNote] = useState<string | null>(null);
+  const recording = useRef<Promise<Awaited<ReturnType<typeof startRecording>>> | null>(null);
   const sampling = thinking ? THINKING_SAMPLING : SAMPLING_PRESETS.draft;
 
   const messages = useMemo(() => buildDraftMessages(brief || " "), [brief]);
@@ -74,6 +82,44 @@ export default function Workbench({ loaderData }: Route.ComponentProps) {
   });
   const busy = state.status === "loading" || state.status === "streaming";
   const result = state.result;
+  // Push-to-talk: record while the button is held, then transcribe in the speech worker.
+  // The transcript fills the brief box for editing: it's input, not truth.
+  const speechModel = findModel(SPEECH_MODEL_ID);
+  const speechSize = speechModel?.dtypes.q4 ?? 0;
+  const startTalk = () => {
+    setSpeechNote(null);
+    setTalk("recording");
+    recording.current = startRecording();
+  };
+  const stopTalk = async () => {
+    const started = await recording.current;
+    recording.current = null;
+    if (!started) return;
+    if (!started.ok) {
+      setTalk("idle");
+      setSpeechNote(started.error.message);
+      return;
+    }
+    setTalk("transcribing");
+    const recorded = await (started.value as Recording).stop();
+    if (!recorded.ok) {
+      setTalk("idle");
+      setSpeechNote(recorded.error.message);
+      return;
+    }
+    const transcript = await getSttEngine(loaderData.profile).transcribe(recorded.value.audio);
+    setTalk("idle");
+    if (!transcript.ok) {
+      setSpeechNote(transcript.error.message);
+      return;
+    }
+    setBrief(transcript.value.text);
+    setSource("spoken");
+    setSpeechNote(
+      `Transcribed ${(transcript.value.audioMs / 1000).toFixed(1)} s of audio in ${Math.round(transcript.value.transcribeMs)} ms on ${transcript.value.device}. Edit it if it misheard.`,
+    );
+  };
+
   const reasoning = result?.usage.reasoningTokens ?? 0;
   const stats = result
     ? [
@@ -123,11 +169,20 @@ export default function Workbench({ loaderData }: Route.ComponentProps) {
       <BriefForm
         brief={brief}
         onBriefChange={setBrief}
-        status={status}
+        status={
+          <>
+            {status}
+            {speechNote ? (
+              <p className="text-xs text-muted-foreground" data-testid="speech-note">
+                {speechNote}
+              </p>
+            ) : null}
+          </>
+        }
         actions={
           <>
             <Button
-              onClick={() => draft(brief)}
+              onClick={() => draft(brief, source)}
               disabled={busy || !brief.trim() || budget?.ok === false}
               data-testid="draft"
             >
@@ -136,6 +191,13 @@ export default function Workbench({ loaderData }: Route.ComponentProps) {
             <Button variant="outline" onClick={stop} disabled={!busy} data-testid="stop">
               Stop
             </Button>
+            <TalkButton
+              state={talk}
+              label={`Hold to talk (${formatBytes(speechSize)} model, downloaded once)`}
+              onStart={startTalk}
+              onStop={stopTalk}
+              disabled={busy}
+            />
             <label className="flex items-center gap-2 text-sm text-muted-foreground">
               <Switch
                 checked={thinking}

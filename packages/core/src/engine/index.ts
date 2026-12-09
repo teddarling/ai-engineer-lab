@@ -9,3 +9,4 @@ export * from "./stream.ts";
 export * from "./stream-reducer.ts";
 export * from "./think.ts";
 export * from "./sampling.ts";
+export * from "./audio.ts";

@@ -1,5 +1,8 @@
 // The speech worker: speech-to-text, apart from the text worker so a long generation
-// doesn't block transcription. Lesson 02-05 gives it a model; until then it only says so.
-self.addEventListener("message", () => {
-  self.postMessage({ type: "error", requestId: null, message: "Speech arrives in lesson 02-05." });
-});
+// doesn't block transcription. Everything it does lives in @workbench/browser.
+import { useLocalOnnxRuntime } from "@workbench/browser/inference";
+import { createSpeechRuntime } from "@workbench/browser/speech";
+import { serve } from "@workbench/browser/worker";
+
+useLocalOnnxRuntime();
+serve(self, { speech: createSpeechRuntime() });
