@@ -2,9 +2,14 @@
   "name": "@workbench/tracing",
   "version": "0.0.0",
   "private": true,
-  "description": "Spans for every model call, with tokens and speed. Filled in Module 01.",
+  "description": "Spans for every model call, with tokens and speed.",
   "type": "module",
-  "exports": {},
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
   "dependencies": {
     "zod": "4.6.7"
   },
