@@ -5,6 +5,7 @@
   "description": "Browser-only code built on core: workers, WebGPU, speech.",
   "type": "module",
   "exports": {
+    "./capabilities": "./src/capabilities/index.ts",
     "./worker": "./src/worker/index.ts"
   },
   "scripts": {

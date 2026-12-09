@@ -61,3 +61,18 @@ export const CapabilityProfileSchema = z.object({
 });
 /** Everything the app found out about this device, plus the tier it recommends. */
 export interface CapabilityProfile extends z.infer<typeof CapabilityProfileSchema> {}
+
+export const DeviceFactsSchema = CapabilityProfileSchema.omit({
+  recommendedTier: true,
+  reasons: true,
+});
+/** What detection found, before core turns it into a tier. */
+export interface DeviceFacts extends z.infer<typeof DeviceFactsSchema> {}
+
+/** A tier recommendation and the plain-language reasons for it. */
+export interface TierAdvice {
+  readonly tier: Tier;
+  /** True once a bench result backs the tier. Until then it's an estimate. */
+  readonly measured: boolean;
+  readonly reasons: readonly string[];
+}
