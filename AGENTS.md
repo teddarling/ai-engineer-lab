@@ -10,6 +10,7 @@ The course builds one app, the **Creator Workbench**. It takes a creator's brief
 
 ## Stack
 
+- **Node 24 LTS**, pinned in `.nvmrc` (run `nvm use`). Not Node 25: it isn't LTS and no longer ships Corepack.
 - **TypeScript 7** in strict mode
 - **React Router 8** in SPA mode: `ssr: false`, with static prerendering where useful
 - **pnpm** workspaces with **Turborepo**: apps in `apps/` (the course app is `apps/web`), shared packages in `packages/`
@@ -50,17 +51,17 @@ The course builds one app, the **Creator Workbench**. It takes a creator's brief
 - A lesson starts from a prepared starting point. Plumbing that the lesson doesn't teach is already in place, so the lesson's diff shows only the idea being taught.
 - **Boilerplate goes in prep commits:** Zod schemas, Drizzle tables and migrations, UI panels, and seed data are prebuilt, unless the schema is the lesson (for example, tool input schemas, or the `ScriptPlan` contract).
 - Each module plan ends with an assessment table. Write its rows as Vitest cases when you build the module.
-- When building a lesson, also write its video script (`course/scripts/NN-MM.html`) from real output, record the `[agent]` shots it lists, and save stills plus code snapshots (PNG/JPEG) of the teaching diff with an `assets.json` manifest, for video and later blog posts. Production tooling and keys live in the git-ignored `course/production/` folder and never in the repo.
+- When building a lesson, also write its video script (`../course/scripts/NN-MM.html`) from real output, record the `[agent]` shots it lists, and save stills plus code snapshots (PNG/JPEG) of the teaching diff with an `assets.json` manifest, for video and later blog posts. Production tooling and keys live in `../course/production/`, outside the repo, and never in it.
 
 ## Plan files
 
-- The course plan lives in `course/` (git-ignored) as linked HTML pages: `course/index.html`, `course/guide/`, `course/modules/<nn>-<name>/` (`index.html` + `lab.html`), and `course/scripts/`. Build code from these pages.
+- The course plan lives outside the repo, in `../course/` next to this `training/` folder, as linked HTML pages: `index.html`, `guide/`, `modules/<nn>-<name>/` (`index.html` + `lab.html`), and `scripts/`. Build code from these pages.
 - Keep the plan in step with the code. When you implement a lesson, module, lab, or spike, update its plan page in the same piece of work:
   - Set its status: `planned`, `in progress`, `built`, or `merged`. Include the branch, the start and end tags, and the date.
   - Record what was actually built where it differs from the plan (file paths, function names, APIs, model choices), and say why.
   - Replace "confirm in the spike" notes with what was found.
   - Update the assessment table to match the Vitest cases that exist.
-  - Update `course/index.html` (module map) and any guide page the change affects, such as architecture, model ladder, or the open questions spike table.
+  - Update `../course/index.html` (module map) and any guide page the change affects, such as architecture, model ladder, or the open questions spike table.
 - Never leave the plan describing code that no longer exists.
 
 ## Code conventions
