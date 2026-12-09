@@ -1,0 +1,5 @@
+{
+  // Repo scripts run directly with Node 24 (type stripping), so no DOM types.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "lib": ["ES2024"], "types": ["node"] }
+}

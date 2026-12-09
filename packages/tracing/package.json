@@ -1,0 +1,14 @@
+{
+  "name": "@workbench/tracing",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Spans for every model call, with tokens and speed. Filled in Module 01.",
+  "type": "module",
+  "exports": {},
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@workbench/config": "workspace:*"
+  }
+}

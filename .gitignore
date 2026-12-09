@@ -1,3 +1,9 @@
 /course/
-
 .DS_Store
+node_modules/
+.turbo/
+build/
+.react-router/
+test-results/
+playwright-report/
+*.tsbuildinfo
