@@ -4,7 +4,12 @@
   "private": true,
   "description": "Runtime-agnostic AI engineering code. No DOM: it could run on a server.",
   "type": "module",
-  "exports": {},
+  "exports": {
+    "./result": "./src/result.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
   "dependencies": {
     "@ai-sdk/provider": "4.0.40",
     "ai": "7.1.1",
