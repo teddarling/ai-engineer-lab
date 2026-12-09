@@ -53,6 +53,15 @@ export const GenerateMessageSchema = RuntimeKeySchema.extend({
   type: z.literal("generate"),
   requestId: RequestIdSchema,
   request: GenerateRequestSchema,
+  /** Send `token` events as text arrives (lesson 02-02). */
+  stream: z.boolean().optional(),
+});
+
+/** Stops a running generation. The generation still replies, with finishReason "abort". */
+export const AbortRequestSchema = z.object({
+  type: z.literal("abort"),
+  requestId: RequestIdSchema,
+  targetId: RequestIdSchema,
 });
 
 /** Frees a loaded model's memory (GPU buffers included). */
@@ -79,12 +88,14 @@ export const WorkerRequestSchema = z.discriminatedUnion("type", [
   GenerateMessageSchema,
   DisposeRequestSchema,
   RenderRequestSchema,
+  AbortRequestSchema,
 ]);
 export type WorkerRequest = z.infer<typeof WorkerRequestSchema>;
 export type LoadRequest = z.infer<typeof LoadRequestSchema>;
 export type GenerateMessage = z.infer<typeof GenerateMessageSchema>;
 export type DisposeRequest = z.infer<typeof DisposeRequestSchema>;
 export type RenderRequest = z.infer<typeof RenderRequestSchema>;
+export type AbortRequest = z.infer<typeof AbortRequestSchema>;
 
 // Worker → main thread
 
@@ -138,6 +149,13 @@ export const RenderedEventSchema = z.object({
   prompt: RenderedPromptSchema,
 });
 
+/** New text from a streaming generation: about 16 ms of tokens, decoded by the streamer. */
+export const TokenEventSchema = z.object({
+  type: z.literal("token"),
+  requestId: RequestIdSchema,
+  text: z.string(),
+});
+
 /** A span the worker finished, under the parent span id it was given. */
 export const SpanEventSchema = z.object({
   type: z.literal("span"),
@@ -174,6 +192,7 @@ export const WorkerEventSchema = z.discriminatedUnion("type", [
   LoadedEventSchema,
   GeneratedEventSchema,
   RenderedEventSchema,
+  TokenEventSchema,
   SpanEventSchema,
   ErrorEventSchema,
 ]);
@@ -182,7 +201,7 @@ export type ErrorEvent = z.infer<typeof ErrorEventSchema>;
 export type ProgressEvent = z.infer<typeof ProgressEventSchema>;
 
 /** Events that report on a request that's still running. Every other event is its reply. */
-const INTERIM: ReadonlySet<WorkerEvent["type"]> = new Set(["progress", "span"]);
+const INTERIM: ReadonlySet<WorkerEvent["type"]> = new Set(["progress", "span", "token"]);
 
 /** True when this event is the reply that finishes its request. */
 export const isReply = (event: WorkerEvent): boolean => !INTERIM.has(event.type);

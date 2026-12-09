@@ -49,6 +49,10 @@ const renderChat = (
     ...({ enable_thinking: vars.thinking } as object),
   });
 
+/** Lesson 02-02 adds abort. Until then it says so. */
+const abortNotYet: TextRuntime["abort"] = async (request, emit) =>
+  emit(workerError(request.requestId, "unsupported", "Not built yet: see lesson 02-02."));
+
 /** Tokens in the message contents alone, without the template around them. */
 const countContent = (
   tokenizer: PreTrainedTokenizer,
@@ -250,5 +254,5 @@ export const createTextRuntime = (): TextRuntime => {
     }
   };
 
-  return { load, generate, dispose, render };
+  return { load, generate, dispose, render, abort: abortNotYet };
 };

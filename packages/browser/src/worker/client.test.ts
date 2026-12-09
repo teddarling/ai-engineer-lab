@@ -12,6 +12,7 @@ const fakeText: TextRuntime = {
   generate: async () => {},
   dispose: async (request, emit) => emit({ type: "done", requestId: request.requestId }),
   render: async () => {},
+  abort: async (request, emit) => emit({ type: "done", requestId: request.requestId }),
 };
 
 /** A fake worker that runs the real handler on the same thread. */

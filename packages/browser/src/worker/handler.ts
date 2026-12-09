@@ -3,6 +3,7 @@ import {
   WorkerRequestSchema,
   workerError,
   type Emit,
+  type AbortRequest,
   type DisposeRequest,
   type ErrorEvent,
   type GenerateMessage,
@@ -19,6 +20,7 @@ export interface TextRuntime {
   readonly generate: (request: GenerateMessage, emit: Emit) => Promise<void>;
   readonly dispose: (request: DisposeRequest, emit: Emit) => Promise<void>;
   readonly render: (request: RenderRequest, emit: Emit) => Promise<void>;
+  readonly abort: (request: AbortRequest, emit: Emit) => Promise<void>;
 }
 
 /** Side effects the handler needs, passed in so tests can replace them. */
@@ -75,7 +77,8 @@ export const handleMessage = (raw: unknown, deps: HandlerDeps, emit: Emit): Prom
     case "load":
     case "generate":
     case "dispose":
-    case "render": {
+    case "render":
+    case "abort": {
       if (!deps.text) {
         emit(workerError(request.requestId, "unsupported", "This worker doesn't run models."));
         return Promise.resolve();
@@ -83,6 +86,7 @@ export const handleMessage = (raw: unknown, deps: HandlerDeps, emit: Emit): Prom
       if (request.type === "load") return deps.text.load(request, emit);
       if (request.type === "generate") return deps.text.generate(request, emit);
       if (request.type === "render") return deps.text.render(request, emit);
+      if (request.type === "abort") return deps.text.abort(request, emit);
       return deps.text.dispose(request, emit);
     }
   }

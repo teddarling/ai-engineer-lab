@@ -5,3 +5,4 @@ export * from "./bench.ts";
 export * from "./stt.ts";
 export * from "./budget.ts";
 export * from "./overhead.ts";
+export * from "./stream.ts";
