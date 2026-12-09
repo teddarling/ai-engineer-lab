@@ -1,22 +1,195 @@
+import { SAMPLING_PRESETS } from "@workbench/core/engine";
+import {
+  chooseRuntime,
+  findModel,
+  STARTER_MODEL_ID,
+  toProfile,
+  type ModelEntry,
+} from "@workbench/core/models";
+import { listDeviceProfiles, listReviews, listTraces } from "@workbench/db";
+import {
+  loadDataset,
+  saveReview,
+  seedDataset,
+  tallyReviews,
+  type EvalCase,
+} from "@workbench/evals";
+import { sumUsage } from "@workbench/tracing";
 import { CourseBadge } from "@workbench/ui/components/course-badge";
+import { detectCapabilities } from "@workbench/browser/capabilities";
+import { useRef, useState } from "react";
+import { useRevalidator } from "react-router";
+import golden from "../../../../data/briefs.golden.json";
+import { tierBench } from "~/bench";
+import { EvalRunPanel } from "~/components/eval-run-panel";
+import { ReviewCard, type ReviewItem } from "~/components/review-card";
+import { TallyCard } from "~/components/tally-card";
 import { courseMeta } from "~/course-meta";
 import { useCourseMode } from "~/course-mode";
+import { getDb } from "~/database";
+import { getTextEngine } from "~/engines";
+import { EVAL_CASE_SPAN, runCases } from "~/features/evals/run-golden";
+import { getForceWasm } from "~/force-wasm";
+import { getTracer } from "~/tracer";
+import type { Route } from "./+types/evals";
 
 export const course = courseMeta("M02", "Evals");
 
+const median = (values: readonly number[]) => {
+  const s = values.toSorted((a, b) => a - b);
+  return s.length ? (s[Math.floor((s.length - 1) / 2)] ?? 0) : 0;
+};
+
+/**
+ * Seeds the golden set, then builds the review queue: for each case, its newest
+ * eval.case trace (the draft and its tokens) and its newest review.
+ */
+export async function clientLoader() {
+  const loaded = loadDataset(golden);
+  if (!loaded.ok) throw new Error(`data/briefs.golden.json: ${loaded.error.message}`); // a bug in the repo
+  const db = await getDb();
+  await getTracer().flush();
+  const datasetId = await seedDataset(db, loaded.value);
+  const [traces, reviews, saved] = await Promise.all([
+    listTraces(db, 500),
+    listReviews(db, datasetId),
+    listDeviceProfiles(db),
+  ]);
+
+  const items: ReviewItem[] = loaded.value.cases.flatMap((c) => {
+    const found = traces.find(({ trace, spans }) => {
+      const root = spans.find((s) => s.id && !s.parentId);
+      const attrs = (root?.attrs ?? {}) as Record<string, unknown>;
+      return (
+        trace.name === EVAL_CASE_SPAN &&
+        attrs["workbench.dataset"] === datasetId &&
+        attrs["workbench.case_id"] === c.id
+      );
+    });
+    if (!found) return [];
+    const root = found.spans.find((s) => !s.parentId);
+    const usage = sumUsage(found.spans);
+    const review = reviews.find((r) => r.caseId === c.id);
+    return [
+      {
+        caseId: c.id,
+        brief: c.input.brief,
+        tags: c.tags,
+        notes: c.notes,
+        draft: typeof root?.output === "string" ? root.output : "(no draft: see the trace)",
+        traceId: found.trace.id,
+        inputTokens: usage.inputTokens,
+        outputTokens: usage.outputTokens,
+        durationMs: found.trace.durationMs ?? 0,
+        review: review
+          ? { verdict: review.verdict, note: review.note, labels: review.labels as string[] }
+          : undefined,
+      },
+    ];
+  });
+  const facts = await detectCapabilities({ forcedWasm: getForceWasm() });
+  return {
+    datasetId,
+    cases: loaded.value.cases,
+    items,
+    tally: tallyReviews(reviews.filter((r) => items.some((i) => i.traceId === r.traceId))),
+    profile: toProfile({ ...facts, bench: tierBench(saved) }),
+  };
+}
+
 /** /evals: run the golden set, then review each draft by hand. */
-export default function Evals() {
+export default function Evals({ loaderData }: Route.ComponentProps) {
   const { on } = useCourseMode();
+  const badge = on ? <CourseBadge {...course} /> : null;
+  const revalidator = useRevalidator();
+  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
+  const controller = useRef<AbortController | null>(null);
+  const { datasetId, cases, items, tally, profile } = loaderData;
+
+  const missing = cases.filter((c) => !items.some((i) => i.caseId === c.id));
+  // Before starting: how long 15 drafts take here, from the bench. Each can use the whole budget.
+  const tps = profile.bench?.tokensPerSec;
+  const estimate = tps
+    ? `About ${Math.ceil((cases.length * SAMPLING_PRESETS.draft.maxNewTokens) / tps / 60)} min at most on this device (${tps.toFixed(0)} tokens/sec measured).`
+    : "Run the bench on /setup for a time estimate.";
+
+  const run = async (onlyMissing: boolean) => {
+    const model = findModel(STARTER_MODEL_ID) as ModelEntry;
+    const engine = await getTextEngine(model, chooseRuntime(profile, model));
+    const loaded = await engine.load();
+    if (!loaded.ok) return;
+    const todo: readonly EvalCase[] = onlyMissing ? missing : cases;
+    controller.current = new AbortController();
+    setProgress({ done: 0, total: todo.length });
+    await runCases({
+      engine,
+      datasetId,
+      cases: todo,
+      signal: controller.current.signal,
+      onProgress: (done) => setProgress({ done, total: todo.length }),
+    });
+    controller.current = null;
+    setProgress(null);
+    await revalidator.revalidate();
+  };
+
+  const tokens = items.map((i) => i.inputTokens + i.outputTokens);
+  const summary = items.length ? (
+    <p className="font-mono text-xs text-muted-foreground" data-testid="run-summary">
+      {items.length} drafts · {tokens.reduce((a, b) => a + b, 0)} tokens in all · median{" "}
+      {median(tokens)} per draft
+    </p>
+  ) : null;
+
   return (
     <main className="mx-auto max-w-5xl space-y-6 p-8">
       <header className="space-y-1">
         <h1 className="flex items-center gap-3 text-3xl font-semibold tracking-tight">
-          Evals {on ? <CourseBadge {...course} /> : null}
+          Evals {badge}
         </h1>
         <p className="text-muted-foreground">
           The same briefs every time, and your verdict on each draft.
         </p>
       </header>
+      <div className="grid gap-6 md:grid-cols-2">
+        <EvalRunPanel
+          dataset={datasetId}
+          cases={cases.length}
+          missing={missing.length}
+          estimate={estimate}
+          progress={progress}
+          summary={summary}
+          onRun={run}
+          onCancel={() => controller.current?.abort()}
+          badge={badge}
+        />
+        <TallyCard
+          reviewed={tally.reviewed}
+          passed={tally.passed}
+          total={cases.length}
+          labels={tally.labels}
+          badge={badge}
+        />
+      </div>
+      <section className="space-y-4" data-testid="review-queue">
+        {items.map((item) => (
+          <ReviewCard
+            key={item.traceId}
+            item={item}
+            onSave={async (input) => {
+              const saved = await saveReview(await getDb(), {
+                ...input,
+                traceId: item.traceId,
+                datasetId,
+                caseId: item.caseId,
+              });
+              if (!saved.ok) return saved.error.message;
+              await revalidator.revalidate();
+              return null;
+            }}
+          />
+        ))}
+      </section>
     </main>
   );
 }
