@@ -47,7 +47,8 @@ import type { Route } from "./+types/labs.02-prompts-streaming";
 export const course = courseMeta("M02", "Prompt playground");
 
 const RUNS = 5;
-const MODELS = REGISTRY.filter((m) => m.task === "text-generation" && m.inPack);
+// Every text model in the registry, so anything /setup can download can be compared.
+const MODELS = REGISTRY.filter((m) => m.task === "text-generation");
 const GOLDEN = (() => {
   const loaded = loadDataset(golden);
   if (!loaded.ok) throw new Error(loaded.error.message); // a bug in the repo's data
