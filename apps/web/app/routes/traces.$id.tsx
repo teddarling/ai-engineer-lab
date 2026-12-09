@@ -4,11 +4,13 @@ import { Link } from "react-router";
 import { SpanTree } from "~/components/span-tree";
 import { courseMeta } from "~/course-meta";
 import { getDb } from "~/database";
+import { getTracer } from "~/tracer";
 import type { Route } from "./+types/traces.$id";
 
 export const course = courseMeta("M01", "Trace");
 
 export async function clientLoader({ params }: Route.ClientLoaderArgs) {
+  await getTracer().flush();
   const loaded = await loadTrace(await getDb(), params.id);
   return loaded.ok ? { ...loaded.value, usage: sumUsage(loaded.value.spans) } : null;
 }
