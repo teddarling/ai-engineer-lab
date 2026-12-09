@@ -51,6 +51,8 @@ describe("handleMessage", () => {
         emit({ type: "progress", requestId: request.requestId, file: "a", loaded: 1, total: 2 });
         emit({ type: "loaded", requestId: request.requestId, loadMs: 5 });
       }),
+      generate: vi.fn(async () => {}),
+      dispose: vi.fn(async () => {}),
     } satisfies HandlerDeps["text"];
     const load = { type: "load", requestId: "r5", modelId: "m", device: "wasm", dtype: "q4" };
     expect((await run(load, { ...deps, text })).map((e) => e.type)).toEqual(["progress", "loaded"]);

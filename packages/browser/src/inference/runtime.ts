@@ -7,7 +7,7 @@ import {
   type ProgressInfo,
 } from "@huggingface/transformers";
 import type { TextRuntime } from "../worker/handler.ts";
-import { workerError, type LoadRequest, type RuntimeKey } from "../worker/protocol.ts";
+import { workerError, type Emit, type LoadRequest, type RuntimeKey } from "../worker/protocol.ts";
 
 /**
  * Points ONNX Runtime at the WASM files the app serves itself, at /ort/.
@@ -22,6 +22,10 @@ export const useLocalOnnxRuntime = (): void => {
     wasm: "/ort/ort-wasm-simd-threaded.asyncify.wasm",
   };
 };
+
+/** Lesson 01-03 runs the model. Until then, generate and dispose say so. */
+const notYet = async (request: { readonly requestId: string }, emit: Emit) =>
+  emit(workerError(request.requestId, "unsupported", "Not built yet: see lesson 01-03."));
 
 /** A loaded model and its tokenizer. */
 export interface LoadedModel {
@@ -46,7 +50,7 @@ const loadFailure = (error: unknown): string => {
 export const createTextRuntime = (): TextRuntime => {
   const loaded = new Map<string, Promise<LoadedModel>>();
 
-  const load = async (request: LoadRequest, emit: Parameters<TextRuntime["load"]>[1]) => {
+  const load = async (request: LoadRequest, emit: Emit) => {
     const start = performance.now();
     // A model is several files (weights, tokenizer, config). Add up the bytes of every
     // file, and use the registry's size as the total, so the bar never jumps backwards
@@ -94,5 +98,5 @@ export const createTextRuntime = (): TextRuntime => {
     }
   };
 
-  return { load };
+  return { load, generate: notYet, dispose: notYet };
 };

@@ -1,3 +1,4 @@
+import { GenerateRequestSchema, GenerateResultSchema } from "@workbench/core/engine";
 import { DeviceSchema, DtypeSchema } from "@workbench/core/models";
 import { z } from "zod";
 
@@ -42,13 +43,30 @@ export const LoadRequestSchema = RuntimeKeySchema.extend({
   expectedBytes: z.int().positive().optional(),
 });
 
+/** One generation on a loaded model. The payload is core's GenerateRequest, unchanged. */
+export const GenerateMessageSchema = RuntimeKeySchema.extend({
+  type: z.literal("generate"),
+  requestId: RequestIdSchema,
+  request: GenerateRequestSchema,
+});
+
+/** Frees a loaded model's memory (GPU buffers included). */
+export const DisposeRequestSchema = RuntimeKeySchema.extend({
+  type: z.literal("dispose"),
+  requestId: RequestIdSchema,
+});
+
 export const WorkerRequestSchema = z.discriminatedUnion("type", [
   PingRequestSchema,
   BlockRequestSchema,
   LoadRequestSchema,
+  GenerateMessageSchema,
+  DisposeRequestSchema,
 ]);
 export type WorkerRequest = z.infer<typeof WorkerRequestSchema>;
 export type LoadRequest = z.infer<typeof LoadRequestSchema>;
+export type GenerateMessage = z.infer<typeof GenerateMessageSchema>;
+export type DisposeRequest = z.infer<typeof DisposeRequestSchema>;
 
 // Worker → main thread
 
@@ -79,6 +97,13 @@ export const LoadedEventSchema = z.object({
   loadMs: z.number().min(0),
 });
 
+/** The reply to `generate`: core's GenerateResult, with usage and timing. */
+export const GeneratedEventSchema = z.object({
+  type: z.literal("generated"),
+  requestId: RequestIdSchema,
+  result: GenerateResultSchema,
+});
+
 export const ErrorCodeSchema = z.enum([
   "invalid_request",
   "unsupported",
@@ -106,6 +131,7 @@ export const WorkerEventSchema = z.discriminatedUnion("type", [
   DoneEventSchema,
   ProgressEventSchema,
   LoadedEventSchema,
+  GeneratedEventSchema,
   ErrorEventSchema,
 ]);
 export type WorkerEvent = z.infer<typeof WorkerEventSchema>;

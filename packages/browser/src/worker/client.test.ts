@@ -9,6 +9,8 @@ const fakeText: TextRuntime = {
     emit({ type: "progress", requestId: request.requestId, file: "w", loaded: 10, total: 10 });
     emit({ type: "loaded", requestId: request.requestId, loadMs: 12 });
   },
+  generate: async () => {},
+  dispose: async (request, emit) => emit({ type: "done", requestId: request.requestId }),
 };
 
 /** A fake worker that runs the real handler on the same thread. */

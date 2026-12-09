@@ -3,7 +3,9 @@ import {
   WorkerRequestSchema,
   workerError,
   type Emit,
+  type DisposeRequest,
   type ErrorEvent,
+  type GenerateMessage,
   type LoadRequest,
 } from "./protocol.ts";
 
@@ -13,6 +15,8 @@ import {
  */
 export interface TextRuntime {
   readonly load: (request: LoadRequest, emit: Emit) => Promise<void>;
+  readonly generate: (request: GenerateMessage, emit: Emit) => Promise<void>;
+  readonly dispose: (request: DisposeRequest, emit: Emit) => Promise<void>;
 }
 
 /** Side effects the handler needs, passed in so tests can replace them. */
@@ -67,10 +71,15 @@ export const handleMessage = (raw: unknown, deps: HandlerDeps, emit: Emit): Prom
       emit({ type: "done", requestId: request.requestId });
       return Promise.resolve();
     case "load":
+    case "generate":
+    case "dispose": {
       if (!deps.text) {
         emit(workerError(request.requestId, "unsupported", "This worker doesn't run models."));
         return Promise.resolve();
       }
-      return deps.text.load(request, emit);
+      if (request.type === "load") return deps.text.load(request, emit);
+      if (request.type === "generate") return deps.text.generate(request, emit);
+      return deps.text.dispose(request, emit);
+    }
   }
 };
