@@ -5,6 +5,7 @@
   "description": "Runtime-agnostic AI engineering code. No DOM: it could run on a server.",
   "type": "module",
   "exports": {
+    "./engine": "./src/engine/index.ts",
     "./result": "./src/result.ts"
   },
   "scripts": {

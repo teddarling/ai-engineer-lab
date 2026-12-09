@@ -1,5 +1,8 @@
 import { CourseBadge } from "@workbench/ui/components/course-badge";
+import { BadMessagePanel } from "~/components/bad-message-panel";
+import { BusyPanel } from "~/components/busy-panel";
 import { EnvironmentCard, type Environment } from "~/components/environment-card";
+import { PingPanel } from "~/components/ping-panel";
 import { courseMeta } from "~/course-meta";
 import { useCourseMode } from "~/course-mode";
 import type { Route } from "./+types/labs.00-setup";
@@ -38,6 +41,10 @@ export default function Lab00({ loaderData }: Route.ComponentProps) {
       </header>
       <div className="grid gap-6 md:grid-cols-2">
         <EnvironmentCard env={loaderData} badge={on ? <CourseBadge {...course} /> : null} />
+        {/* Not wired yet: lesson 00-03 connects these to the worker. */}
+        <PingPanel ping={async () => Number.NaN} />
+        <BadMessagePanel send={async () => "not connected"} />
+        <BusyPanel blockMain={() => {}} blockWorker={async () => {}} />
       </div>
     </main>
   );

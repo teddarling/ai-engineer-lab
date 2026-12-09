@@ -1,0 +1,57 @@
+import { z } from "zod";
+
+/**
+ * Request and result shapes for every text model call. They're shared: the worker
+ * protocol validates against them today, and a future HTTP API would validate
+ * against the same schemas.
+ */
+
+export const ChatRoleSchema = z.enum(["system", "user", "assistant", "tool"]);
+export type ChatRole = z.infer<typeof ChatRoleSchema>;
+
+export const ChatMessageSchema = z.object({
+  role: ChatRoleSchema,
+  content: z.string(),
+});
+/** One message in a chat. */
+export interface ChatMessage extends z.infer<typeof ChatMessageSchema> {}
+
+export const SamplingParamsSchema = z.object({
+  temperature: z.number().min(0).max(2).optional(),
+  topP: z.number().gt(0).max(1).optional(),
+  maxNewTokens: z.int().positive().optional(),
+  seed: z.int().optional(),
+});
+/** How the model picks tokens. Leave a field out to use the model's default. */
+export interface SamplingParams extends z.infer<typeof SamplingParamsSchema> {}
+
+export const GenerateRequestSchema = z.object({
+  messages: z.array(ChatMessageSchema).min(1),
+  sampling: SamplingParamsSchema.optional(),
+});
+/** Everything a text engine needs for one generation. Later modules add tools and constraints. */
+export interface GenerateRequest extends z.infer<typeof GenerateRequestSchema> {}
+
+export const UsageSchema = z.object({
+  inputTokens: z.int().min(0),
+  outputTokens: z.int().min(0),
+  /** Only thinking models report this. */
+  reasoningTokens: z.int().min(0).optional(),
+  totalTokens: z.int().min(0),
+});
+/** Token counts for one call, counted with the model's own tokenizer. */
+export interface Usage extends z.infer<typeof UsageSchema> {}
+
+export const FinishReasonSchema = z.enum(["stop", "length", "abort", "error"]);
+export type FinishReason = z.infer<typeof FinishReasonSchema>;
+
+export const GenerateResultSchema = z.object({
+  text: z.string(),
+  finishReason: FinishReasonSchema,
+  usage: UsageSchema,
+  /** Time to first token. */
+  ttftMs: z.number().min(0),
+  durationMs: z.number().min(0),
+});
+/** One finished generation. Every result carries token usage and timing, from day one. */
+export interface GenerateResult extends z.infer<typeof GenerateResultSchema> {}
