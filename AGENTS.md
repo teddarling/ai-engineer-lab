@@ -65,7 +65,19 @@ It's the app built in a free AI engineering course for experienced TypeScript de
 
 ## Commands
 
-> To be added once the project is scaffolded (install, dev, build, typecheck, lint, format, test, e2e, doctor).
+Run these from the repo root. Use Node 24 (`nvm use`) and pnpm 12 (`corepack enable pnpm`).
+
+| Command                                                                           | What it does                                                                                                                                     |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `pnpm install`                                                                    | Install every dependency the course uses. Lessons never add more.                                                                                |
+| `pnpm run doctor`                                                                 | Check Node, pnpm, Chrome, and the dev server headers. Prints a fix for each problem. (`pnpm doctor` without `run` is pnpm's own built-in check.) |
+| `pnpm dev`                                                                        | Start the app at http://localhost:5173 (fixed port: the model cache and the database belong to that origin).                                     |
+| `pnpm build`                                                                      | Build the static app into `apps/web/build/client`, prerendering static routes.                                                                   |
+| `pnpm typecheck`                                                                  | Run React Router typegen and TypeScript 7 across every package.                                                                                  |
+| `pnpm lint` / `pnpm format:check` / `pnpm format`                                 | oxlint, and oxfmt in check or write mode.                                                                                                        |
+| `pnpm test`                                                                       | Vitest in Node, for the whole repo.                                                                                                              |
+| `pnpm e2e`                                                                        | Playwright smoke tests in installed Chrome, one per lab page.                                                                                    |
+| `pnpm course:module`, `course:lesson`, `course:lab`, `course:tag`, `course:check` | Course branch and tag scripts (for course authors).                                                                                              |
 
 ## License
 

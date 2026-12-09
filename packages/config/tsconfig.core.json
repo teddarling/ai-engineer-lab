@@ -1,0 +1,9 @@
+{
+  // For packages/core: code that could run on a server, so no DOM types at all.
+  // `navigator`, `window`, `document`, `Worker`, and `indexedDB` don't exist here,
+  // and using one is a type error. That's the line between core and browser.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2024"]
+  }
+}

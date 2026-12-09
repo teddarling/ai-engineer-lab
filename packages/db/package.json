@@ -1,0 +1,24 @@
+{
+  "name": "@workbench/db",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Postgres in the browser: PGlite + pgvector, with a Drizzle schema and migrations.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "generate": "drizzle-kit generate"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "0.6.2",
+    "@electric-sql/pglite-pgvector": "0.1.2",
+    "drizzle-orm": "1.0.0-rc.6"
+  },
+  "devDependencies": {
+    "@workbench/config": "workspace:*",
+    "drizzle-kit": "1.0.0-rc.6",
+    "vite": "8.4.2"
+  }
+}

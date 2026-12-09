@@ -17,11 +17,11 @@ This repo is Step 1 of a free course on AI engineering for experienced TypeScrip
 - **Node 24 LTS.** The repo pins it in `.nvmrc`, so `nvm use` picks the right version.
 - **A GPU with 8 GB+ of VRAM, or Apple Silicon with 16 GB+ of unified memory.** WASM-only machines can run the reference demos, but not the course.
 
-| Tier | Machine | What you can run |
-| --- | --- | --- |
+| Tier         | Machine                                  | What you can run                            |
+| ------------ | ---------------------------------------- | ------------------------------------------- |
 | G1 (minimum) | 8 GB VRAM, or 16 GB Apple unified memory | 0.6B to 4B models. Every lesson works here. |
-| G2 | 12 to 16 GB VRAM, or 32 GB unified | 7B to 8B models, several models at once |
-| G3 | 24 GB-class VRAM, or 48 GB+ unified | gpt-oss-20b in the browser |
+| G2           | 12 to 16 GB VRAM, or 32 GB unified       | 7B to 8B models, several models at once     |
+| G3           | 24 GB-class VRAM, or 48 GB+ unified      | gpt-oss-20b in the browser                  |
 
 ## What you'll build
 
@@ -37,28 +37,40 @@ When you finish, the Creator Workbench is yours. Use it as the starting point fo
 
 ## Tech stack
 
-| Area | Tool | Version |
-| --- | --- | --- |
-| Language | [TypeScript](https://www.typescriptlang.org) | 7.0 |
-| App framework | [React Router](https://reactrouter.com) in SPA mode (no SSR), with static prerendering for some routes | 8.5 |
-| Monorepo | [pnpm](https://pnpm.io) workspaces + [Turborepo](https://turborepo.com) | 2.11 |
-| UI | [Tailwind CSS](https://tailwindcss.com) + [shadcn/ui](https://ui.shadcn.com), in a shared `ui` package | 4.3 / 4.24 |
-| AI models | [Hugging Face Transformers.js](https://huggingface.co/docs/transformers.js) running text, embedding, and speech-to-text models in the browser | 4.3 |
-| Text-to-speech | [kokoro-js](https://www.npmjs.com/package/kokoro-js) (Kokoro-82M) | 1.2 |
-| Agents and chat UI | [AI SDK](https://ai-sdk.dev), running in the browser against the local model | 7.1 |
-| Database | [PGlite](https://pglite.dev), Postgres running in the browser | 0.6 |
-| ORM | [Drizzle ORM](https://orm.drizzle.team) + Drizzle Kit, on top of PGlite | 1.0 RC |
-| Validation | [Zod](https://zod.dev) | 4.6 |
-| Unit tests | [Vitest](https://vitest.dev) | 5.1 |
-| E2E tests | [Playwright](https://playwright.dev) | 1.65 |
-| Linting | [oxlint](https://oxc.rs) | 1.97 |
-| Formatting | [oxfmt](https://oxc.rs) | 0.82 |
+| Area               | Tool                                                                                                                                          | Version    |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- | ---------- |
+| Language           | [TypeScript](https://www.typescriptlang.org)                                                                                                  | 7.0        |
+| App framework      | [React Router](https://reactrouter.com) in SPA mode (no SSR), with static prerendering for some routes                                        | 8.5        |
+| Monorepo           | [pnpm](https://pnpm.io) workspaces + [Turborepo](https://turborepo.com)                                                                       | 2.11       |
+| UI                 | [Tailwind CSS](https://tailwindcss.com) + [shadcn/ui](https://ui.shadcn.com), in a shared `ui` package                                        | 4.3 / 4.24 |
+| AI models          | [Hugging Face Transformers.js](https://huggingface.co/docs/transformers.js) running text, embedding, and speech-to-text models in the browser | 4.3        |
+| Text-to-speech     | [kokoro-js](https://www.npmjs.com/package/kokoro-js) (Kokoro-82M)                                                                             | 1.2        |
+| Agents and chat UI | [AI SDK](https://ai-sdk.dev), running in the browser against the local model                                                                  | 7.1        |
+| Database           | [PGlite](https://pglite.dev), Postgres running in the browser                                                                                 | 0.6        |
+| ORM                | [Drizzle ORM](https://orm.drizzle.team) + Drizzle Kit, on top of PGlite                                                                       | 1.0 RC     |
+| Validation         | [Zod](https://zod.dev)                                                                                                                        | 4.6        |
+| Unit tests         | [Vitest](https://vitest.dev)                                                                                                                  | 5.1        |
+| E2E tests          | [Playwright](https://playwright.dev)                                                                                                          | 1.65       |
+| Linting            | [oxlint](https://oxc.rs)                                                                                                                      | 1.97       |
+| Formatting         | [oxfmt](https://oxc.rs)                                                                                                                       | 0.82       |
 
 ## Getting started
 
-> Setup instructions will be added as the project is scaffolded.
-
 You run the course on your own machine. After the first model download, everything keeps working offline.
+
+```sh
+git clone https://github.com/teddarling/ai-engineer-lab.git
+cd ai-engineer-lab
+nvm use              # Node 24, from .nvmrc
+corepack enable pnpm # pnpm 12, pinned in package.json
+pnpm install
+pnpm run doctor      # checks Node, pnpm, Chrome, and the dev server headers
+pnpm dev             # http://localhost:5173
+```
+
+Then open <http://localhost:5173/labs/00-setup> in Chrome.
+
+On Windows, run `git config --global core.longpaths true` before you clone. pnpm creates deep folder paths.
 
 ## Working with AI coding assistants
 

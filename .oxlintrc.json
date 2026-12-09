@@ -1,0 +1,9 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": { "correctness": "error", "suspicious": "warn" },
+  "rules": {
+    // targetOrigin only applies to window.postMessage. Workers don't take one.
+    "unicorn/require-post-message-target-origin": "off"
+  },
+  "ignorePatterns": ["**/build/**", "**/.react-router/**", "**/migrations/**"]
+}

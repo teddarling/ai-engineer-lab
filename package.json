@@ -1,0 +1,36 @@
+{
+  "name": "ai-engineer-lab",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "turbo run dev --filter=@workbench/web",
+    "doctor": "node scripts/doctor.ts",
+    "build": "turbo run build",
+    "typecheck": "turbo run typecheck && tsc -p tsconfig.json",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "lint": "oxlint",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "course:module": "node scripts/course-branch.ts module",
+    "course:lesson": "node scripts/course-branch.ts lesson",
+    "course:lab": "node scripts/course-branch.ts lab",
+    "course:tag": "node scripts/course-tag.ts",
+    "course:check": "node scripts/course-check.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/node": "^24",
+    "@vitest/browser-playwright": "5.1.2",
+    "oxfmt": "0.82.0",
+    "oxlint": "1.97.0",
+    "turbo": "2.11.14",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "packageManager": "pnpm@12.28.0"
+}

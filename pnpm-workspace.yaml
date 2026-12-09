@@ -1,0 +1,11 @@
+packages:
+  - apps/*
+  - packages/*
+
+# pnpm 12 runs no dependency install scripts unless they're listed here.
+# These come from Transformers.js and kokoro-js for running in Node. The app runs
+# in the browser and doesn't need them, so their scripts stay off.
+allowBuilds:
+  onnxruntime-node: false
+  sharp: false
+  protobufjs: false

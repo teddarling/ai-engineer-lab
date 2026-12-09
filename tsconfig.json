@@ -1,0 +1,5 @@
+{
+  // Typechecks the repo scripts and root config files.
+  "extends": "./packages/config/tsconfig.node.json",
+  "include": ["scripts", "vitest.config.ts", "playwright.config.ts"]
+}
