@@ -9,4 +9,5 @@ export default [
   route("traces/:id", "routes/traces.$id.tsx"),
   route("labs/00-setup", "routes/labs.00-setup.tsx"),
   route("labs/01-first-model", "routes/labs.01-first-model.tsx"),
+  route("labs/02-prompts-streaming", "routes/labs.02-prompts-streaming.tsx"),
 ] satisfies RouteConfig;
