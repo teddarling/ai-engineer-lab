@@ -1,0 +1,7 @@
+{
+  "webgpu": { "available": true, "shaderF16": false, "maxBufferSize": 2147483648 },
+  "wasm": { "simd": true, "threads": true, "hardwareConcurrency": 8 },
+  "memoryGbHint": 8,
+  "storage": { "quotaBytes": 100000000000, "usageBytes": 0, "persisted": false },
+  "forcedWasm": false
+}

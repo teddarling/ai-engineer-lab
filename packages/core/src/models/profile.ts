@@ -44,7 +44,7 @@ export const CapabilityProfileSchema = z.object({
     threads: z.boolean(),
     hardwareConcurrency: z.number(),
   }),
-  /** navigator.deviceMemory, if present. Chromium only, and capped at 8. A hint, not a fact. */
+  /** navigator.deviceMemory, if present. Chromium only, and rounded (Chrome 158 reports 32 on a 48 GB Mac). A hint, not a fact. */
   memoryGbHint: z.number().optional(),
   storage: z.object({
     quotaBytes: z.number(),
