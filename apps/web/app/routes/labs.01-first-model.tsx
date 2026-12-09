@@ -13,7 +13,7 @@ import { CourseBadge } from "@workbench/ui/components/course-badge";
 import { useState } from "react";
 import { useRevalidator } from "react-router";
 import referenceFile from "../../../../data/reference-runs/m01-bench.json";
-import { benchAndSave, benchFirstToken, type SavedBench } from "~/bench";
+import { benchAndSave, benchFirstToken, tierBench, type SavedBench } from "~/bench";
 import { BenchResults, type BenchRow } from "~/components/bench-results";
 import { Panel } from "~/components/panel";
 import { RunMatrix } from "~/components/run-matrix";
@@ -38,18 +38,10 @@ const medianRun = (bench: SavedBench) =>
 export async function clientLoader() {
   const db = await getDb();
   const saved = await listDeviceProfiles(db);
-  const [latest] = saved.filter((p) => p.device === "webgpu");
   const facts = await detectCapabilities({ forcedWasm: getForceWasm() });
   const profile = toProfile({
     ...facts,
-    bench: latest
-      ? {
-          model: latest.modelId,
-          device: "webgpu",
-          dtype: latest.dtype,
-          tokensPerSec: latest.tokensPerSec,
-        }
-      : undefined,
+    bench: tierBench(saved),
   });
   const rows: BenchRow[] = saved.flatMap((p) => {
     const bench = p.bench as SavedBench;

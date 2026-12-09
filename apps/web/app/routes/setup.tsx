@@ -13,7 +13,7 @@ import {
 import { CourseBadge } from "@workbench/ui/components/course-badge";
 import { useRevalidator } from "react-router";
 import { listDeviceProfiles } from "@workbench/db";
-import { benchAndSave } from "~/bench";
+import { benchAndSave, tierBench } from "~/bench";
 import { BenchPanel } from "~/components/bench-panel";
 import { CapabilityCard } from "~/components/capability-card";
 import { DownloadPanel, type DownloadOutcome } from "~/components/download-panel";
@@ -31,16 +31,8 @@ export const course = courseMeta("M01", "Setup");
 /** Runs in the browser after the page loads: detection needs navigator, which prerender doesn't have. */
 export async function clientLoader() {
   const facts = await detectCapabilities({ forcedWasm: getForceWasm() });
-  // The newest WebGPU bench on this machine turns the estimate into a measurement.
-  const [latest] = (await listDeviceProfiles(await getDb())).filter((p) => p.device === "webgpu");
-  const bench = latest
-    ? {
-        model: latest.modelId,
-        device: "webgpu" as const,
-        dtype: latest.dtype,
-        tokensPerSec: latest.tokensPerSec,
-      }
-    : undefined;
+  // The starter model's newest WebGPU bench turns the estimate into a measurement.
+  const bench = tierBench(await listDeviceProfiles(await getDb()));
   return { profile: toProfile({ ...facts, bench }) };
 }
 
