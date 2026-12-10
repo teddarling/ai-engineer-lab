@@ -1,4 +1,13 @@
-import { doublePrecision, index, jsonb, snakeCase, text, timestamp } from "drizzle-orm/pg-core";
+import {
+  doublePrecision,
+  index,
+  integer,
+  jsonb,
+  primaryKey,
+  snakeCase,
+  text,
+  timestamp,
+} from "drizzle-orm/pg-core";
 
 /**
  * The Workbench database schema. Tables are added in each module's prep.
@@ -60,4 +69,67 @@ export const deviceProfiles = snakeCase.table("device_profiles", {
   /** The capability profile at the time of the run. */
   profile: jsonb().notNull(),
   traceId: text().references(() => traces.id, { onDelete: "set null" }),
+});
+
+// Module 02: briefs and drafts, and the first eval tables (datasets and human reviews).
+
+/** A creator's brief, typed or spoken. */
+export const briefs = snakeCase.table("briefs", {
+  id: text().primaryKey(),
+  text: text().notNull(),
+  /** "typed" | "spoken" */
+  source: text().notNull(),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
+
+/** A draft script for a brief, and how it was made. */
+export const drafts = snakeCase.table("drafts", {
+  id: text().primaryKey(),
+  briefId: text()
+    .notNull()
+    .references(() => briefs.id, { onDelete: "cascade" }),
+  text: text().notNull(),
+  modelId: text().notNull(),
+  promptVersion: text().notNull(),
+  /** "done" | "aborted" */
+  status: text().notNull(),
+  traceId: text().references(() => traces.id, { onDelete: "set null" }),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
+
+/** A named, versioned list of inputs. */
+export const evalDatasets = snakeCase.table("eval_datasets", {
+  /** "briefs-golden@1" */
+  id: text().primaryKey(),
+  name: text().notNull(),
+  version: integer().notNull(),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+});
+
+/** One input in a dataset. */
+export const evalCases = snakeCase.table(
+  "eval_cases",
+  {
+    datasetId: text()
+      .notNull()
+      .references(() => evalDatasets.id, { onDelete: "cascade" }),
+    caseId: text().notNull(),
+    input: jsonb().notNull(),
+    tags: jsonb().notNull(),
+    notes: text(),
+  },
+  (t) => [primaryKey({ columns: [t.datasetId, t.caseId] })],
+);
+
+/** A person's verdict on one traced draft. */
+export const reviews = snakeCase.table("reviews", {
+  id: text().primaryKey(),
+  datasetId: text().notNull(),
+  caseId: text().notNull(),
+  traceId: text().notNull(),
+  /** "pass" | "fail" */
+  verdict: text().notNull(),
+  note: text().notNull(),
+  labels: jsonb().notNull(),
+  createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });

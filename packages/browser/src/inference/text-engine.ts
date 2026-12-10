@@ -1,8 +1,9 @@
-import { generationAttrs, type TextEngine } from "@workbench/core/engine";
+import { generationAttrs, type GenerateChunk, type TextEngine } from "@workbench/core/engine";
 import type { Device, Dtype, ModelEntry } from "@workbench/core/models";
 import { err, ok } from "@workbench/core/result";
 import { ATTR, type Tracer } from "@workbench/tracing";
 import type { WorkerClient } from "../worker/client.ts";
+import { createQueue } from "./queue.ts";
 
 /** Which model to run, where, and the worker to run it in. */
 export interface WorkerTextEngineOptions {
@@ -87,6 +88,51 @@ export const createWorkerTextEngine = (opts: WorkerTextEngineOptions): TextEngin
         },
         request.traceContext,
       ),
+
+    // The same span as generate, but chunks go into a queue the caller reads with
+    // `for await`. The span stays open until the stream ends, aborted or not.
+    stream: (request, signal) => {
+      const chunks = createQueue<GenerateChunk>();
+      void tracer.span(
+        "generate",
+        "llm",
+        async (span) => {
+          span.set({ ...modelAttrs, "workbench.stream": true });
+          span.setInput(request.messages);
+          const reply = await client.request(
+            {
+              type: "generate",
+              ...key,
+              stream: true,
+              request: { ...request, traceContext: { traceId: span.traceId, spanId: span.spanId } },
+            },
+            (event) => {
+              if (event.type === "token") chunks.push({ type: "token", text: event.text });
+              if (event.type === "span") tracer.record(event.span);
+            },
+            signal,
+          );
+          if (!reply.ok || reply.value.type !== "generated") {
+            const message = reply.ok
+              ? `The worker replied with "${reply.value.type}".`
+              : reply.error.message;
+            span.fail(message);
+            chunks.push({ type: "error", message });
+          } else {
+            const { result } = reply.value;
+            span.set({
+              ...generationAttrs(result, contextLength),
+              "workbench.aborted": result.finishReason === "abort",
+            });
+            span.setOutput(result.text);
+            chunks.push({ type: "done", result });
+          }
+          chunks.end();
+        },
+        request.traceContext,
+      );
+      return chunks;
+    },
 
     dispose: async () => {
       ready = false;

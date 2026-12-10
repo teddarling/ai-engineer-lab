@@ -29,6 +29,9 @@ export default function Home() {
           <Link className="underline underline-offset-4" to="/labs/01-first-model">
             Lab 01: WASM vs WebGPU bench
           </Link>
+          <Link className="underline underline-offset-4" to="/labs/02-prompts-streaming">
+            Lab 02: Prompt playground
+          </Link>
         </CardContent>
       </Card>
       <Card>
@@ -37,6 +40,12 @@ export default function Home() {
           <CardDescription>The Workbench and its tools.</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col gap-2 text-sm">
+          <Link className="underline underline-offset-4" to="/workbench">
+            Workbench: brief in, draft out
+          </Link>
+          <Link className="underline underline-offset-4" to="/evals">
+            Evals: the golden set and your reviews
+          </Link>
           <Link className="underline underline-offset-4" to="/setup">
             Setup: your device and models
           </Link>

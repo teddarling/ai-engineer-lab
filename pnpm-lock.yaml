@@ -224,6 +224,9 @@ importers:
       '@workbench/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@workbench/evals':
+        specifier: workspace:*
+        version: link:../../packages/evals
       '@workbench/tracing':
         specifier: workspace:*
         version: link:../../packages/tracing
@@ -335,6 +338,25 @@ importers:
       drizzle-kit:
         specifier: 1.0.0-rc.6
         version: 1.0.0-rc.6(drizzle-orm@1.0.0-rc.6(@electric-sql/pglite@0.6.2)(valibot@1.6.0(typescript@7.0.2))(zod@4.6.7))
+      vite:
+        specifier: 8.4.2
+        version: 8.4.2(@types/node@24.19.4)(jiti@2.7.0)
+
+  packages/evals:
+    dependencies:
+      '@workbench/db':
+        specifier: workspace:*
+        version: link:../db
+      '@workbench/tracing':
+        specifier: workspace:*
+        version: link:../tracing
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@workbench/config':
+        specifier: workspace:*
+        version: link:../config
       vite:
         specifier: 8.4.2
         version: 8.4.2(@types/node@24.19.4)(jiti@2.7.0)

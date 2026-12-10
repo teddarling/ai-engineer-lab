@@ -3,10 +3,13 @@ import {
   WorkerRequestSchema,
   workerError,
   type Emit,
+  type AbortRequest,
   type DisposeRequest,
   type ErrorEvent,
   type GenerateMessage,
   type LoadRequest,
+  type RenderRequest,
+  type TranscribeRequest,
 } from "./protocol.ts";
 
 /**
@@ -17,6 +20,13 @@ export interface TextRuntime {
   readonly load: (request: LoadRequest, emit: Emit) => Promise<void>;
   readonly generate: (request: GenerateMessage, emit: Emit) => Promise<void>;
   readonly dispose: (request: DisposeRequest, emit: Emit) => Promise<void>;
+  readonly render: (request: RenderRequest, emit: Emit) => Promise<void>;
+  readonly abort: (request: AbortRequest, emit: Emit) => Promise<void>;
+}
+
+/** The speech side of a worker: browser/speech implements it with Transformers.js. */
+export interface SpeechRuntime {
+  readonly transcribe: (request: TranscribeRequest, emit: Emit) => Promise<void>;
 }
 
 /** Side effects the handler needs, passed in so tests can replace them. */
@@ -25,6 +35,8 @@ export interface HandlerDeps {
   readonly block: (ms: number) => void;
   /** Runs models. Missing in a worker that only answers pings. */
   readonly text?: TextRuntime;
+  /** Transcribes speech. Only the speech worker has it. */
+  readonly speech?: SpeechRuntime;
 }
 
 /** The request id from a message we couldn't parse, if it has one. */
@@ -72,14 +84,26 @@ export const handleMessage = (raw: unknown, deps: HandlerDeps, emit: Emit): Prom
       return Promise.resolve();
     case "load":
     case "generate":
-    case "dispose": {
+    case "dispose":
+    case "render":
+    case "abort": {
       if (!deps.text) {
         emit(workerError(request.requestId, "unsupported", "This worker doesn't run models."));
         return Promise.resolve();
       }
       if (request.type === "load") return deps.text.load(request, emit);
       if (request.type === "generate") return deps.text.generate(request, emit);
+      if (request.type === "render") return deps.text.render(request, emit);
+      if (request.type === "abort") return deps.text.abort(request, emit);
       return deps.text.dispose(request, emit);
     }
+    case "transcribe":
+      if (!deps.speech) {
+        emit(
+          workerError(request.requestId, "unsupported", "This worker doesn't run speech models."),
+        );
+        return Promise.resolve();
+      }
+      return deps.speech.transcribe(request, emit);
   }
 };

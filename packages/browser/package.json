@@ -7,6 +7,7 @@
   "exports": {
     "./capabilities": "./src/capabilities/index.ts",
     "./inference": "./src/inference/index.ts",
+    "./speech": "./src/speech/index.ts",
     "./worker": "./src/worker/index.ts"
   },
   "scripts": {

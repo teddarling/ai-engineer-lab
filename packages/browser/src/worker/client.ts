@@ -1,3 +1,4 @@
+import type { AbortSignalLike } from "@workbench/core/engine";
 import type { AppError, Result } from "@workbench/core/result";
 import { pendingReducer, type PendingState } from "./pending.ts";
 import {
@@ -26,11 +27,13 @@ export type RequestBody = WorkerRequest extends infer R
 export interface WorkerClient {
   /**
    * Sends a request and resolves with its reply event, or an error. Interim events
-   * (progress) for the request go to `onInterim`.
+   * (progress, tokens, spans) for the request go to `onInterim`. Aborting `signal`
+   * asks the worker to stop it; the request still resolves with its reply.
    */
   readonly request: (
     body: RequestBody,
     onInterim?: (event: WorkerEvent) => void,
+    signal?: AbortSignalLike,
   ) => Promise<Result<WorkerEvent>>;
   /** Calls `listener` for every valid event from the worker. Returns an unsubscribe function. */
   readonly onEvent: (listener: (event: WorkerEvent) => void) => () => void;
@@ -85,7 +88,7 @@ export const createWorkerClient = (worker: WorkerLike): WorkerClient => {
   });
 
   return {
-    request: (body, onInterim) => {
+    request: (body, onInterim, signal) => {
       const request = WorkerRequestSchema.safeParse({ ...body, requestId: crypto.randomUUID() });
       if (!request.success)
         return Promise.resolve(failure("invalid_request", request.error.message));
@@ -101,12 +104,17 @@ export const createWorkerClient = (worker: WorkerLike): WorkerClient => {
             if (event.requestId === requestId && !isReply(event)) onInterim(event);
           })
         : () => {};
+      const sendAbort = () =>
+        worker.postMessage({ type: "abort", requestId: crypto.randomUUID(), targetId: requestId });
       return new Promise((resolve) => {
         resolvers.set(requestId, (result) => {
           stop();
+          signal?.removeEventListener("abort", sendAbort);
           resolve(result);
         });
         worker.postMessage(request.data);
+        if (signal?.aborted) sendAbort();
+        else signal?.addEventListener("abort", sendAbort, { once: true });
       });
     },
     onEvent: subscribe,

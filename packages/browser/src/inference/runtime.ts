@@ -2,13 +2,14 @@ import {
   AutoModelForCausalLM,
   AutoTokenizer,
   env,
+  InterruptableStoppingCriteria,
   TextStreamer,
   type Tensor,
   type PreTrainedModel,
   type PreTrainedTokenizer,
   type ProgressInfo,
 } from "@huggingface/transformers";
-import { countUsage } from "@workbench/core/engine";
+import { countReasoning, countUsage, splitThinking } from "@workbench/core/engine";
 import type { TextRuntime } from "../worker/handler.ts";
 import {
   workerError,
@@ -49,6 +50,28 @@ const renderChat = (
     ...({ enable_thinking: vars.thinking } as object),
   });
 
+/**
+ * The token IDs of <think> and </think>, when the tokenizer has them as single tokens
+ * (Qwen3 does). Other families get -1, which never matches, so they count no reasoning.
+ */
+const thinkTags = (tokenizer: PreTrainedTokenizer) => {
+  const id = (tag: string) => {
+    const ids = tokenizer.encode(tag, { add_special_tokens: false });
+    return ids.length === 1 ? Number(ids[0]) : -1;
+  };
+  return { open: id("<think>"), close: id("</think>") };
+};
+
+/** Tokens in the message contents alone, without the template around them. */
+const countContent = (
+  tokenizer: PreTrainedTokenizer,
+  messages: readonly { readonly content: string }[],
+): number =>
+  messages.reduce(
+    (n, m) => n + tokenizer.encode(m.content, { add_special_tokens: false }).length,
+    0,
+  );
+
 /** A loaded model and its tokenizer. */
 export interface LoadedModel {
   readonly tokenizer: PreTrainedTokenizer;
@@ -71,6 +94,19 @@ const loadFailure = (error: unknown): string => {
  */
 export const createTextRuntime = (): TextRuntime => {
   const loaded = new Map<string, Promise<LoadedModel>>();
+  // Running generations, so abort can stop one by its request id.
+  const running = new Map<string, InterruptableStoppingCriteria>();
+  // Tokenizers are small and shared by every dtype and device of a model, so they're
+  // cached by model id. render() needs only this, never the weights.
+  const tokenizers = new Map<string, Promise<PreTrainedTokenizer>>();
+  const getTokenizer = (modelId: string, onProgress?: (info: ProgressInfo) => void) => {
+    const cached = tokenizers.get(modelId);
+    if (cached) return cached;
+    const pending = AutoTokenizer.from_pretrained(modelId, { progress_callback: onProgress });
+    tokenizers.set(modelId, pending);
+    pending.catch(() => tokenizers.delete(modelId));
+    return pending;
+  };
 
   const load = async (request: LoadRequest, emit: Emit) => {
     const start = performance.now();
@@ -102,7 +138,7 @@ export const createTextRuntime = (): TextRuntime => {
     const pending =
       loaded.get(key) ??
       Promise.all([
-        AutoTokenizer.from_pretrained(request.modelId, { progress_callback: onProgress }),
+        getTokenizer(request.modelId, onProgress),
         AutoModelForCausalLM.from_pretrained(request.modelId, {
           device: request.device,
           dtype: request.dtype,
@@ -128,36 +164,77 @@ export const createTextRuntime = (): TextRuntime => {
     }
     try {
       const { tokenizer, model } = await entry;
-      const { messages, sampling = {} } = message.request;
+      const { messages, sampling = {}, thinking = false } = message.request;
       const start = performance.now();
       let firstTokenAt: number | undefined;
 
       // The chat template turns messages into the exact text the model was trained on.
-      // Thinking stays off until lesson 02-03.
-      const prompt = renderChat(tokenizer, messages, { thinking: false });
+      // Qwen3's template reads `enable_thinking`; other templates ignore it.
+      const prompt = renderChat(tokenizer, messages, { thinking });
       const inputs = tokenizer(prompt, { add_special_tokens: false });
       const inputTokens = (inputs.input_ids as Tensor).dims.at(-1) ?? 0;
 
       const maxNewTokens = sampling.maxNewTokens ?? 256;
       const sample = (sampling.temperature ?? 0) > 0;
-      const output = (await model.generate({
-        ...inputs,
-        max_new_tokens: maxNewTokens,
-        do_sample: sample,
-        ...(sample ? { temperature: sampling.temperature, top_p: sampling.topP } : {}),
-        // The streamer only times the first token for now. Lesson 02-02 streams text.
-        streamer: new TextStreamer(tokenizer, {
-          skip_prompt: true,
-          callback_function: () => {},
-          token_callback_function: () => void (firstTokenAt ??= performance.now()),
-        }),
-      })) as Tensor;
+
+      // Stream text in batches of about 16 ms (one frame), not one message per token,
+      // so the main thread isn't flooded. The streamer decodes the text, which keeps
+      // multi-byte characters and emoji whole.
+      let pending = "";
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      let lastFlush = performance.now();
+      const flush = () => {
+        clearTimeout(timer);
+        timer = undefined;
+        lastFlush = performance.now();
+        if (!pending) return;
+        emit({ type: "token", requestId: message.requestId, text: pending });
+        pending = "";
+      };
+      const stopping = new InterruptableStoppingCriteria();
+      running.set(message.requestId, stopping);
+
+      let output: Tensor;
+      try {
+        output = (await model.generate({
+          ...inputs,
+          max_new_tokens: maxNewTokens,
+          do_sample: sample,
+          ...(sample ? { temperature: sampling.temperature, top_p: sampling.topP } : {}),
+          ...(sampling.repetitionPenalty ? { repetition_penalty: sampling.repetitionPenalty } : {}),
+          // Stop really stops: the worker ends the generation, not just the UI.
+          stopping_criteria: stopping,
+          streamer: new TextStreamer(tokenizer, {
+            skip_prompt: true,
+            callback_function: (text: string) => {
+              if (!message.stream) return;
+              pending += text;
+              // Flush from here once a frame's worth has built up. On WASM the model keeps
+              // this worker busy until generation ends, so a timer alone would never fire
+              // and the whole draft would arrive at once. The timer sends the tail.
+              if (performance.now() - lastFlush >= 16) flush();
+              else timer ??= setTimeout(flush, 16);
+            },
+            token_callback_function: () => void (firstTokenAt ??= performance.now()),
+          }),
+        })) as Tensor;
+      } finally {
+        running.delete(message.requestId);
+        clearTimeout(timer);
+        flush();
+      }
 
       // The output is prompt + new tokens. Keep only the new ones.
       const generated = output.slice(null, [inputTokens, output.dims.at(-1) ?? inputTokens]);
       const generatedIds = (generated.tolist() as bigint[][])[0] ?? [];
-      const [text = ""] = tokenizer.batch_decode(generated, { skip_special_tokens: true });
-      const usage = countUsage({ inputTokens, generatedIds });
+      const [decoded = ""] = tokenizer.batch_decode(generated, { skip_special_tokens: true });
+      // Thinking is split from the answer, and its tokens are counted from the IDs.
+      const split = splitThinking([decoded]);
+      const usage = countUsage({
+        inputTokens,
+        generatedIds,
+        reasoningTokens: countReasoning(generatedIds, thinkTags(tokenizer)),
+      });
       const end = performance.now();
       // Report the worker's own span under the caller's span, so it joins the same trace.
       const trace = message.request.traceContext;
@@ -178,7 +255,10 @@ export const createTextRuntime = (): TextRuntime => {
             attrs: {
               "workbench.ttft_ms": Math.round((firstTokenAt ?? end) - start),
               "workbench.decode_ms": Math.round(end - (firstTokenAt ?? end)),
+              "workbench.aborted": stopping.interrupted,
               "workbench.device": message.device,
+              // What the template and system prompt add to every call.
+              "workbench.prompt_overhead_tokens": inputTokens - countContent(tokenizer, messages),
             },
             input: { prompt },
           },
@@ -188,8 +268,13 @@ export const createTextRuntime = (): TextRuntime => {
         type: "generated",
         requestId: message.requestId,
         result: {
-          text: text.trim(),
-          finishReason: usage.outputTokens >= maxNewTokens ? "length" : "stop",
+          text: split.answer.trim(),
+          ...(split.thinking.trim() ? { reasoning: split.thinking.trim() } : {}),
+          finishReason: stopping.interrupted
+            ? "abort"
+            : usage.outputTokens >= maxNewTokens
+              ? "length"
+              : "stop",
           usage,
           ttftMs: (firstTokenAt ?? end) - start,
           durationMs: end - start,
@@ -211,5 +296,27 @@ export const createTextRuntime = (): TextRuntime => {
     emit({ type: "done", requestId: request.requestId });
   };
 
-  return { load, generate, dispose };
+  /** The exact text the model reads, and its token counts: total and content only. */
+  const render: TextRuntime["render"] = async (request, emit) => {
+    try {
+      const tokenizer = await getTokenizer(request.modelId);
+      const text = renderChat(tokenizer, request.messages, { thinking: false });
+      const inputTokens = tokenizer.encode(text, { add_special_tokens: false }).length;
+      emit({
+        type: "rendered",
+        requestId: request.requestId,
+        prompt: { text, inputTokens, contentTokens: countContent(tokenizer, request.messages) },
+      });
+    } catch (error) {
+      emit(workerError(request.requestId, "load_failed", loadFailure(error)));
+    }
+  };
+
+  /** Stops a running generation. It still replies, with what it wrote and its usage. */
+  const abort: TextRuntime["abort"] = async (request, emit) => {
+    running.get(request.targetId)?.interrupt();
+    emit({ type: "done", requestId: request.requestId });
+  };
+
+  return { load, generate, dispose, render, abort };
 };

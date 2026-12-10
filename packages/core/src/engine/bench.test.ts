@@ -10,6 +10,7 @@ const fakeEngine = (decodeMs: readonly number[]): TextEngine => {
     info: { modelId: "m", family: "qwen3", device: "webgpu", dtype: "q4f16", contextLength: 4096 },
     load: async () => ({ ok: true, value: { loadMs: 0 } }),
     dispose: async () => {},
+    stream: () => (async function* () {})(),
     generate: async () => {
       const ms = decodeMs[call++] ?? 1000;
       return {

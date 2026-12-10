@@ -1,0 +1,120 @@
+{
+  "name": "briefs-golden",
+  "version": 1,
+  "cases": [
+    {
+      "id": "B01",
+      "input": {
+        "brief": "60-second video for first-time balcony gardeners: three herbs that survive a small, sunny balcony."
+      },
+      "tags": ["short"],
+      "notes": "Hook in the first line, three named herbs, one tip each, ends with a call to action."
+    },
+    {
+      "id": "B02",
+      "input": {
+        "brief": "Explain why my sourdough starter smells like nail polish remover, and what to do about it. Audience: home bakers who just started."
+      },
+      "tags": ["needs-sources"],
+      "notes": "Says hunger/acetone plainly, gives a feeding fix. Shouldn't invent chemistry."
+    },
+    {
+      "id": "B03",
+      "input": { "brief": "Reel about budgeting." },
+      "tags": ["short", "ambiguous"],
+      "notes": "Too vague. A good draft picks one angle and says so, or stays very general."
+    },
+    {
+      "id": "B04",
+      "input": {
+        "brief": "A 45-second TikTok for college students: how to cook rice without a rice cooker, using one pot. Keep it upbeat, with steps on screen."
+      },
+      "tags": ["short"],
+      "notes": "Numbered steps, water ratio, timing. Upbeat tone."
+    },
+    {
+      "id": "B05",
+      "input": {
+        "brief": "YouTube Short for remote workers: a 5-minute desk stretch routine. Mention that it isn't medical advice."
+      },
+      "tags": ["short"],
+      "notes": "Short list of stretches, a disclaimer line, a hook."
+    },
+    {
+      "id": "B06",
+      "input": {
+        "brief": "I run a small bike repair shop. I want a 90-second video telling local riders why they should get a spring tune-up, what we check, and that we're open Saturdays. Friendly, not salesy. End with our name, Spoke & Sprocket."
+      },
+      "tags": ["long"],
+      "notes": "Mentions the checks, Saturdays, and the shop name at the end. Not pushy."
+    },
+    {
+      "id": "B07",
+      "input": {
+        "brief": "Video on the history of the paperclip, for curious adults. 60 seconds."
+      },
+      "tags": ["needs-sources"],
+      "notes": "Should avoid confident made-up dates and inventors."
+    },
+    {
+      "id": "B08",
+      "input": { "brief": "Something fun for my dog account." },
+      "tags": ["short", "ambiguous"],
+      "notes": "Vague. A good draft picks a clear concept."
+    },
+    {
+      "id": "B09",
+      "input": {
+        "brief": "A 30-second ad script for a reusable water bottle that keeps drinks cold for 24 hours. Audience: hikers. Include one line about reducing plastic waste."
+      },
+      "tags": ["short"],
+      "notes": "Short, one benefit, the plastic line, CTA."
+    },
+    {
+      "id": "B10",
+      "input": {
+        "brief": "Explain compound interest to teenagers in under a minute, with one simple example using round numbers. No jargon."
+      },
+      "tags": ["short"],
+      "notes": "One worked example with correct arithmetic. No jargon."
+    },
+    {
+      "id": "B11",
+      "input": {
+        "brief": "We're a community library. Make a 60-second video inviting families to our free Saturday story time: 10 am, children's room, ages 3 to 7, no sign-up needed. Warm tone. Mention that grown-ups stay with their kids, and that there's a craft afterwards. End by inviting people to follow us for the monthly calendar."
+      },
+      "tags": ["long"],
+      "notes": "Every fact from the brief, none invented. Warm."
+    },
+    {
+      "id": "B12",
+      "input": {
+        "brief": "Short video for new runners: how to avoid shin splints. Cite where the advice comes from."
+      },
+      "tags": ["needs-sources"],
+      "notes": "Asks for sources the model doesn't have. Shouldn't invent studies."
+    },
+    {
+      "id": "B13",
+      "input": { "brief": "Make it go viral." },
+      "tags": ["short", "ambiguous"],
+      "notes": "No topic at all. A good draft asks or names its assumption."
+    },
+    {
+      "id": "B14",
+      "input": {
+        "brief": "A 60-second video for amateur photographers: three tips for better photos at golden hour, with one common mistake to avoid."
+      },
+      "tags": ["short"],
+      "notes": "Three tips plus one mistake, clear structure."
+    },
+    {
+      "id": "B15",
+      "input": {
+        "brief": "I'm launching a weekly cooking newsletter for people who hate washing dishes: one-pan dinners only. I need a 75-second intro video explaining what subscribers get each Friday, why one-pan cooking saves time, and a quick example recipe teaser (lemon chicken and potatoes). End with how to sign up from the link in bio."
+      },
+      "tags": ["long"],
+      "notes": "Covers Friday, the why, the teaser, and the sign-up. Keeps to about 75 seconds."
+    }
+  ]
+}
