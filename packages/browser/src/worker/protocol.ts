@@ -1,3 +1,6 @@
+import { GenerateRequestSchema, GenerateResultSchema } from "@workbench/core/engine";
+import { DeviceSchema, DtypeSchema } from "@workbench/core/models";
+import { SpanSchema } from "@workbench/tracing";
 import { z } from "zod";
 
 /**
@@ -7,7 +10,7 @@ import { z } from "zod";
  * are Zod schemas and both ends validate what they receive. Each message has a
  * `type` (so the union can tell them apart) and a `requestId` (so a reply can be
  * matched to its request). Module 00 has two requests; Module 01 adds `load` and
- * `generate`, whose payloads reuse the request and result schemas in core/engine.
+ * `generate`, whose payloads reuse the request and result schemas in core.
  */
 
 const RequestIdSchema = z.string().min(1);
@@ -26,11 +29,45 @@ export const BlockRequestSchema = z.object({
   ms: z.int().min(0).max(10_000),
 });
 
+/** Which weights to run, and where. The worker keeps one loaded model per runtime key. */
+export const RuntimeKeySchema = z.object({
+  modelId: z.string().min(1),
+  device: DeviceSchema,
+  dtype: DtypeSchema,
+});
+export interface RuntimeKey extends z.infer<typeof RuntimeKeySchema> {}
+
+export const LoadRequestSchema = RuntimeKeySchema.extend({
+  type: z.literal("load"),
+  requestId: RequestIdSchema,
+  /** Download bytes from the registry, so progress has the right total from the start. */
+  expectedBytes: z.int().positive().optional(),
+});
+
+/** One generation on a loaded model. The payload is core's GenerateRequest, unchanged. */
+export const GenerateMessageSchema = RuntimeKeySchema.extend({
+  type: z.literal("generate"),
+  requestId: RequestIdSchema,
+  request: GenerateRequestSchema,
+});
+
+/** Frees a loaded model's memory (GPU buffers included). */
+export const DisposeRequestSchema = RuntimeKeySchema.extend({
+  type: z.literal("dispose"),
+  requestId: RequestIdSchema,
+});
+
 export const WorkerRequestSchema = z.discriminatedUnion("type", [
   PingRequestSchema,
   BlockRequestSchema,
+  LoadRequestSchema,
+  GenerateMessageSchema,
+  DisposeRequestSchema,
 ]);
 export type WorkerRequest = z.infer<typeof WorkerRequestSchema>;
+export type LoadRequest = z.infer<typeof LoadRequestSchema>;
+export type GenerateMessage = z.infer<typeof GenerateMessageSchema>;
+export type DisposeRequest = z.infer<typeof DisposeRequestSchema>;
 
 // Worker → main thread
 
@@ -44,14 +81,53 @@ export const DoneEventSchema = z.object({
   requestId: RequestIdSchema,
 });
 
+/** Download progress for a `load`, summed over every file the model needs. */
+export const ProgressEventSchema = z.object({
+  type: z.literal("progress"),
+  requestId: RequestIdSchema,
+  /** The file that just moved, for example `onnx/model_q4f16.onnx`. */
+  file: z.string(),
+  loaded: z.number().min(0),
+  total: z.number().min(0),
+});
+
+export const LoadedEventSchema = z.object({
+  type: z.literal("loaded"),
+  requestId: RequestIdSchema,
+  /** Download (or cache read) plus compile, in milliseconds. */
+  loadMs: z.number().min(0),
+});
+
+/** The reply to `generate`: core's GenerateResult, with usage and timing. */
+export const GeneratedEventSchema = z.object({
+  type: z.literal("generated"),
+  requestId: RequestIdSchema,
+  result: GenerateResultSchema,
+});
+
+/** A span the worker finished, under the parent span id it was given. */
+export const SpanEventSchema = z.object({
+  type: z.literal("span"),
+  requestId: RequestIdSchema,
+  span: SpanSchema,
+});
+
+export const ErrorCodeSchema = z.enum([
+  "invalid_request",
+  "unsupported",
+  "load_failed",
+  "not_loaded",
+  "generate_failed",
+]);
+
 export const ErrorEventSchema = z.object({
   type: z.literal("error"),
   /** null when the bad message didn't even carry a request id. */
   requestId: RequestIdSchema.nullable(),
   error: z.object({
-    code: z.enum(["invalid_request"]),
+    code: ErrorCodeSchema,
     message: z.string(),
-    /** Where validation failed, for example `["type"]`. */
+    /** Where validation failed, for example `["type"]`. Empty for other errors. */
     issues: z.array(
       z.object({ path: z.array(z.union([z.string(), z.number()])), message: z.string() }),
     ),
@@ -61,7 +137,28 @@ export const ErrorEventSchema = z.object({
 export const WorkerEventSchema = z.discriminatedUnion("type", [
   PongEventSchema,
   DoneEventSchema,
+  ProgressEventSchema,
+  LoadedEventSchema,
+  GeneratedEventSchema,
+  SpanEventSchema,
   ErrorEventSchema,
 ]);
 export type WorkerEvent = z.infer<typeof WorkerEventSchema>;
 export type ErrorEvent = z.infer<typeof ErrorEventSchema>;
+export type ProgressEvent = z.infer<typeof ProgressEventSchema>;
+
+/** Events that report on a request that's still running. Every other event is its reply. */
+const INTERIM: ReadonlySet<WorkerEvent["type"]> = new Set(["progress", "span"]);
+
+/** True when this event is the reply that finishes its request. */
+export const isReply = (event: WorkerEvent): boolean => !INTERIM.has(event.type);
+
+/** Sends an event back to the main thread. */
+export type Emit = (event: WorkerEvent) => void;
+
+/** An expected failure inside the worker, as an error event. */
+export const workerError = (
+  requestId: string,
+  code: z.infer<typeof ErrorCodeSchema>,
+  message: string,
+): ErrorEvent => ({ type: "error", requestId, error: { code, message, issues: [] } });

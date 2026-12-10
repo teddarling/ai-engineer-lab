@@ -1,6 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { createWorkerClient, type WorkerLike } from "./client.ts";
-import { handleMessage } from "./handler.ts";
+import { handleMessage, type TextRuntime } from "./handler.ts";
+
+/** A model runtime that "downloads" in two steps. */
+const fakeText: TextRuntime = {
+  load: async (request, emit) => {
+    emit({ type: "progress", requestId: request.requestId, file: "w", loaded: 5, total: 10 });
+    emit({ type: "progress", requestId: request.requestId, file: "w", loaded: 10, total: 10 });
+    emit({ type: "loaded", requestId: request.requestId, loadMs: 12 });
+  },
+  generate: async () => {},
+  dispose: async (request, emit) => emit({ type: "done", requestId: request.requestId }),
+};
 
 /** A fake worker that runs the real handler on the same thread. */
 const fakeWorker = (): WorkerLike => {
@@ -8,9 +19,9 @@ const fakeWorker = (): WorkerLike => {
   return {
     postMessage: (message) =>
       queueMicrotask(() => {
-        for (const event of handleMessage(message, { block: () => {} })) {
+        void handleMessage(message, { block: () => {}, text: fakeText }, (event) => {
           for (const listener of listeners) listener({ data: event } as MessageEvent);
-        }
+        });
       }),
     addEventListener: (_type, listener) => listeners.push(listener),
     terminate: () => {},
@@ -36,5 +47,16 @@ describe("createWorkerClient", () => {
     const seen = new Promise((resolve) => client.onEvent(resolve));
     client.postRaw({ type: "pnig" });
     expect(await seen).toMatchObject({ type: "error", requestId: null });
+  });
+
+  it("resolves with the reply, and passes progress to onInterim", async () => {
+    const client = createWorkerClient(fakeWorker());
+    const seen: number[] = [];
+    const reply = await client.request(
+      { type: "load", modelId: "m", device: "webgpu", dtype: "q4f16" },
+      (event) => event.type === "progress" && seen.push(event.loaded),
+    );
+    expect(reply.ok && reply.value.type).toBe("loaded");
+    expect(seen).toEqual([5, 10]);
   });
 });

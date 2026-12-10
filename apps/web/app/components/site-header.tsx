@@ -12,9 +12,17 @@ export function SiteHeader({ courseMode, onCourseModeChange }: SiteHeaderProps) 
   return (
     <header className="border-b">
       <div className="mx-auto flex max-w-5xl items-center justify-between px-8 py-3">
-        <Link to="/" className="font-semibold tracking-tight">
-          AI Engineer Lab
-        </Link>
+        <nav className="flex items-center gap-6 text-sm">
+          <Link to="/" className="font-semibold tracking-tight">
+            AI Engineer Lab
+          </Link>
+          <Link to="/setup" className="text-muted-foreground hover:text-foreground">
+            Setup
+          </Link>
+          <Link to="/traces" className="text-muted-foreground hover:text-foreground">
+            Traces
+          </Link>
+        </nav>
         <label className="flex items-center gap-2 text-sm text-muted-foreground">
           Course mode
           <Switch

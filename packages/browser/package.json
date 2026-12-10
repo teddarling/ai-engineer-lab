@@ -5,6 +5,8 @@
   "description": "Browser-only code built on core: workers, WebGPU, speech.",
   "type": "module",
   "exports": {
+    "./capabilities": "./src/capabilities/index.ts",
+    "./inference": "./src/inference/index.ts",
     "./worker": "./src/worker/index.ts"
   },
   "scripts": {
@@ -14,6 +16,7 @@
     "@huggingface/transformers": "4.3.2",
     "@huggingface/transformers-structured-output": "4.3.2",
     "@workbench/core": "workspace:*",
+    "@workbench/tracing": "workspace:*",
     "kokoro-js": "1.2.1",
     "zod": "4.6.7"
   },

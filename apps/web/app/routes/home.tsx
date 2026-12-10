@@ -22,9 +22,26 @@ export default function Home() {
           <CardTitle>Labs</CardTitle>
           <CardDescription>Each module adds a lab page here.</CardDescription>
         </CardHeader>
-        <CardContent>
-          <Link className="text-sm underline underline-offset-4" to="/labs/00-setup">
+        <CardContent className="flex flex-col gap-2 text-sm">
+          <Link className="underline underline-offset-4" to="/labs/00-setup">
             Lab 00: Hello, worker
+          </Link>
+          <Link className="underline underline-offset-4" to="/labs/01-first-model">
+            Lab 01: WASM vs WebGPU bench
+          </Link>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>App</CardTitle>
+          <CardDescription>The Workbench and its tools.</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col gap-2 text-sm">
+          <Link className="underline underline-offset-4" to="/setup">
+            Setup: your device and models
+          </Link>
+          <Link className="underline underline-offset-4" to="/traces">
+            Traces: every model call
           </Link>
         </CardContent>
       </Card>

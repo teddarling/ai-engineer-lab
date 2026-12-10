@@ -1,0 +1,30 @@
+import { describe, expect, it } from "vitest";
+import { ModelEntrySchema, REGISTRY, TierSchema } from "./index.ts";
+
+// Assessment 01.3: every registry entry parses, and every dtype has a byte size.
+describe("model registry", () => {
+  it("every entry parses, with a valid minTier", () => {
+    for (const entry of REGISTRY) {
+      expect(ModelEntrySchema.safeParse(entry).success).toBe(true);
+      expect(TierSchema.options).toContain(entry.minTier);
+    }
+  });
+
+  it("every dtype has a positive byte size", () => {
+    for (const entry of REGISTRY) {
+      const sizes = Object.values(entry.dtypes);
+      expect(sizes.length).toBeGreaterThan(0);
+      for (const size of sizes) expect(size).toBeGreaterThan(0);
+    }
+  });
+
+  it("ids are unique", () => {
+    const ids = REGISTRY.map((m) => m.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it("rejects an entry with no dtypes", () => {
+    const [first] = REGISTRY;
+    expect(ModelEntrySchema.safeParse({ ...first, dtypes: {} }).success).toBe(false);
+  });
+});

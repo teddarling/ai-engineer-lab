@@ -1,0 +1,113 @@
+import { z } from "zod";
+import { TierSchema } from "./profile.ts";
+
+/**
+ * The model registry: data, validated with Zod. Each entry lists the download size
+ * of every dtype it ships, so the app can show sizes before anything downloads.
+ * Sizes are the ONNX files on the Hugging Face Hub (checked 2026-12-09); tokenizer
+ * and config files add a few MB more.
+ *
+ * The registry lists candidates, not picks. Which model a module recommends at each
+ * tier is decided by that module's evals.
+ */
+
+/** Weight formats. q4f16 needs shader-f16 on the GPU. */
+export const DtypeSchema = z.enum(["q4", "q4f16", "q8", "fp16", "fp32"]);
+export type Dtype = z.infer<typeof DtypeSchema>;
+
+export const ModelFamilySchema = z.enum(["qwen3", "granite", "llama", "whisper"]);
+export type ModelFamily = z.infer<typeof ModelFamilySchema>;
+
+export const ModelTaskSchema = z.enum(["text-generation", "automatic-speech-recognition"]);
+export type ModelTask = z.infer<typeof ModelTaskSchema>;
+
+export const ModelEntrySchema = z.object({
+  /** The Hugging Face model id. */
+  id: z.string().min(1),
+  label: z.string().min(1),
+  family: ModelFamilySchema,
+  task: ModelTaskSchema,
+  minTier: TierSchema,
+  /** Download bytes per dtype. Only the dtypes the export actually ships. */
+  dtypes: z
+    .partialRecord(DtypeSchema, z.int().positive())
+    .refine((d) => Object.keys(d).length > 0, "List at least one dtype."),
+  /** The model's context window in tokens (text models). */
+  contextLength: z.int().positive().optional(),
+  /** Part of the course's model pack: downloaded during the course at this tier. */
+  inPack: z.boolean(),
+  /** Loaded and checked in a real browser by the course author. */
+  verified: z.boolean(),
+  /** Which modules use it. */
+  usedIn: z.string(),
+});
+/** One model the course can run. */
+export interface ModelEntry extends z.infer<typeof ModelEntrySchema> {}
+
+/** Adds up a model's ONNX files. Kept next to the data so the sums are easy to check. */
+const bytes = (...files: readonly number[]) => files.reduce((a, b) => a + b, 0);
+
+const ENTRIES = [
+  {
+    id: "onnx-community/Qwen3-0.6B-ONNX",
+    label: "Qwen3 0.6B",
+    family: "qwen3",
+    task: "text-generation",
+    minTier: "G1",
+    dtypes: { q4: 919_096_585, q4f16: 569_789_750, q8: 617_687_575 },
+    contextLength: 40_960,
+    inPack: true,
+    verified: true,
+    usedIn: "M01–M05",
+  },
+  {
+    id: "onnx-community/granite-4.0-h-1b-ONNX",
+    label: "Granite 4.0 H 1B",
+    family: "granite",
+    task: "text-generation",
+    minTier: "G1",
+    dtypes: {
+      q4: bytes(2_367_982, 1_018_968_576),
+      q4f16: bytes(2_440_176, 924_827_136),
+      q8: bytes(2_375_212, 1_849_211_904),
+    },
+    contextLength: 131_072,
+    inPack: true,
+    verified: true,
+    usedIn: "M01–M05",
+  },
+  {
+    id: "onnx-community/Llama-3.2-1B-Instruct-ONNX",
+    label: "Llama 3.2 1B Instruct",
+    family: "llama",
+    task: "text-generation",
+    minTier: "G1",
+    dtypes: {
+      q4: bytes(149_112, 1_692_672_000),
+      q4f16: bytes(149_790, 1_089_605_632),
+      q8: 1_236_653_951,
+    },
+    contextLength: 131_072,
+    // Module 02 only loads its tokenizer, to compare token counts. Module 05 downloads it.
+    inPack: false,
+    verified: true,
+    usedIn: "M02 (tokenizer), M04–M05",
+  },
+] as const satisfies readonly ModelEntry[];
+
+/** Every model in the registry, parsed at startup. A bad entry is a bug, so it throws. */
+export const REGISTRY: readonly ModelEntry[] = Object.freeze(
+  ENTRIES.map((entry) => Object.freeze(ModelEntrySchema.parse(entry))),
+);
+
+/** Model ids the registry knows. */
+export type ModelId = (typeof ENTRIES)[number]["id"];
+
+/** The model Module 01 starts with: small and fast on G1. Later modules' evals pick others. */
+export const STARTER_MODEL_ID: ModelId = "onnx-community/Qwen3-0.6B-ONNX";
+
+/** Finds a registry entry by id. */
+export const findModel = (
+  id: string,
+  registry: readonly ModelEntry[] = REGISTRY,
+): ModelEntry | undefined => registry.find((m) => m.id === id);

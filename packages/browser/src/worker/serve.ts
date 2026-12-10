@@ -1,4 +1,4 @@
-import { handleMessage } from "./handler.ts";
+import { handleMessage, type TextRuntime } from "./handler.ts";
 
 /** The parts of a worker's global scope that `serve` uses. */
 export interface WorkerScope {
@@ -15,8 +15,12 @@ const busyWait = (ms: number): void => {
 };
 
 /** Runs inside the worker: passes every message to the handler and posts its events back. */
-export const serve = (scope: WorkerScope = globalThis as unknown as WorkerScope): void => {
+export const serve = (
+  scope: WorkerScope = globalThis as unknown as WorkerScope,
+  runtimes: { readonly text?: TextRuntime } = {},
+): void => {
+  const emit = (event: unknown) => scope.postMessage(event);
   scope.addEventListener("message", (event) => {
-    for (const out of handleMessage(event.data, { block: busyWait })) scope.postMessage(out);
+    void handleMessage(event.data, { block: busyWait, ...runtimes }, emit);
   });
 };

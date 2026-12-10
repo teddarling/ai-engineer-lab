@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { SpanContextSchema } from "@workbench/tracing";
+import { DeviceSchema, DtypeSchema, ModelFamilySchema } from "../models/index.ts";
 
 /**
  * Request and result shapes for every text model call. They're shared: the worker
@@ -28,6 +30,8 @@ export interface SamplingParams extends z.infer<typeof SamplingParamsSchema> {}
 export const GenerateRequestSchema = z.object({
   messages: z.array(ChatMessageSchema).min(1),
   sampling: SamplingParamsSchema.optional(),
+  /** The span this call belongs under. Passed explicitly: async context doesn't cross postMessage. */
+  traceContext: SpanContextSchema.optional(),
 });
 /** Everything a text engine needs for one generation. Later modules add tools and constraints. */
 export interface GenerateRequest extends z.infer<typeof GenerateRequestSchema> {}
@@ -55,3 +59,20 @@ export const GenerateResultSchema = z.object({
 });
 /** One finished generation. Every result carries token usage and timing, from day one. */
 export interface GenerateResult extends z.infer<typeof GenerateResultSchema> {}
+
+export const EngineInfoSchema = z.object({
+  modelId: z.string(),
+  family: ModelFamilySchema,
+  device: DeviceSchema,
+  dtype: DtypeSchema,
+  contextLength: z.int().positive(),
+});
+/** Which model an engine runs, where, and how big its context window is. */
+export interface EngineInfo extends z.infer<typeof EngineInfoSchema> {}
+
+/** Download progress while a model loads, summed over its files. */
+export interface LoadProgress {
+  readonly file: string;
+  readonly loaded: number;
+  readonly total: number;
+}
