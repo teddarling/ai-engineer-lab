@@ -26,7 +26,11 @@ test("@model push-to-talk with a fake microphone fills the brief", async () => {
   // Warm up: the first press downloads whisper-base and compiles it.
   await talk.hover();
   await page.mouse.down();
-  await page.waitForTimeout(7_500); // the clip is 6.6 s; Chrome plays it from the start
+  // Chrome's fake microphone starts the clip when the capture device opens, and opening it
+  // can take seconds on a cold profile or a busy dev server. Time the hold from there, not
+  // from the press, or the release cuts the clip short.
+  await expect(talk).toHaveAttribute("data-live", "true", { timeout: 60_000 });
+  await page.waitForTimeout(7_500); // the clip is 6.6 s
   await page.mouse.up();
   await expect(page.getByTestId("speech-note")).toContainText("Transcribed", {
     timeout: 9 * 60_000,

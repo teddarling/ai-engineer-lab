@@ -67,6 +67,7 @@ export default function Workbench({ loaderData }: Route.ComponentProps) {
   const [thinking, setThinking] = useState(false);
   const [source, setSource] = useState<"typed" | "spoken">("typed");
   const [talk, setTalk] = useState<"idle" | "recording" | "transcribing">("idle");
+  const [micLive, setMicLive] = useState(false);
   const [speechNote, setSpeechNote] = useState<string | null>(null);
   const recording = useRef<Promise<Awaited<ReturnType<typeof startRecording>>> | null>(null);
   const sampling = thinking ? THINKING_SAMPLING : SAMPLING_PRESETS.draft;
@@ -126,10 +127,12 @@ export default function Workbench({ loaderData }: Route.ComponentProps) {
     setSpeechNote(null);
     setTalk("recording");
     recording.current = startRecording();
+    void recording.current.then((r) => setMicLive(r.ok));
   };
   const stopTalk = async () => {
     const started = await recording.current;
     recording.current = null;
+    setMicLive(false);
     if (!started) return;
     if (!started.ok) {
       setTalk("idle");
@@ -229,6 +232,7 @@ export default function Workbench({ loaderData }: Route.ComponentProps) {
             </Button>
             <TalkButton
               state={talk}
+              live={micLive}
               label={`Hold to talk (${formatBytes(speechSize)} model, downloaded once)`}
               onStart={startTalk}
               onStop={stopTalk}
