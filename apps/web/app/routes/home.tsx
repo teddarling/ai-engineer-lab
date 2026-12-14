@@ -32,6 +32,9 @@ export default function Home() {
           <Link className="underline underline-offset-4" to="/labs/02-prompts-streaming">
             Lab 02: Prompt playground
           </Link>
+          <Link className="underline underline-offset-4" to="/labs/03-json">
+            Lab 03: JSON torture test
+          </Link>
         </CardContent>
       </Card>
       <Card>
