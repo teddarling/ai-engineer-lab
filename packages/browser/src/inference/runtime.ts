@@ -9,7 +9,12 @@ import {
   type PreTrainedTokenizer,
   type ProgressInfo,
 } from "@huggingface/transformers";
-import { countReasoning, countUsage, splitThinking } from "@workbench/core/engine";
+import {
+  countReasoning,
+  countUsage,
+  promptOpensThinking,
+  splitThinking,
+} from "@workbench/core/engine";
 import type { TextRuntime } from "../worker/handler.ts";
 import { constraintProcessor } from "./constrained.ts";
 import {
@@ -234,11 +239,13 @@ export const createTextRuntime = (): TextRuntime => {
       const generatedIds = (generated.tolist() as bigint[][])[0] ?? [];
       const [decoded = ""] = tokenizer.batch_decode(generated, { skip_special_tokens: true });
       // Thinking is split from the answer, and its tokens are counted from the IDs.
-      const split = splitThinking([decoded]);
+      // A template that opens <think> itself (Qwen3 4B Thinking) means the reply starts mid-thought.
+      const opened = promptOpensThinking(prompt);
+      const split = splitThinking([decoded], { opened });
       const usage = countUsage({
         inputTokens,
         generatedIds,
-        reasoningTokens: countReasoning(generatedIds, thinkTags(tokenizer)),
+        reasoningTokens: countReasoning(generatedIds, thinkTags(tokenizer), { opened }),
       });
       const end = performance.now();
       // Report the worker's own span under the caller's span, so it joins the same trace.

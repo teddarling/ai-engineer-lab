@@ -41,6 +41,8 @@ export interface RunSummary {
   readonly medianMs: number;
   readonly medianInputTokens: number;
   readonly medianOutputTokens: number;
+  /** Of the output tokens, how many were thinking (M04-03). */
+  readonly medianReasoningTokens: number;
   readonly tokensPerPass: number | null;
   readonly outputTokensPerSec: number;
 }
@@ -87,6 +89,7 @@ export const summarize = (results: readonly ResultRow[], scorer: string): RunSum
     medianMs: median(runs.map((m) => m.durationMs ?? 0)),
     medianInputTokens: median(runs.map((m) => m.inputTokens ?? 0)),
     medianOutputTokens: median(runs.map((m) => m.outputTokens ?? 0)),
+    medianReasoningTokens: median(runs.map((m) => m.reasoningTokens ?? 0)),
     tokensPerPass: tokensPerPass(results, scorer),
     outputTokensPerSec: median(runs.map((m) => m.outputTokensPerSec ?? 0)),
   };

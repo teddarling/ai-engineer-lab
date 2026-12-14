@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import chunks from "../../test/fixtures/think/chunks.json" with { type: "json" };
-import { initialThinkState, splitThinking, thinkStep } from "./think.ts";
+import { initialThinkState, promptOpensThinking, splitThinking, thinkStep } from "./think.ts";
+import { countReasoning } from "./usage.ts";
 
 // Assessment 02.5
 describe("splitThinking", () => {
@@ -40,5 +41,48 @@ describe("splitThinking", () => {
   it("a '<' that isn't a tag still reaches the answer", () => {
     expect(splitThinking(["Use < 5 pots"]).answer).toBe("Use < 5 pots");
     expect(splitThinking(["<"]).answer).toBe("<");
+  });
+});
+
+// Assessment 04.6, on real Qwen3 4B Thinking replies (its template opens <think> in the prompt).
+describe("splitThinking when the prompt opened the block", async () => {
+  const closed = (
+    await import("../../test/fixtures/think/qwen3-4b-thinking-closed.json", {
+      with: { type: "json" },
+    })
+  ).default;
+  const cut = (
+    await import("../../test/fixtures/think/qwen3-4b-thinking-cut.json", { with: { type: "json" } })
+  ).default;
+
+  it("sees the prompt open the block", () => {
+    expect(promptOpensThinking(`…<|im_start|>assistant\n${closed.promptEnd.slice(-8)}`)).toBe(true);
+    expect(promptOpensThinking("<|im_start|>assistant\n")).toBe(false);
+  });
+
+  it("without `opened`, the whole reasoning lands in the answer (the bug)", () => {
+    const wrong = splitThinking([closed.text]);
+    expect(wrong.thinking).toBe("");
+    expect(wrong.answer).toMatch(/^Okay, let's tackle this query/);
+  });
+
+  it("with `opened`, a finished block splits into thinking and a JSON answer", () => {
+    const split = splitThinking([closed.text], { opened: true });
+    expect(split.thinking).toMatch(/^Okay, let's tackle this query/);
+    expect(split.answer.trim().startsWith("{")).toBe(true);
+    expect(() => JSON.parse(split.answer.trim())).not.toThrow();
+  });
+
+  it("a block cut off by the budget is all thinking, with no answer", () => {
+    const split = splitThinking([cut.text], { opened: true });
+    expect(split.answer).toBe("");
+    expect(split.thinking.length).toBeGreaterThan(1000);
+  });
+
+  it("countReasoning counts up to </think> from the first token when opened", () => {
+    const tags = { open: 151667, close: 151668 };
+    expect(countReasoning(closed.ids, tags)).toBe(0); // the bug: no opening tag in the ids
+    expect(countReasoning(closed.ids, tags, { opened: true })).toBe(3351);
+    expect(countReasoning(cut.ids, tags, { opened: true })).toBe(2048);
   });
 });

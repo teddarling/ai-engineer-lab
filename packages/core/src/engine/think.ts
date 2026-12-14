@@ -80,6 +80,21 @@ export const finishThinking = (state: ThinkState): ThinkState =>
           pending: "",
         };
 
-/** Splits a whole list of chunks. */
-export const splitThinking = (chunks: readonly string[]): ThinkState =>
-  finishThinking(chunks.reduce(thinkStep, initialThinkState));
+/**
+ * Some templates open the think block themselves, at the end of the prompt (Qwen3 4B
+ * Thinking ends its prompt with "<think>\n"). Then the reply starts mid-thought, with no
+ * opening tag to find, and the parser has to start inside the block.
+ */
+export const promptOpensThinking = (prompt: string): boolean => prompt.trimEnd().endsWith(OPEN);
+
+/** Splits a whole list of chunks. `opened`: the prompt already opened the think block. */
+export const splitThinking = (
+  chunks: readonly string[],
+  opts: { readonly opened?: boolean } = {},
+): ThinkState =>
+  finishThinking(
+    chunks.reduce(
+      thinkStep,
+      opts.opened ? { ...initialThinkState, phase: "thinking" } : initialThinkState,
+    ),
+  );

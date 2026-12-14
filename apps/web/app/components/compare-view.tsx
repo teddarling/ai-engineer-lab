@@ -9,6 +9,7 @@ export interface SummaryView {
   readonly medianMs: number;
   readonly medianInputTokens: number;
   readonly medianOutputTokens: number;
+  readonly medianReasoningTokens?: number;
   readonly tokensPerPass: number | null;
   readonly outputTokensPerSec: number;
 }
@@ -49,6 +50,7 @@ export function CompareView(props: {
       <td>{s.medianMs} ms</td>
       <td>
         {s.medianInputTokens} / {s.medianOutputTokens}
+        {s.medianReasoningTokens ? ` (${s.medianReasoningTokens} thinking)` : ""}
       </td>
       <td>{s.tokensPerPass ?? "—"}</td>
       <td>{s.outputTokensPerSec}</td>

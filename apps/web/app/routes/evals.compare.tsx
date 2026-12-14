@@ -77,6 +77,7 @@ export default function CompareRuns({ loaderData }: Route.ComponentProps) {
     medianMs: Math.round(s.medianMs),
     medianInputTokens: s.medianInputTokens,
     medianOutputTokens: s.medianOutputTokens,
+    medianReasoningTokens: s.medianReasoningTokens,
     tokensPerPass: s.tokensPerPass,
     outputTokensPerSec: Math.round(s.outputTokensPerSec),
   });

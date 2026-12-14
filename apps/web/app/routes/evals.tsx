@@ -143,9 +143,10 @@ const TEXT_MODELS = REGISTRY.filter((m) => m.task === "text-generation");
 
 /** "retry@t0.7" → "v2 + repair + retry · t0.7" */
 function variantLabel(variant: string): string {
-  const [id, t] = variant.split("@");
-  const label = STRATEGIES.find((s) => s.id === id)?.label ?? variant;
-  return t ? `${label} · ${t}` : label;
+  const [rest = variant, think] = variant.split("+");
+  const [id, t] = rest.split("@");
+  const label = STRATEGIES.find((s) => s.id === id)?.label ?? rest;
+  return [label, t, think === "think" ? "thinking" : ""].filter(Boolean).join(" · ");
 }
 
 /** /evals: run the golden set, then review each draft by hand. */
@@ -158,6 +159,7 @@ export default function Evals({ loaderData }: Route.ComponentProps) {
   const { datasetId, cases, items, tally, profile, cells, history } = loaderData;
   const [repeats, setRepeats] = useState(1);
   const [temperature, setTemperature] = useState(0);
+  const [thinking, setThinking] = useState(false);
   const [pair, setPair] = useState<{ a: string | null; b: string | null }>({ a: null, b: null });
   const [scoredModel, setScoredModel] = useState<string>(STARTER_MODEL_ID);
   const [strategy, setStrategy] = useState<Strategy>("v2");
@@ -175,13 +177,13 @@ export default function Evals({ loaderData }: Route.ComponentProps) {
     await runEval(scriptPlanJson, {
       db: await getDb(),
       tracer: getTracer(),
-      context: { engine, strategy: picked, temperature },
+      context: { engine, strategy: picked, temperature, thinking },
       run: {
         model: model.id,
         device: choice.device,
         dtype: choice.dtype,
         // The temperature is part of what was tested, so it's part of the variant.
-        variant: temperature ? `${picked.id}@t${temperature}` : picked.id,
+        variant: `${picked.id}${temperature ? `@t${temperature}` : ""}${thinking || model.thinking === "always" ? "+think" : ""}`,
         tier: profile.recommendedTier,
       },
       repeats,
@@ -303,8 +305,8 @@ export default function Evals({ loaderData }: Route.ComponentProps) {
           <label className="flex items-center gap-1 text-xs">
             <input
               type="checkbox"
-              checked={false}
-              onChange={() => {}}
+              checked={thinking}
+              onChange={(e) => setThinking(e.target.checked)}
               data-testid="scored-thinking"
             />
             thinking
