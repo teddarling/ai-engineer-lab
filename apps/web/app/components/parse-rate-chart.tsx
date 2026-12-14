@@ -18,7 +18,7 @@ export function ParseRateChart(props: {
   return (
     <Panel
       title="Parse rate by model"
-      description="The golden set with JSON prompt v1. Greedy, so a rerun gives the same numbers."
+      description="The golden set with JSON prompt v1, at temperature 0: reruns come out close, but not always identical."
       badge={props.badge}
     >
       {props.children}
