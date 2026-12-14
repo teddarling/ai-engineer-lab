@@ -1,4 +1,6 @@
 import type { ChatMessage } from "@workbench/core/engine";
+import { z } from "zod";
+import { ScriptPlanSchema } from "./script-plan.ts";
 
 /**
  * The draft prompt. Prompts live in code, are versioned, and the version goes on every
@@ -50,8 +52,24 @@ export const JSON_PROMPT_VERSION = "json-v1";
 /** Prompt v1: just ask. Module 03 starts here to see how small models fail. */
 export const JSON_PROMPT_V1 = "Reply with JSON with keys title, hook, beats, cta.";
 
-/** The messages for asking for a script plan as JSON. */
-export const buildJsonMessages = (brief: string): readonly ChatMessage[] => [
-  { role: "system", content: JSON_PROMPT_V1 },
+/** The schema as JSON Schema, without the `$schema` line: the model pays for every token. */
+const { $schema: _, ...planJsonSchema } = z.toJSONSchema(ScriptPlanSchema);
+
+/**
+ * Prompt v2: the same schema that validates the reply, in the prompt, plus one tiny
+ * example. It's paid for on every call and every retry, so it stays short.
+ */
+export const JSON_PROMPT_V2 = [
+  "You write short video script plans. Reply with only JSON matching this JSON Schema:",
+  JSON.stringify(planJsonSchema),
+  'Example: {"title":"Basil 101","hook":"Your basil keeps dying?","beats":[{"text":"Pick a sunny spot.","seconds":10},{"text":"Water when dry.","seconds":10}],"cta":"Follow for more."}',
+].join("\n");
+
+/** The messages for asking for a script plan as JSON, with prompt v1 or v2. */
+export const buildJsonMessages = (
+  brief: string,
+  version: "json-v1" | "json-v2" = "json-v1",
+): readonly ChatMessage[] => [
+  { role: "system", content: version === "json-v1" ? JSON_PROMPT_V1 : JSON_PROMPT_V2 },
   { role: "user", content: brief.trim() },
 ];

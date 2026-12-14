@@ -7,7 +7,7 @@ import {
   toProfile,
   type ModelEntry,
 } from "@workbench/core/models";
-import { classifyJsonFailure, hasKeys } from "@workbench/core/structured";
+import { classifyJsonFailure, generateObject } from "@workbench/core/structured";
 import { datasetId, FixtureFileSchema, loadDataset } from "@workbench/evals";
 import { Button } from "@workbench/ui/components/button";
 import { CourseBadge } from "@workbench/ui/components/course-badge";
@@ -18,9 +18,11 @@ import { ParseRateChart, type ParseRateRow } from "~/components/parse-rate-chart
 import { courseMeta } from "~/course-meta";
 import { useCourseMode } from "~/course-mode";
 import { getTextEngine } from "~/engines";
-import { buildJsonMessages, JSON_PROMPT_VERSION } from "~/features/draft/prompts";
-import { runEach } from "~/features/evals/run-each";
+import { buildJsonMessages } from "~/features/draft/prompts";
+import { ScriptPlanSchema } from "~/features/draft/script-plan";
+import { forEachCase } from "~/features/evals/run-each";
 import { getForceWasm } from "~/force-wasm";
+import { getTracer } from "~/tracer";
 import type { Route } from "./+types/labs.03-json";
 
 export const course = courseMeta("M03", "JSON torture test");
@@ -35,15 +37,21 @@ const GOLDEN = (() => {
 
 /** The layers the lab compares, one more at a time. */
 const STRATEGIES = [
-  { id: "v1", label: "Prompt v1" },
-  { id: "v2", label: "Prompt v2 (schema in the prompt)" },
-  { id: "repair", label: "v2 + repair" },
-  { id: "retry", label: "v2 + repair + retry" },
+  { id: "v1", label: "Prompt v1", prompt: "json-v1", strategy: "prompt", retries: 0 },
+  {
+    id: "v2",
+    label: "Prompt v2 (schema in the prompt)",
+    prompt: "json-v2",
+    strategy: "prompt",
+    retries: 0,
+  },
+  { id: "repair", label: "v2 + repair", prompt: "json-v2", strategy: "repair", retries: 0 },
+  { id: "retry", label: "v2 + repair + retry", prompt: "json-v2", strategy: "repair", retries: 2 },
 ] as const;
 type Strategy = (typeof STRATEGIES)[number]["id"];
 
-/** Prompt v1 asks for these four keys. Module 03-02 replaces this check with a schema. */
-const isPlanShaped = hasKeys(["title", "hook", "beats", "cta"]);
+/** Valid means a real ScriptPlan now, not just "has the four keys". */
+const isPlan = (value: unknown) => ScriptPlanSchema.safeParse(value).success;
 
 /** One recorded output per failure type, from data/fixtures/json/. */
 const GALLERY: readonly GalleryItem[] = (() => {
@@ -54,7 +62,7 @@ const GALLERY: readonly GalleryItem[] = (() => {
   const items = Object.values(files).flatMap((raw) => {
     const file = FixtureFileSchema.parse(raw);
     return file.outputs.map((o) => ({
-      label: classifyJsonFailure(o.text, isPlanShaped),
+      label: classifyJsonFailure(o.text, isPlan),
       source: file.name,
       caseId: o.caseId,
       text: o.text,
@@ -85,9 +93,10 @@ export default function Lab03({ loaderData }: Route.ComponentProps) {
   const [running, setRunning] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  /** Runs the golden set with prompt v1 and counts each reply's failure type. */
-  const runV1 = async () => {
+  /** Runs the golden set with one strategy and counts each case's outcome. */
+  const run = async () => {
     const model = findModel(modelId) as ModelEntry;
+    const layer = STRATEGIES.find((s) => s.id === strategy) ?? STRATEGIES[0];
     setRunning(`Loading ${model.label}…`); // first, so a second click can't start a second run
     const engine = await getTextEngine(model, chooseRuntime(loaderData.profile, model));
     const loaded = await engine.load();
@@ -95,21 +104,35 @@ export default function Lab03({ loaderData }: Route.ComponentProps) {
       setRunning(null);
       return setLoadError(loaded.error.message);
     }
+    const name = `${model.label} · ${layer.label}`;
     const counts: Record<string, number> = {};
     let done = 0;
-    await runEach({
-      engine,
+    let tokens = 0;
+    let attempts = 0;
+    await forEachCase({
       datasetId: GOLDEN.id,
       cases: GOLDEN.cases,
-      promptVersion: JSON_PROMPT_VERSION,
-      messages: (c) => buildJsonMessages(c.input.brief),
-      sampling: SAMPLING_PRESETS.extract,
-      onCase: (_c, result) => {
-        const label = result.ok ? classifyJsonFailure(result.value.text, isPlanShaped) : "not_json";
+      promptVersion: layer.prompt,
+      run: async (c, span) => {
+        const result = await generateObject(engine, ScriptPlanSchema, {
+          messages: buildJsonMessages(c.input.brief, layer.prompt),
+          strategy: layer.strategy,
+          maxRetries: layer.retries,
+          sampling: SAMPLING_PRESETS.extract,
+          tracer: getTracer(),
+          traceContext: span,
+        });
+        const last = result.attempts.at(-1)?.text ?? "";
+        const label = result.ok ? "ok" : classifyJsonFailure(last, isPlan);
         counts[label] = (counts[label] ?? 0) + 1;
-        setRunning(`${model.label}: ${++done} of ${GOLDEN.cases.length}`);
-        const row = { model: model.label, total: done, counts: { ...counts } };
-        setRows((rs) => [...rs.filter((r) => r.model !== model.label), row]);
+        tokens += result.usage.totalTokens;
+        attempts += result.attempts.length;
+        done += 1;
+        const valid = counts.ok ?? 0;
+        setRunning(`${name}: ${done} of ${GOLDEN.cases.length}`);
+        const stats = `${(attempts / done).toFixed(1)} attempts/case · ${valid ? Math.round(tokens / valid) : "—"} tokens per valid plan`;
+        const row = { model: `${name} · ${stats}`, total: done, counts: { ...counts } };
+        setRows((rs) => [...rs.filter((r) => !r.model.startsWith(name)), row]);
       },
     });
     setRunning(null);
@@ -150,8 +173,8 @@ export default function Lab03({ loaderData }: Route.ComponentProps) {
               </option>
             ))}
           </select>
-          <Button data-testid="run-v1" disabled={running !== null} onClick={() => void runV1()}>
-            Run the golden set (prompt v1)
+          <Button data-testid="run-v1" disabled={running !== null} onClick={() => void run()}>
+            Run the golden set
           </Button>
         </div>
         {loadError ? <p className="text-red-600">{loadError}</p> : null}
