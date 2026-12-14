@@ -32,6 +32,7 @@ import { useRevalidator } from "react-router";
 import golden from "../../../../data/briefs.golden.json";
 import { tierBench } from "~/bench";
 import { EvalMatrix, type MatrixCell } from "~/components/eval-matrix";
+import { RunHistory } from "~/components/run-history";
 import { EvalRunPanel } from "~/components/eval-run-panel";
 import { ReviewCard, type ReviewItem } from "~/components/review-card";
 import { TallyCard } from "~/components/tally-card";
@@ -257,6 +258,15 @@ export default function Evals({ loaderData }: Route.ComponentProps) {
               </option>
             ))}
           </select>
+          <select
+            className="rounded-md border px-2 py-1"
+            value={1}
+            onChange={() => {}}
+            data-testid="scored-repeats"
+          >
+            <option value={1}>×1</option>
+            <option value={3}>×3 repeats</option>
+          </select>
           <Button
             disabled={scoring !== null}
             onClick={() => void runScored()}
@@ -271,6 +281,7 @@ export default function Evals({ loaderData }: Route.ComponentProps) {
           </p>
         ) : null}
       </EvalMatrix>
+      <RunHistory rows={[]} a={null} b={null} onPick={() => {}} badge={badge} />
       <section className="space-y-4" data-testid="review-queue">
         {items.map((item) => (
           <ReviewCard
