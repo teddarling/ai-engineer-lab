@@ -43,3 +43,15 @@ export const buildDraftMessages = (
   { role: "system", content: system },
   { role: "user", content: brief.trim() },
 ];
+
+/** The JSON prompt's version, on every trace like the draft prompt's. */
+export const JSON_PROMPT_VERSION = "json-v1";
+
+/** Prompt v1: just ask. Module 03 starts here to see how small models fail. */
+export const JSON_PROMPT_V1 = "Reply with JSON with keys title, hook, beats, cta.";
+
+/** The messages for asking for a script plan as JSON. */
+export const buildJsonMessages = (brief: string): readonly ChatMessage[] => [
+  { role: "system", content: JSON_PROMPT_V1 },
+  { role: "user", content: brief.trim() },
+];

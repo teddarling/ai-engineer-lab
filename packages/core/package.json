@@ -7,7 +7,8 @@
   "exports": {
     "./engine": "./src/engine/index.ts",
     "./models": "./src/models/index.ts",
-    "./result": "./src/result.ts"
+    "./result": "./src/result.ts",
+    "./structured": "./src/structured/index.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"
