@@ -13,6 +13,7 @@ import {
   countReasoning,
   countUsage,
   promptOpensThinking,
+  splitHarmony,
   splitThinking,
 } from "@workbench/core/engine";
 import type { TextRuntime } from "../worker/handler.ts";
@@ -241,11 +242,16 @@ export const createTextRuntime = (): TextRuntime => {
       // Thinking is split from the answer, and its tokens are counted from the IDs.
       // A template that opens <think> itself (Qwen3 4B Thinking) means the reply starts mid-thought.
       const opened = promptOpensThinking(prompt);
-      const split = splitThinking([decoded], { opened });
+      // gpt-oss marks reasoning with special tokens (channels), so read those from a second decode.
+      const [raw = ""] = tokenizer.batch_decode(generated, { skip_special_tokens: false });
+      const harmony = splitHarmony(raw);
+      const split = harmony ?? splitThinking([decoded], { opened });
       const usage = countUsage({
         inputTokens,
         generatedIds,
-        reasoningTokens: countReasoning(generatedIds, thinkTags(tokenizer), { opened }),
+        reasoningTokens: harmony
+          ? tokenizer.encode(harmony.thinking, { add_special_tokens: false }).length
+          : countReasoning(generatedIds, thinkTags(tokenizer), { opened }),
       });
       const end = performance.now();
       // Report the worker's own span under the caller's span, so it joins the same trace.

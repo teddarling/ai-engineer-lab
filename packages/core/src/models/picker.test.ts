@@ -2,7 +2,14 @@ import { describe, expect, it } from "vitest";
 import m4Max from "../../test/fixtures/profiles/m4-max.json" with { type: "json" };
 import noF16 from "../../test/fixtures/profiles/no-f16.json" with { type: "json" };
 import noWebgpu from "../../test/fixtures/profiles/no-webgpu.json" with { type: "json" };
-import { DeviceFactsSchema, recommendModels, toProfile, type CapabilityProfile } from "./index.ts";
+import {
+  DeviceFactsSchema,
+  preflight,
+  recommendModels,
+  REGISTRY,
+  toProfile,
+  type CapabilityProfile,
+} from "./index.ts";
 
 const profile = (json: unknown, tier?: CapabilityProfile["recommendedTier"]): CapabilityProfile => {
   const p = toProfile(DeviceFactsSchema.parse(json));
@@ -53,5 +60,32 @@ describe("recommendModels", () => {
     const llama3b = fitOf(recommendModels(tiny), "Llama 3.2 3B Instruct");
     expect(llama3b?.fit).toBe("too-big");
     expect(llama3b?.reasons.join(" ")).toMatch(/This site can use/);
+  });
+});
+
+describe("preflight", () => {
+  // Assessment 04.7
+  it("blocks when the model is bigger than this site's remaining storage", () => {
+    const p = profile(m4Max, "G3");
+    const full = { ...p, storage: { ...p.storage, quotaBytes: 20e9, usageBytes: 10e9 } };
+    const gptOss = REGISTRY.find((m) => m.family === "gpt-oss");
+    const result = preflight(gptOss!, full);
+    expect(result.status).toBe("block");
+    expect(result.reasons.join(" ")).toMatch(/This site can use 10\.00 GB more/);
+  });
+
+  it("warns for G3 on an estimated tier, then says ok once a trial load measured it", () => {
+    const gptOss = REGISTRY.find((m) => m.family === "gpt-oss")!;
+    expect(preflight(gptOss, profile(m4Max)).status).toBe("warn");
+    const trial = { ok: true as const, tokensPerSec: 62, loadMs: 35_000 };
+    expect(preflight(gptOss, profile(m4Max), trial)).toMatchObject({ status: "ok" });
+    expect(preflight(gptOss, profile(m4Max), { ok: false, error: "Out of memory" }).status).toBe(
+      "block",
+    );
+  });
+
+  it("blocks a G3 model on a G1 device, with a reason", () => {
+    const gptOss = REGISTRY.find((m) => m.family === "gpt-oss")!;
+    expect(preflight(gptOss, profile(m4Max, "G1"))).toMatchObject({ status: "block" });
   });
 });

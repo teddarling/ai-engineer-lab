@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 import chunks from "../../test/fixtures/think/chunks.json" with { type: "json" };
-import { initialThinkState, promptOpensThinking, splitThinking, thinkStep } from "./think.ts";
+import {
+  initialThinkState,
+  promptOpensThinking,
+  splitHarmony,
+  splitThinking,
+  thinkStep,
+} from "./think.ts";
 import { countReasoning } from "./usage.ts";
 
 // Assessment 02.5
@@ -84,5 +90,24 @@ describe("splitThinking when the prompt opened the block", async () => {
     expect(countReasoning(closed.ids, tags)).toBe(0); // the bug: no opening tag in the ids
     expect(countReasoning(closed.ids, tags, { opened: true })).toBe(3351);
     expect(countReasoning(cut.ids, tags, { opened: true })).toBe(2048);
+  });
+});
+
+describe("splitHarmony (gpt-oss)", async () => {
+  const fx = (
+    await import("../../test/fixtures/think/gpt-oss-20b-harmony.json", { with: { type: "json" } })
+  ).default;
+
+  it("splits the analysis channel from the final answer", () => {
+    const split = splitHarmony(fx.text);
+    expect(split?.thinking).toMatch(/^We need to produce JSON matching the schema/);
+    expect(split?.answer).toMatch(/^```json\n\{/);
+    expect(split?.answer).not.toContain("<|");
+  });
+
+  it("is everything-thinking when cut off before the final channel, and null for other text", () => {
+    const cut = fx.text.slice(0, fx.text.indexOf("<|channel|>final"));
+    expect(splitHarmony(cut)).toMatchObject({ answer: "" });
+    expect(splitHarmony("<think>hi</think>{}")).toBeNull();
   });
 });

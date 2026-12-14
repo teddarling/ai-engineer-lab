@@ -82,3 +82,47 @@ export const recommendModels = (
   const pick = candidates.find((j) => j.model.id === STARTER_MODEL_ID) ?? candidates[0];
   return judged.map((j) => ({ ...j, isDefault: j === pick }));
 };
+
+/** The outcome of a trial load on this device: a model loaded and wrote a few tokens, or didn't. */
+export type TrialOutcome =
+  | { readonly ok: true; readonly tokensPerSec: number; readonly loadMs: number }
+  | { readonly ok: false; readonly error: string };
+
+/** Below this decode speed a 200-token plan takes over 20 seconds: say so before the download. */
+export const SLOW_TOKENS_PER_SEC = 10;
+
+/** What preflight decided: go, go with a warning, or don't. With the reasons, for a person. */
+export interface Preflight {
+  readonly status: "ok" | "warn" | "block";
+  readonly reasons: readonly string[];
+}
+
+/**
+ * Before a big download: does this model fit here? Storage and weights block; a tier the
+ * browser can't confirm (G3) warns until a trial load proves it; a measured speed too slow
+ * for a typing user warns. A failed trial blocks, with the error. Pure.
+ */
+export const preflight = (
+  model: ModelEntry,
+  profile: CapabilityProfile,
+  trial?: TrialOutcome,
+): Preflight => {
+  const [fit] = recommendModels(profile, [model]);
+  if (!fit || fit.fit === "too-big")
+    return { status: "block", reasons: fit?.reasons ?? ["Not a text model."] };
+  if (trial && !trial.ok) {
+    return { status: "block", reasons: [`A trial load failed on this device: ${trial.error}`] };
+  }
+  if (trial?.ok) {
+    const speed = `A trial load wrote ${trial.tokensPerSec.toFixed(0)} tokens/sec after loading in ${(trial.loadMs / 1000).toFixed(0)} s.`;
+    return trial.tokensPerSec < SLOW_TOKENS_PER_SEC
+      ? {
+          status: "warn",
+          reasons: [speed, `That's about ${Math.round(200 / trial.tokensPerSec)} s for one plan.`],
+        }
+      : { status: "ok", reasons: [speed] };
+  }
+  return fit.fit === "slow"
+    ? { status: "warn", reasons: fit.reasons }
+    : { status: "ok", reasons: fit.reasons };
+};

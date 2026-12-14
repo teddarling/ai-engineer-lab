@@ -4,17 +4,20 @@ import {
   chooseRuntime,
   findModel,
   modelPack,
+  preflight as preflightModel,
   recommendModels,
   REGISTRY,
   STARTER_MODEL_ID,
   toProfile,
   type CapabilityProfile,
   type ModelEntry,
+  type TrialOutcome,
 } from "@workbench/core/models";
+import { trialLoad } from "@workbench/browser/inference";
 import { CourseBadge } from "@workbench/ui/components/course-badge";
 import { useState } from "react";
 import { useRevalidator } from "react-router";
-import { listDeviceProfiles } from "@workbench/db";
+import { listDeviceProfiles, saveDeviceProfile } from "@workbench/db";
 import { benchAndSave, tierBench } from "~/bench";
 import { BenchPanel } from "~/components/bench-panel";
 import { CapabilityCard } from "~/components/capability-card";
@@ -36,8 +39,17 @@ export const course = courseMeta("M01", "Setup");
 export async function clientLoader() {
   const facts = await detectCapabilities({ forcedWasm: getForceWasm() });
   // The starter model's newest WebGPU bench turns the estimate into a measurement.
-  const bench = tierBench(await listDeviceProfiles(await getDb()));
-  return { profile: toProfile({ ...facts, bench }) };
+  const saved = await listDeviceProfiles(await getDb());
+  const bench = tierBench(saved);
+  // Trial loads (M04), newest first: model|dtype → outcome. Only a trial proves a big model fits.
+  const trials: Record<string, TrialOutcome> = {};
+  for (const row of saved) {
+    const outcome = (row.bench as { kind?: string; outcome?: TrialOutcome }).outcome;
+    const key = `${row.modelId}|${row.dtype}`;
+    if ((row.bench as { kind?: string }).kind === "trial" && outcome && !trials[key])
+      trials[key] = outcome;
+  }
+  return { profile: toProfile({ ...facts, bench }), trials };
 }
 
 /** Loads a model through the tab's text engine, passing progress events to the bar. */
@@ -88,7 +100,7 @@ export default function Setup({ loaderData }: Route.ComponentProps) {
   const { on } = useCourseMode();
   const badge = on ? <CourseBadge {...course} /> : null;
   const revalidator = useRevalidator();
-  const { profile } = loaderData;
+  const { profile, trials } = loaderData;
 
   const forceWasm = async (next: boolean) => {
     setForceWasm(next);
@@ -145,6 +157,39 @@ export default function Setup({ loaderData }: Route.ComponentProps) {
         : `${fit.model.label} didn't load: ${loaded.error.message}`,
     );
   };
+  const [trialing, setTrialing] = useState<string | null>(null);
+  const chosenFit = fits.find((f) => f.model.id === chosen);
+  const trialKey = chosenFit?.dtype ? `${chosenFit.model.id}|${chosenFit.dtype}` : "";
+  const check = chosenFit ? preflightModel(chosenFit.model, profile, trials[trialKey]) : null;
+  /** Downloads the model, writes a few tokens, and saves the outcome for this device. */
+  const trial = async () => {
+    if (!chosenFit?.dtype) return;
+    setConfirm(null);
+    const device = profile.webgpu.available && !profile.forcedWasm ? "webgpu" : "wasm";
+    const choice = { device, dtype: chosenFit.dtype } as const;
+    const starter = findModel(STARTER_MODEL_ID) as ModelEntry;
+    setTrialing(`Trial load of ${chosenFit.model.label}…`);
+    const outcome = await trialLoad({
+      switchTo: getTextEngine,
+      model: chosenFit.model,
+      choice,
+      previous: { model: starter, choice: chooseRuntime(profile, starter) },
+      onProgress: (loaded, total) =>
+        setTrialing(
+          `Downloading ${chosenFit.model.label}: ${(loaded / 1e9).toFixed(2)} of ${(total / 1e9).toFixed(2)} GB`,
+        ),
+    });
+    await saveDeviceProfile(await getDb(), {
+      id: crypto.randomUUID(),
+      modelId: chosenFit.model.id,
+      ...choice,
+      tokensPerSec: outcome.ok ? outcome.tokensPerSec : 0,
+      bench: { kind: "trial", outcome },
+      profile,
+    });
+    setTrialing(null);
+    await revalidator.revalidate();
+  };
   /** Opt-in models show their size and this site's free space first. */
   const choose = (id: string) => {
     const fit = fits.find((f) => f.model.id === id);
@@ -153,7 +198,8 @@ export default function Setup({ loaderData }: Route.ComponentProps) {
     setChosen(id);
     setConfirm({
       message: `${fit.model.label} is a ${(fit.bytes / 1e9).toFixed(2)} GB download. This site can store ${(free / 1e9).toFixed(1)} GB more. It can take a long time, and it uses that much disk until you clear it.`,
-      onConfirm: () => void useModel(id),
+      // Confirming downloads it as a trial load: the only real test that it fits.
+      onConfirm: () => void trial(),
     });
   };
 
@@ -218,7 +264,14 @@ export default function Setup({ loaderData }: Route.ComponentProps) {
         }
         badge={badge}
       />
-      <PreflightPanel model={null} status={null} reasons={[]} onTrial={() => {}} badge={badge} />
+      <PreflightPanel
+        model={chosenFit?.model.label ?? null}
+        status={check?.status ?? null}
+        reasons={check?.reasons ?? []}
+        onTrial={() => void trial()}
+        trialing={trialing}
+        badge={badge}
+      />
     </main>
   );
 }
