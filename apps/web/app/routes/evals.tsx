@@ -300,6 +300,15 @@ export default function Evals({ loaderData }: Route.ComponentProps) {
             <option value={0}>temperature 0</option>
             <option value={0.7}>temperature 0.7</option>
           </select>
+          <label className="flex items-center gap-1 text-xs">
+            <input
+              type="checkbox"
+              checked={false}
+              onChange={() => {}}
+              data-testid="scored-thinking"
+            />
+            thinking
+          </label>
           <Button
             disabled={scoring !== null}
             onClick={() => void runScored()}

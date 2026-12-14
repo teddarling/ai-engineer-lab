@@ -40,6 +40,11 @@ export const ModelEntrySchema = z.object({
   verified: z.boolean(),
   /** Too big to download from a default choice: the user must confirm the size first (G3). */
   optIn: z.boolean().optional(),
+  /**
+   * Thinking models (M04): "switch" if the chat template can turn thinking on and off
+   * (Qwen3's enable_thinking), "always" if it can't. Missing means the model doesn't think.
+   */
+  thinking: z.enum(["switch", "always"]).optional(),
   /** Which modules use it. */
   usedIn: z.string(),
 });
@@ -60,6 +65,7 @@ const ENTRIES = [
     contextLength: 40_960,
     inPack: true,
     verified: true,
+    thinking: "switch",
     usedIn: "M01–M05",
   },
   {
@@ -120,7 +126,22 @@ const ENTRIES = [
     contextLength: 40_960,
     inPack: false,
     verified: true,
+    thinking: "switch",
     usedIn: "M04",
+  },
+  {
+    id: "onnx-community/Qwen3-4B-Thinking-2507-ONNX",
+    label: "Qwen3 4B Thinking",
+    family: "qwen3",
+    task: "text-generation",
+    minTier: "G1",
+    dtypes: { q4: 2_906_688_506, q4f16: 2_587_797_889 },
+    contextLength: 262_144,
+    inPack: false,
+    verified: true,
+    // Its template opens <think> in the prompt, and there's no switch to turn it off.
+    thinking: "always",
+    usedIn: "M04 (thinking)",
   },
   {
     id: "onnx-community/gpt-oss-20b-ONNX",
@@ -134,6 +155,8 @@ const ENTRIES = [
     inPack: false,
     verified: true,
     optIn: true,
+    // Reasons in an "analysis" channel before its "final" answer, always.
+    thinking: "always",
     usedIn: "M04 (G3, opt-in)",
   },
   {
