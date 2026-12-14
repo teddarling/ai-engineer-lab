@@ -1,14 +1,18 @@
 import { ATTR, type SpanContext, type Tracer } from "@workbench/tracing";
-import type { z } from "zod";
+import { z } from "zod";
 import type { AppError } from "../result.ts";
-import type { ChatMessage, SamplingParams, Usage } from "../engine/schemas.ts";
+import type { ChatMessage, OutputConstraint, SamplingParams, Usage } from "../engine/schemas.ts";
 import type { TextEngine } from "../engine/text.ts";
 import { extractJson } from "./extract.ts";
 import { formatZodIssues } from "./feedback.ts";
 import { repairJson } from "./repair.ts";
+import { checkConstrainable } from "./schema-check.ts";
 
-/** "prompt": extract and validate. "repair": also fix the JSON mechanically before validating. */
-export type Strategy = "prompt" | "repair";
+/**
+ * "prompt": extract and validate. "repair": also fix the JSON mechanically first.
+ * "constrained": the engine can only write JSON that matches the schema (still validated).
+ */
+export type Strategy = "prompt" | "repair" | "constrained";
 
 /** One call to the model, and what came of it. */
 export interface Attempt {
@@ -17,6 +21,9 @@ export interface Attempt {
   readonly problem?: string;
   readonly repaired: boolean;
   readonly usage: Usage;
+  /** Time to the first token, and in total: decode speed is (outputTokens - 1) / (durationMs - ttftMs). */
+  readonly ttftMs: number;
+  readonly durationMs: number;
 }
 
 /** Never throws on bad model output: either a typed value or every attempt that failed. */
@@ -32,6 +39,22 @@ const addUsage = (a: Usage, b: Usage): Usage => ({
   reasoningTokens: (a.reasoningTokens ?? 0) + (b.reasoningTokens ?? 0),
   totalTokens: a.totalTokens + b.totalTokens,
 });
+
+/**
+ * The schema as a constraint. `x-guidance` turns off free whitespace between tokens:
+ * with it on, small models can loop on spaces until the token budget runs out (3 of 15
+ * golden briefs in the spike). The output is compact JSON, which also costs fewer tokens.
+ */
+export const toConstraint = (schema: z.ZodType): OutputConstraint => {
+  const { $schema: _, ...jsonSchema } = z.toJSONSchema(schema);
+  return {
+    type: "json_schema",
+    schema: {
+      ...jsonSchema,
+      "x-guidance": { whitespace_flexible: false, item_separator: ", ", key_separator: ": " },
+    },
+  };
+};
 
 /** Layers 1 and 2: find the JSON, repair it if the strategy allows, then validate. */
 const check = <T>(text: string, schema: z.ZodType<T>, strategy: Strategy) => {
@@ -86,7 +109,6 @@ export const generateObject = async <T>(
       let attempts: readonly Attempt[] = [];
       let usage = NO_USAGE;
       parent.set({ "workbench.strategy": opts.strategy });
-
       const done = (result: GenerateObjectResult<T>) => {
         parent.set({
           "workbench.attempts": attempts.length,
@@ -98,6 +120,17 @@ export const generateObject = async <T>(
         return result;
       };
 
+      const constraint = opts.strategy === "constrained" ? toConstraint(schema) : undefined;
+      // Refuse up front, with a reason, rather than fail inside the worker.
+      const unenforceable = constraint ? checkConstrainable(constraint) : [];
+      if (unenforceable.length)
+        return done({
+          ok: false,
+          error: { code: "unconstrainable", message: unenforceable.join(" ") },
+          attempts,
+          usage,
+        });
+
       while (attempts.length < maxAttempts) {
         // Each attempt is a child span; the engine's "generate" span nests under it.
         const step = await opts.tracer.span(
@@ -107,6 +140,7 @@ export const generateObject = async <T>(
             const reply = await engine.generate({
               messages,
               ...(opts.sampling ? { sampling: opts.sampling } : {}),
+              ...(constraint ? { constraint } : {}),
               traceContext: span,
             });
             if (!reply.ok) return reply; // the engine failed, not the model: don't retry
@@ -124,6 +158,8 @@ export const generateObject = async <T>(
               ok: true as const,
               text: reply.value.text,
               usage: reply.value.usage,
+              ttftMs: reply.value.ttftMs,
+              durationMs: reply.value.durationMs,
               checked,
               problem,
             };
@@ -138,6 +174,8 @@ export const generateObject = async <T>(
           problem: step.problem,
           repaired: step.checked.repaired,
           usage: step.usage,
+          ttftMs: step.ttftMs,
+          durationMs: step.durationMs,
         };
         attempts = [...attempts, attempt];
         if (step.checked.ok) return done({ ok: true, value: step.checked.value, attempts, usage });

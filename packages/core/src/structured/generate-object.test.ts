@@ -113,3 +113,32 @@ describe("generateObject", () => {
     expect(parent?.attrs["gen_ai.usage.output_tokens"]).toBe(30);
   });
 });
+
+describe("generateObject with strategy: constrained", () => {
+  it("sends the schema as a compact-whitespace constraint, and still validates", async () => {
+    const { engine, requests, tracer } = setup(['{"title": "x", "seconds": 3}']);
+    const result = await generateObject(engine, Plan, {
+      messages,
+      strategy: "constrained",
+      tracer,
+    });
+    expect(result.ok).toBe(true);
+    const constraint = requests[0]?.constraint;
+    expect(constraint?.type).toBe("json_schema");
+    if (constraint?.type !== "json_schema") return;
+    expect(constraint.schema["x-guidance"]).toMatchObject({ whitespace_flexible: false });
+    expect(constraint.schema.$schema).toBeUndefined();
+  });
+
+  it("refuses a schema with a pattern before calling the model", async () => {
+    const { engine, requests, tracer } = setup([]);
+    const withPattern = z.object({ duration: z.string().regex(/^\d:\d{2}$/) });
+    const result = await generateObject(engine, withPattern, {
+      messages,
+      strategy: "constrained",
+      tracer,
+    });
+    expect(result).toMatchObject({ ok: false, error: { code: "unconstrainable" } });
+    expect(requests).toHaveLength(0);
+  });
+});

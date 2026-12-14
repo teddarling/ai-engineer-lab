@@ -47,6 +47,14 @@ const STRATEGIES = [
   },
   { id: "repair", label: "v2 + repair", prompt: "json-v2", strategy: "repair", retries: 0 },
   { id: "retry", label: "v2 + repair + retry", prompt: "json-v2", strategy: "repair", retries: 2 },
+  // The schema moves out of the prompt and into the decoder: fewer input tokens.
+  {
+    id: "constrained",
+    label: "Constrained (prompt v1)",
+    prompt: "json-v1",
+    strategy: "constrained",
+    retries: 0,
+  },
 ] as const;
 type Strategy = (typeof STRATEGIES)[number]["id"];
 
@@ -79,8 +87,15 @@ const GALLERY: readonly GalleryItem[] = (() => {
 
 export async function clientLoader({ request }: Route.ClientLoaderArgs) {
   // `?engine=scripted` swaps in a scripted engine: the smoke test runs with no model.
-  const scripted = new URL(request.url).searchParams.get("engine") === "scripted";
-  return { scripted, profile: toProfile(await detectCapabilities({ forcedWasm: getForceWasm() })) };
+  const url = new URL(request.url);
+  const scripted = url.searchParams.get("engine") === "scripted";
+  // `?cases=5` runs only the first five briefs (the @model test, a quick check).
+  const cases = Number(url.searchParams.get("cases")) || GOLDEN.cases.length;
+  return {
+    scripted,
+    cases,
+    profile: toProfile(await detectCapabilities({ forcedWasm: getForceWasm() })),
+  };
 }
 
 /** Lab 03: JSON torture test. */
@@ -109,9 +124,12 @@ export default function Lab03({ loaderData }: Route.ComponentProps) {
     let done = 0;
     let tokens = 0;
     let attempts = 0;
+    let decoded = 0; // output tokens after the first, and the time spent writing them
+    let decodeMs = 0;
+    const cases = GOLDEN.cases.slice(0, loaderData.cases);
     await forEachCase({
       datasetId: GOLDEN.id,
-      cases: GOLDEN.cases,
+      cases,
       promptVersion: layer.prompt,
       run: async (c, span) => {
         const result = await generateObject(engine, ScriptPlanSchema, {
@@ -127,10 +145,16 @@ export default function Lab03({ loaderData }: Route.ComponentProps) {
         counts[label] = (counts[label] ?? 0) + 1;
         tokens += result.usage.totalTokens;
         attempts += result.attempts.length;
+        for (const a of result.attempts) {
+          decoded += a.usage.outputTokens - 1;
+          decodeMs += a.durationMs - a.ttftMs;
+        }
         done += 1;
         const valid = counts.ok ?? 0;
-        setRunning(`${name}: ${done} of ${GOLDEN.cases.length}`);
-        const stats = `${(attempts / done).toFixed(1)} attempts/case · ${valid ? Math.round(tokens / valid) : "—"} tokens per valid plan`;
+        setRunning(`${name}: ${done} of ${cases.length}`);
+        const speed = decodeMs > 0 ? Math.round((decoded / decodeMs) * 1000) : 0;
+        const perPlan = valid ? Math.round(tokens / valid) : "—";
+        const stats = `${(attempts / done).toFixed(1)} attempts/case · ${perPlan} tokens per valid plan · ${speed} tokens/sec`;
         const row = { model: `${name} · ${stats}`, total: done, counts: { ...counts } };
         setRows((rs) => [...rs.filter((r) => !r.model.startsWith(name)), row]);
       },

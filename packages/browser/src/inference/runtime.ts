@@ -11,6 +11,7 @@ import {
 } from "@huggingface/transformers";
 import { countReasoning, countUsage, splitThinking } from "@workbench/core/engine";
 import type { TextRuntime } from "../worker/handler.ts";
+import { constraintProcessor } from "./constrained.ts";
 import {
   workerError,
   type DisposeRequest,
@@ -164,13 +165,15 @@ export const createTextRuntime = (): TextRuntime => {
     }
     try {
       const { tokenizer, model } = await entry;
-      const { messages, sampling = {}, thinking = false } = message.request;
+      const { messages, sampling = {}, thinking = false, constraint } = message.request;
       const start = performance.now();
       let firstTokenAt: number | undefined;
 
       // The chat template turns messages into the exact text the model was trained on.
       // Qwen3's template reads `enable_thinking`; other templates ignore it.
-      const prompt = renderChat(tokenizer, messages, { thinking });
+      // A constraint applies from the first token, so a thinking model can't open its
+      // <think> block: the output degenerates. Thinking is off for constrained calls.
+      const prompt = renderChat(tokenizer, messages, { thinking: thinking && !constraint });
       const inputs = tokenizer(prompt, { add_special_tokens: false });
       const inputTokens = (inputs.input_ids as Tensor).dims.at(-1) ?? 0;
 
@@ -202,6 +205,8 @@ export const createTextRuntime = (): TextRuntime => {
           do_sample: sample,
           ...(sample ? { temperature: sampling.temperature, top_p: sampling.topP } : {}),
           ...(sampling.repetitionPenalty ? { repetition_penalty: sampling.repetitionPenalty } : {}),
+          // Constrained decoding: a fresh processor per call (lesson 03-03).
+          ...(constraint ? { logits_processor: constraintProcessor(tokenizer, constraint) } : {}),
           // Stop really stops: the worker ends the generation, not just the UI.
           stopping_criteria: stopping,
           streamer: new TextStreamer(tokenizer, {
@@ -257,6 +262,7 @@ export const createTextRuntime = (): TextRuntime => {
               "workbench.decode_ms": Math.round(end - (firstTokenAt ?? end)),
               "workbench.aborted": stopping.interrupted,
               "workbench.device": message.device,
+              "workbench.constraint_type": constraint?.type ?? "none",
               // What the template and system prompt add to every call.
               "workbench.prompt_overhead_tokens": inputTokens - countContent(tokenizer, messages),
             },
