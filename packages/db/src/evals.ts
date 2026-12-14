@@ -87,4 +87,4 @@ export const listEvalResults = (
     .select()
     .from(evalResults)
     .where(eq(evalResults.runId, runId))
-    .orderBy(evalResults.caseId, evalResults.scorer);
+    .orderBy(evalResults.caseId, evalResults.scorer, evalResults.repeat);

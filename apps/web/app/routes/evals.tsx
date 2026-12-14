@@ -32,7 +32,7 @@ import { useRevalidator } from "react-router";
 import golden from "../../../../data/briefs.golden.json";
 import { tierBench } from "~/bench";
 import { EvalMatrix, type MatrixCell } from "~/components/eval-matrix";
-import { RunHistory } from "~/components/run-history";
+import { RunHistory, type HistoryRow } from "~/components/run-history";
 import { EvalRunPanel } from "~/components/eval-run-panel";
 import { ReviewCard, type ReviewItem } from "~/components/review-card";
 import { TallyCard } from "~/components/tally-card";
@@ -83,7 +83,7 @@ export async function clientLoader() {
       return {
         runId: r.id,
         model: findModel(r.model)?.label ?? r.model,
-        variant: STRATEGIES.find((s) => s.id === r.variant)?.label ?? r.variant,
+        variant: variantLabel(r.variant),
         passed: `${summary.passed}/${summary.total}`,
         medianTokens: summary.medianTokens,
         tokensPerPass: summary.tokensPerPass,
@@ -130,10 +130,23 @@ export async function clientLoader() {
     tally: tallyReviews(reviews.filter((r) => items.some((i) => i.traceId === r.traceId))),
     profile: toProfile({ ...facts, bench: tierBench(saved) }),
     cells,
+    // Every stored run, newest first, for picking two to compare.
+    history: runs.map((r) => ({
+      id: r.id,
+      label: `${findModel(r.model)?.label ?? r.model} · ${variantLabel(r.variant)}`,
+      detail: `${r.name} · ×${r.repeats} · ${r.status} · ${r.startedAt.toLocaleTimeString()}`,
+    })) satisfies HistoryRow[],
   };
 }
 
 const TEXT_MODELS = REGISTRY.filter((m) => m.task === "text-generation");
+
+/** "retry@t0.7" → "v2 + repair + retry · t0.7" */
+function variantLabel(variant: string): string {
+  const [id, t] = variant.split("@");
+  const label = STRATEGIES.find((s) => s.id === id)?.label ?? variant;
+  return t ? `${label} · ${t}` : label;
+}
 
 /** /evals: run the golden set, then review each draft by hand. */
 export default function Evals({ loaderData }: Route.ComponentProps) {
@@ -142,7 +155,10 @@ export default function Evals({ loaderData }: Route.ComponentProps) {
   const revalidator = useRevalidator();
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const controller = useRef<AbortController | null>(null);
-  const { datasetId, cases, items, tally, profile, cells } = loaderData;
+  const { datasetId, cases, items, tally, profile, cells, history } = loaderData;
+  const [repeats, setRepeats] = useState(1);
+  const [temperature, setTemperature] = useState(0);
+  const [pair, setPair] = useState<{ a: string | null; b: string | null }>({ a: null, b: null });
   const [scoredModel, setScoredModel] = useState<string>(STARTER_MODEL_ID);
   const [strategy, setStrategy] = useState<Strategy>("v2");
   const [scoring, setScoring] = useState<string | null>(null);
@@ -159,8 +175,16 @@ export default function Evals({ loaderData }: Route.ComponentProps) {
     await runEval(scriptPlanJson, {
       db: await getDb(),
       tracer: getTracer(),
-      context: { engine, strategy: picked },
-      run: { model: model.id, device: choice.device, dtype: choice.dtype, variant: picked.id },
+      context: { engine, strategy: picked, temperature },
+      run: {
+        model: model.id,
+        device: choice.device,
+        dtype: choice.dtype,
+        // The temperature is part of what was tested, so it's part of the variant.
+        variant: temperature ? `${picked.id}@t${temperature}` : picked.id,
+        tier: profile.recommendedTier,
+      },
+      repeats,
       onCase: (done, total) => setScoring(`${model.label} · ${picked.label}: ${done} of ${total}`),
     });
     setScoring(null);
@@ -260,12 +284,21 @@ export default function Evals({ loaderData }: Route.ComponentProps) {
           </select>
           <select
             className="rounded-md border px-2 py-1"
-            value={1}
-            onChange={() => {}}
+            value={repeats}
+            onChange={(e) => setRepeats(Number(e.target.value))}
             data-testid="scored-repeats"
           >
             <option value={1}>×1</option>
             <option value={3}>×3 repeats</option>
+          </select>
+          <select
+            className="rounded-md border px-2 py-1"
+            value={temperature}
+            onChange={(e) => setTemperature(Number(e.target.value))}
+            data-testid="scored-temperature"
+          >
+            <option value={0}>temperature 0</option>
+            <option value={0.7}>temperature 0.7</option>
           </select>
           <Button
             disabled={scoring !== null}
@@ -281,7 +314,13 @@ export default function Evals({ loaderData }: Route.ComponentProps) {
           </p>
         ) : null}
       </EvalMatrix>
-      <RunHistory rows={[]} a={null} b={null} onPick={() => {}} badge={badge} />
+      <RunHistory
+        rows={history}
+        a={pair.a}
+        b={pair.b}
+        onPick={(side, id) => setPair((p) => ({ ...p, [side]: id }))}
+        badge={badge}
+      />
       <section className="space-y-4" data-testid="review-queue">
         {items.map((item) => (
           <ReviewCard

@@ -87,3 +87,27 @@ describe("runEval", () => {
     ).toBeNull();
   });
 });
+
+describe("runEval with repeats", () => {
+  it("runs every case each repeat, and stores repeats and the dataset hash", async () => {
+    const db = await createMemoryDb();
+    const context = { calls: [] as string[] };
+    const runId = await runEval(tiny, {
+      db,
+      tracer: createTracer({ sinks: [createDbSink(db)] }),
+      context,
+      run: { model: "fake", device: "wasm", dtype: "q4", variant: "prompt", tier: "G1" },
+      repeats: 3,
+      newId: () => "r3",
+    });
+    expect(context.calls).toEqual(["A", "B", "A", "B", "A", "B"]);
+    expect(await getEvalRun(db, runId)).toMatchObject({
+      repeats: 3,
+      tier: "G1",
+      datasetHash: expect.stringMatching(/^[0-9a-f]{8}$/),
+    });
+    const results = await listEvalResults(db, runId);
+    expect(results).toHaveLength(12);
+    expect(new Set(results.map((r) => r.repeat))).toEqual(new Set([0, 1, 2]));
+  });
+});

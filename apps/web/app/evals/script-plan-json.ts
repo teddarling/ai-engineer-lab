@@ -40,6 +40,8 @@ const lastJson = (text: string, repair: boolean): unknown => {
 export const scriptPlanJson = defineEval<{
   readonly engine: TextEngine;
   readonly strategy: (typeof STRATEGIES)[number];
+  /** Above 0 the model samples, so repeats can disagree: that's what repeats are for. */
+  readonly temperature?: number;
 }>({
   name: "script-plan-json",
   dataset,
@@ -50,12 +52,14 @@ export const scriptPlanJson = defineEval<{
     durationWithin({ tolerance: 0.25 }),
     hasCta,
   ],
-  task: async (c, { engine, strategy }, span) => {
+  task: async (c, { engine, strategy, temperature }, span) => {
     const result = await generateObject(engine, ScriptPlanSchema, {
       messages: buildJsonMessages(c.input.brief, strategy.prompt),
       strategy: strategy.strategy,
       maxRetries: strategy.retries,
-      sampling: SAMPLING_PRESETS.extract,
+      sampling: temperature
+        ? { ...SAMPLING_PRESETS.extract, temperature, topP: 0.9 }
+        : SAMPLING_PRESETS.extract,
       tracer: getTracer(),
       traceContext: span,
     });

@@ -80,10 +80,14 @@ export default function EvalRunPage({ loaderData, params }: Route.ComponentProps
             <tr key={caseId} className="border-b align-top">
               <td className="py-2 font-mono">{caseId}</td>
               {scorers.map((s) => {
-                const r = rows.find((x) => x.scorer === s);
+                // With repeats, a case has one row per repeat: show passes out of repeats.
+                const all = rows.filter((x) => x.scorer === s);
+                const passed = all.filter((x) => x.score >= 1).length;
+                const r = all.find((x) => x.score < 1) ?? all[0];
+                const mark = all.length > 1 ? `${passed}/${all.length}` : passed ? "✓" : "✗";
                 return (
                   <td key={s} title={r?.note} className={r && r.score < 1 ? "text-red-600" : ""}>
-                    {r ? (r.score >= 1 ? "✓" : "✗") : "—"}
+                    {r ? mark : "—"}
                     {r?.note ? (
                       <span className="ml-1 text-xs text-muted-foreground">{r.note}</span>
                     ) : null}
