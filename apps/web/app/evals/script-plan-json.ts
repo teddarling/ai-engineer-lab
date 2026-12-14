@@ -6,6 +6,7 @@ import {
   durationWithin,
   hasCta,
   loadDataset,
+  noEmptyBeats,
   parses,
   schemaValid,
 } from "@workbench/evals";
@@ -49,6 +50,7 @@ export const scriptPlanJson = defineEval<{
     beatCount({ min: 2, max: 8 }),
     durationWithin({ tolerance: 0.25 }),
     hasCta,
+    noEmptyBeats,
   ],
   task: async (c, { engine, strategy }, span) => {
     const result = await generateObject(engine, ScriptPlanSchema, {

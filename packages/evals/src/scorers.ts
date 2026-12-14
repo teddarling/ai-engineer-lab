@@ -80,3 +80,14 @@ export const hasCta: Scorer = ({ json }) => {
     ? pass("hasCta")
     : fail("hasCta", "no call to action");
 };
+
+/** Every beat says something: no empty or whitespace-only text (stretch task, lab 03). */
+export const noEmptyBeats: Scorer = ({ json }) => {
+  const beats = field(json, "beats");
+  if (!Array.isArray(beats)) return fail("noEmptyBeats", "no beats array");
+  const empty = beats.filter((b) => {
+    const text = field(b, "text");
+    return typeof text !== "string" || text.trim().length === 0;
+  }).length;
+  return empty === 0 ? pass("noEmptyBeats") : fail("noEmptyBeats", `${empty} empty beat(s)`);
+};

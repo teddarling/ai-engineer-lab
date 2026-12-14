@@ -4,6 +4,7 @@ import {
   beatCount,
   durationWithin,
   hasCta,
+  noEmptyBeats,
   parses,
   schemaValid,
   secondsInBrief,
@@ -60,5 +61,15 @@ describe("scorers on hand-made plans", () => {
     expect(secondsInBrief("30-second reel: one shortcut")).toBe(30);
     expect(secondsInBrief("A 45 second video for runners")).toBe(45);
     expect(secondsInBrief("Short video for cat owners")).toBe(60);
+  });
+});
+
+describe("noEmptyBeats (stretch)", () => {
+  it("fails a plan with a blank beat, and beats as plain strings", () => {
+    expect(noEmptyBeats(input(good))).toMatchObject({ score: 1 });
+    const blank = { ...good, beats: [...good.beats, { text: "  ", seconds: 5 }] };
+    expect(noEmptyBeats(input(blank))).toMatchObject({ score: 0, note: "1 empty beat(s)" });
+    // The most common real failure (Granite, Qwen prompt v1): beats as strings, no text field.
+    expect(noEmptyBeats(input({ ...good, beats: ["Basil", "Thyme"] }))).toMatchObject({ score: 0 });
   });
 });
