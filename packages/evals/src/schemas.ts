@@ -41,3 +41,45 @@ export const ReviewSchema = z.object({
 });
 /** A person's verdict on one draft. */
 export interface Review extends z.infer<typeof ReviewSchema> {}
+
+/** What one case cost: tokens and speed, from its trace. Recorded next to scores, never scored. */
+export const EvalMetricsSchema = z.object({
+  inputTokens: z.int().nonnegative(),
+  outputTokens: z.int().nonnegative(),
+  reasoningTokens: z.int().nonnegative(),
+  durationMs: z.number().nonnegative(),
+  outputTokensPerSec: z.number().nonnegative(),
+});
+/** Tokens and speed for one case of a run. */
+export interface EvalMetrics extends z.infer<typeof EvalMetricsSchema> {}
+
+export const EvalRunStatusSchema = z.enum(["running", "done", "cancelled"]);
+export type EvalRunStatus = z.infer<typeof EvalRunStatusSchema>;
+
+export const EvalRunSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  datasetId: z.string().min(1),
+  model: z.string().min(1),
+  device: z.string().min(1),
+  dtype: z.string().min(1),
+  /** What this run changed: the strategy, the prompt, a setting. */
+  variant: z.string().min(1),
+  status: EvalRunStatusSchema,
+  startedAt: z.date(),
+  endedAt: z.date().nullable(),
+});
+/** One run of an eval: dataset × task × model × variant. */
+export interface EvalRun extends z.infer<typeof EvalRunSchema> {}
+
+export const EvalResultSchema = z.object({
+  runId: z.string().min(1),
+  caseId: z.string().min(1),
+  scorer: z.string().min(1),
+  score: z.number().min(0).max(1),
+  note: z.string(),
+  traceId: z.string().nullable(),
+  metrics: EvalMetricsSchema,
+});
+/** One scorer's result on one case. */
+export interface EvalResult extends z.infer<typeof EvalResultSchema> {}

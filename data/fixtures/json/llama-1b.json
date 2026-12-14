@@ -1,0 +1,92 @@
+{
+  "name": "llama-1b · json-v1",
+  "model": "onnx-community/Llama-3.2-1B-Instruct-ONNX",
+  "dtype": "q4f16",
+  "device": "webgpu",
+  "promptVersion": "json-v1",
+  "settings": {
+    "thinking": false,
+    "temperature": 0,
+    "maxNewTokens": 256
+  },
+  "datasetId": "briefs-golden@1",
+  "recordedAt": "2026-12-14",
+  "machine": "Apple M4 Max (48 GB), Chrome",
+  "outputs": [
+    {
+      "caseId": "B01",
+      "text": "Here's a sample 60-second video script for first-time balcony gardeners:\n\n```json\n{\n  \"title\": \"Balcony Garden Essentials for Beginners\",\n  \"hook\": \"Are you ready to grow your own herbs on your balcony? Watch to learn three easy-to-grow herbs that thrive in small, sunny spots.\",\n  \"beats\": [\n    \"0s-5s: Upbeat background music starts\",\n    \"5s-10s: Camera pans over a small balcony with a few pots of herbs\",\n    \"10s-15s: Voiceover says 'Good morning, balcony gardeners!'\",\n    \"15s-20s: Camera zooms in on a few herbs (basil, mint, and parsley) in their pots\",\n    \"20s-25s: Voiceover says 'We'll show you three herbs that are perfect for your balcony garden'.\",\n    \"25s-35s: Camera cuts to a shot of a small herb garden with a few pots of herbs\",\n    \"35s-40s: Voiceover says 'Basil, mint, and parsley are all great choices for a balcony garden'.\",\n    \"40s-45s: Camera cuts to a shot of a person watering their herb",
+      "outputTokens": 256
+    },
+    {
+      "caseId": "B02",
+      "text": "**Sourdough Starter Smell: A Guide for New Home Bakers**\n\nAs a new home baker, you might have noticed that your sourdough starter has a distinct smell. Don't worry, it's a normal process, and I'm here to help you understand what's happening and how to fix it.\n\n**Why does my sourdough starter smell like nail polish remover?**\n\nThe smell you're describing is likely due to the presence of lactic acid, a natural byproduct of the fermentation process. Lactic acid is produced when the yeast in your starter ferments the sugars in the dough. As the yeast ferments, it breaks down the sugars into lactic acid, which is then converted into carbon dioxide gas.\n\nWhen the lactic acid is not fully converted, it can produce a strong, pungent smell, similar to nail polish remover. This smell is usually most intense when the starter is young and hasn't fully adapted to the environment.\n\n**What can I do to fix the smell?**\n\nTo eliminate the nail polish remover smell, you'll need to take a few steps:\n\n1. **Feed your starter**: Make sure you're feeding your starter regularly, as this will help to convert the lactic acid into carbon dioxide gas. You",
+      "outputTokens": 256
+    },
+    {
+      "caseId": "B03",
+      "text": "Here's a JSON response with the key-value pairs for a budgeting plan:\n\n```\n{\n  \"title\": \"Budgeting Plan\",\n  \"hook\": \"Create a budget that works for you\",\n  \"beats\": [\n    {\n      \"name\": \"Track income\",\n      \"description\": \"Record all income sources\"\n    },\n    {\n      \"name\": \"Prioritize expenses\",\n      \"description\": \"Identify essential expenses\"\n    },\n    {\n      \"name\": \"Set financial goals\",\n      \"description\": \"Define short-term and long-term goals\"\n    }\n  ],\n  \"cta\": \"Start budgeting today and take control of your finances!\"\n}\n```\n\nThis budgeting plan includes the following steps:\n\n1. Track income: Record all income sources to understand where your money is going.\n2. Prioritize expenses: Identify essential expenses to ensure you're meeting your financial goals.\n3. Set financial goals: Define short-term and long-term goals to help you stay on track.\n\nRemember, budgeting is a process, and it's essential to regularly review and adjust your plan to ensure you're on track to meet your financial goals.",
+      "outputTokens": 235
+    },
+    {
+      "caseId": "B04",
+      "text": "Here's a possible script for a 45-second TikTok video:\n\n```json\n{\n  \"title\": \"Cook Rice Like a Pro!\",\n  \"hook\": \"No rice cooker? No problem!\",\n  \"beats\": [\n    \"Upbeat background music starts playing\",\n    \"0s-5s: 'Hey guys, let's get cooking!'\",\n    \"5s-10s: 'It's time to get our rice on!'\",\n    \"10s-15s: 'Step 1: Rinse the rice!'\",\n    \"15s-20s: 'Rinse the rice and set the water!'\",\n    \"20s-25s: 'Add 2 cups of water and 1 tsp of salt!'\",\n    \"25s-30s: 'Bring to a boil, reduce heat, and simmer!'\",\n    \"30s-35s: 'Add 1-2 cups of uncooked rice and stir!'\",\n    \"35s-40s: 'Cover and let it cook for 15-20 minutes!'\",\n    \"40s-45s: 'Fluff, serve, and enjoy!'\"\n  ],\n  \"cta\": \"Get the recipe and cooking tips in the comments below",
+      "outputTokens": 256
+    },
+    {
+      "caseId": "B05",
+      "text": "Here's a possible JSON response:\n\n```\n{\n  \"title\": \"Desk Stretch for Remote Workers\",\n  \"hook\": \"Get ready to boost your productivity and energy!\",\n  \"beats\": [\n    \"0s-5s: Upbeat background music (e.g. 'Walking on Sunshine')\"\n    \"5s-10s: Desk stretch theme starts (e.g. 'Walking on Sunshine' instrumental)\"\n    \"10s-15s: Voiceover 'Get moving, remote worker!'\"\n    \"15s-20s: Desk stretch theme continues (e.g. 'Walking on Sunshine' instrumental)\"\n    \"20s-25s: Voiceover 'Take a break, remote worker!'\"\n    \"25s-30s: Desk stretch theme ends (e.g. 'Walking on Sunshine' instrumental)\"\n    \"30s-35s: Closing shot with a motivational message (e.g. 'Stay focused, remote worker!')\"\n  ],\n  \"cta\": \"Try it out and share your experience! [link to your video]\"\n}\n```\n\nThis response includes:\n\n- A title that grabs the viewer's attention\n- A hook that encourages them to engage with the content\n- Beats that provide a musical background throughout the video\n-",
+      "outputTokens": 256
+    },
+    {
+      "caseId": "B06",
+      "text": "Here's a possible script for a 90-second video:\n\n```json\n{\n  \"title\": \"Get Ready for the Season with a Spring Tune-Up\",\n  \"hook\": \"Is your bike feeling sluggish? Let us help you get back in the game.\",\n  \"beats\": [\n    \"0s-5s: Intro music plays, camera pans to a bike in a repair shop\",\n    \"5s-15s: Voiceover says 'Are you tired of your bike breaking down on the road?'\",\n    \"15s-30s: Camera cuts to a close-up of a bike's chain, with a voice saying 'We can help you get your bike running smoothly again'.\",\n    \"30s-45s: Voiceover says 'At Spoke & Sprocket, we check for worn-out parts, loose bolts, and damaged components to ensure your bike is running at its best'.\",\n    \"45s-60s: Camera cuts to a shot of a mechanic inspecting a bike's brakes, with a voice saying 'We'll also check your brakes for proper function and make any necessary adjustments'.\",\n    \"60s-75s: Voiceover says 'And the best part? We're open Saturdays, so you can",
+      "outputTokens": 256
+    },
+    {
+      "caseId": "B07",
+      "text": "Here's a possible JSON response for a 60-second video on the history of the paperclip:\n\n```\n{\n  \"title\": \"The Fascinating History of the Paperclip\",\n  \"hook\": \"From ancient civilizations to modern times, the paperclip has been a staple in our daily lives.\",\n  \"beats\": [\n    {\n      \"name\": \"The Ancient Origins\",\n      \"description\": \"The earliest known paperclips were made from bone and were used by ancient Egyptians around 2500 BCE.\"\n    },\n    {\n      \"name\": \"The Industrial Revolution\",\n      \"description\": \"The paperclip's modern form was invented by a German engineer, Friedrich Saldau, in 1891.\"\n    },\n    {\n      \"name\": \"The World War II Era\",\n      \"description\": \"During World War II, the paperclip became a symbol of resistance and was used by the Allies as a makeshift tool.\"\n    },\n    {\n      \"name\": \"The Modern Era\",\n      \"description\": \"Today, paperclips are used in a variety of applications, from office supplies to medical devices.\"\n    }\n  ],\n  \"cta\": \"Learn more about the fascinating history of the paperclip and discover its many uses!\"\n}\n```\n\n",
+      "outputTokens": 256
+    },
+    {
+      "caseId": "B08",
+      "text": "Here's a sample JSON response for a fun dog account:\n\n```json\n{\n  \"title\": \"Pawfect Playdates\",\n  \"hook\": \"Get ready for the most epic doggy adventures with us!\",\n  \"beats\": [\n    \"Woof woof! Let's play fetch!\",\n    \"Ruff ruff! Time for a doggy dance party!\",\n    \"Bark! Bark! Let's go on a hike!\"\n  ],\n  \"cta\": \"Join our pack and get exclusive doggy content!\"\n}\n```\n\nThis response aims to capture the playful and social spirit of a dog's life, with a fun and catchy tone that will appeal to dog owners. The \"beats\" section provides a series of fun dog-themed sound effects to get the dog's attention, while the \"cta\" section invites dog owners to join the pack and get exclusive content.",
+      "outputTokens": 181
+    },
+    {
+      "caseId": "B09",
+      "text": "Here's a 30-second ad script for a reusable water bottle that keeps drinks cold for 24 hours:\n\n```json\n{\n  \"title\": \"Stay Hydrated on the Go\",\n  \"hook\": \"From the summit to the trail, stay hydrated with our 24-hour cold water bottle\",\n  \"beats\": [\n    \"The ultimate hiking companion\",\n    \"Stay hydrated, stay safe\",\n    \"No more lukewarm drinks, just cold and refreshing\"\n  ],\n  \"cta\": \"Get yours now and reduce plastic waste with every sip\"\n}\n```\n\nThis script aims to resonate with hikers by highlighting the benefits of a reusable water bottle, such as staying hydrated and reducing plastic waste. The beats section provides a catchy and engaging rhythm to the ad, while the CTA encourages viewers to take action and make a positive impact on the environment.",
+      "outputTokens": 177
+    },
+    {
+      "caseId": "B10",
+      "text": "**Compound Interest Explained**\n\nImagine you deposit $1,000 into a savings account with an initial interest rate of 5%. Over time, the interest earns interest, so you earn 5% interest on the interest you earn.\n\nLet's use an example:\n\n* Initial deposit: $1,000\n* Interest rate: 5% per year\n* Interest earned: $1,000 x 5% = $50\n* New balance: $1,000 + $50 = $1,050\n* Interest rate: 5% per year\n* Interest earned: $1,050 x 5% = $52.50\n* New balance: $1,050 + $52.50 = $1,102.50\n\nSee how the interest rate gets higher each year? This is compound interest, where your initial deposit earns interest on itself, creating a snowball effect.\n\n**Key Points:**\n\n* Compound interest is like a snowball rolling down a hill, getting bigger with each roll.\n* The interest rate is the percentage of the principal amount that earns interest.\n* Compound interest can lead to exponential growth, making it a powerful tool for saving and investing.",
+      "outputTokens": 243
+    },
+    {
+      "caseId": "B11",
+      "text": "Here's a possible script for a 60-second video inviting families to your free Saturday story time:\n\n```json\n{\n  \"title\": \"Join the Fun at Our Free Saturday Story Time\",\n  \"hook\": \"Every Saturday, come and be a part of our special story time sessions\",\n  \"beats\": [\n    \"10:00 am, Children's Room, Ages 3-7, No Sign-Up Needed\",\n    \"Get cozy with us and let the magic begin!\"\n  ],\n  \"cta\": \"Stay with us! Grown-ups stay with their little ones, so you can relax and enjoy the story time too!\"\n}\n```\n\nThis script aims to create a warm and inviting tone for your community library's free Saturday story time. It highlights the benefits of attending the story time sessions, such as staying with your kids, and ends with a call to action to follow your library's monthly calendar for more updates.",
+      "outputTokens": 190
+    },
+    {
+      "caseId": "B12",
+      "text": "Here's a sample short video for new runners on how to avoid shin splints:\n\n```json\n{\n  \"title\": \"Shin Splints 101: How to Avoid Them\",\n  \"hook\": \"Are you a new runner and worried about shin splints? Don't worry, we've got you covered.\",\n  \"beats\": [\n    {\n      \"title\": \"Warm-up is Key\",\n      \"description\": \"A proper warm-up before running can help prevent shin splints. Start with light cardio and dynamic stretching.\",\n      \"link\": \"https://www.runnerswom.com/shin-splints-warm-up\"\n    },\n    {\n      \"title\": \"Strengthen Your Legs\",\n      \"description\": \"Strengthening your leg muscles, particularly your quadriceps and hamstrings, can help reduce the risk of shin splints.\",\n      \"link\": \"https://www.strongfit.com/shin-splints-strengthen\"\n    },\n    {\n      \"title\": \"Run Properly\",\n      \"description\": \"Proper running form, including a smooth stride and landing on the balls of your feet, can help reduce the impact on your shins.\",\n      \"link\": \"https://www.runnerswom.com/sh",
+      "outputTokens": 256
+    },
+    {
+      "caseId": "B13",
+      "text": "I can provide you with a sample JSON response that could potentially go viral. Here's an example:\n\n```json\n{\n  \"title\": \"The Ultimate Guide to Life\",\n  \"hook\": \"Unlock the secrets to a happier, healthier you!\",\n  \"beats\": [\n    {\n      \"title\": \"Beat 1: The Power of Positive Thinking\",\n      \"description\": \"Believe in yourself and your abilities.\",\n      \"link\": \"https://example.com/positive-thinking\"\n    },\n    {\n      \"title\": \"Beat 2: The Importance of Self-Care\",\n      \"description\": \"Take care of your physical and mental health.\",\n      \"link\": \"https://example.com/self-care\"\n    },\n    {\n      \"title\": \"Beat 3: The Art of Mindfulness\",\n      \"description\": \"Practice mindfulness to stay present and focused.\",\n      \"link\": \"https://example.com/mindfulness\"\n    }\n  ],\n  \"cta\": \"Click here to download your free guide now!\",\n  \"tags\": [\"self-improvement\", \"motivation\", \"wellness\"],\n  \"author\": \"Your Name\",\n  \"date\": \"2026-12-01\",\n  \"category\": \"Personal Development\",\n  \"",
+      "outputTokens": 256
+    },
+    {
+      "caseId": "B14",
+      "text": "Here's a JSON response with the requested information:\n\n```\n{\n  \"title\": \"Golden Hour Tips for Better Photos\",\n  \"hook\": \"Golden hour - the perfect time for stunning photos\",\n  \"beats\": [\n    {\n      \"title\": \"Tip 1: Adjust Your Camera Settings\",\n      \"description\": \"Make sure your camera is set to manual mode and adjust the ISO, aperture, and shutter speed to capture the right amount of light.\"\n    },\n    {\n      \"title\": \"Tip 2: Use a Wide-Angle Lens\",\n      \"description\": \"A wide-angle lens will help you capture more of the scene and avoid harsh shadows.\"\n    },\n    {\n      \"title\": \"Tip 3: Experiment with Different Combinations\",\n      \"description\": \"Try using a combination of a wide-angle lens and a telephoto lens to add depth and interest to your photos.\"\n    },\n  ],\n  \"cta\": \"Learn more about golden hour photography and get tips on how to improve your photos on our website.\"\n}\n```\n\nThis response provides three tips for amateur photographers to capture better photos during golden hour, along with a common mistake to avoid. The tips are presented in a JSON format with a title, hook, and description for each",
+      "outputTokens": 256
+    },
+    {
+      "caseId": "B15",
+      "text": "Here's a possible script for a 75-second intro video:\n\n```json\n{\n  \"title\": \"Your Weekly One-Pan Fix\",\n  \"hook\": \"Get ready to cook up a storm with the ultimate one-pan dinner solution!\",\n  \"beats\": [\n    \"A quick and easy one-pan dinner recipe to kick off your week\",\n    \"A behind-the-scenes look at our one-pan cooking process\",\n    \"A sneak peek at our exclusive one-pan dinner recipe of the week\"\n  ],\n  \"cta\": \"Sign up now and get ready to cook up a storm with the ultimate one-pan dinner solution! [link in bio]\"\n}\n```\n\nThis script provides a quick and engaging intro to your weekly one-pan dinner newsletter. The beats are short and catchy, and the cta is clear and direct. The link in bio is a direct call to action, encouraging viewers to sign up for your newsletter.",
+      "outputTokens": 194
+    }
+  ]
+}
