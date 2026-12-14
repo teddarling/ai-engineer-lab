@@ -15,12 +15,14 @@ import {
   type EvalCase,
 } from "@workbench/evals";
 import { sumUsage } from "@workbench/tracing";
+import { Button } from "@workbench/ui/components/button";
 import { CourseBadge } from "@workbench/ui/components/course-badge";
 import { detectCapabilities } from "@workbench/browser/capabilities";
 import { useRef, useState } from "react";
 import { useRevalidator } from "react-router";
 import golden from "../../../../data/briefs.golden.json";
 import { tierBench } from "~/bench";
+import { EvalMatrix } from "~/components/eval-matrix";
 import { EvalRunPanel } from "~/components/eval-run-panel";
 import { ReviewCard, type ReviewItem } from "~/components/review-card";
 import { TallyCard } from "~/components/tally-card";
@@ -171,6 +173,13 @@ export default function Evals({ loaderData }: Route.ComponentProps) {
           badge={badge}
         />
       </div>
+      <EvalMatrix cells={[]} badge={badge}>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button disabled data-testid="run-scored">
+            Run script-plan-json
+          </Button>
+        </div>
+      </EvalMatrix>
       <section className="space-y-4" data-testid="review-queue">
         {items.map((item) => (
           <ReviewCard
