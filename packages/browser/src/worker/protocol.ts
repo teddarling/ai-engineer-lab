@@ -81,6 +81,12 @@ export const RenderRequestSchema = z.object({
   messages: z.array(ChatMessageSchema).min(1),
 });
 
+/** Which models the worker holds in memory right now (Module 04's leak check). */
+export const LoadedModelsRequestSchema = z.object({
+  type: z.literal("loaded-models"),
+  requestId: RequestIdSchema,
+});
+
 /** Speech to text: 16 kHz mono samples in, a transcript out. Loads the model on first use. */
 export const TranscribeRequestSchema = RuntimeKeySchema.extend({
   type: z.literal("transcribe"),
@@ -102,6 +108,7 @@ export const WorkerRequestSchema = z.discriminatedUnion("type", [
   RenderRequestSchema,
   AbortRequestSchema,
   TranscribeRequestSchema,
+  LoadedModelsRequestSchema,
 ]);
 export type WorkerRequest = z.infer<typeof WorkerRequestSchema>;
 export type LoadRequest = z.infer<typeof LoadRequestSchema>;
@@ -110,6 +117,7 @@ export type DisposeRequest = z.infer<typeof DisposeRequestSchema>;
 export type RenderRequest = z.infer<typeof RenderRequestSchema>;
 export type AbortRequest = z.infer<typeof AbortRequestSchema>;
 export type TranscribeRequest = z.infer<typeof TranscribeRequestSchema>;
+export type LoadedModelsRequest = z.infer<typeof LoadedModelsRequestSchema>;
 
 // Worker → main thread
 
@@ -180,6 +188,13 @@ export const TranscribedEventSchema = z.object({
   loadMs: z.number().min(0),
 });
 
+/** The reply to `loaded-models`: every model × device × dtype the worker keeps loaded. */
+export const LoadedModelsEventSchema = z.object({
+  type: z.literal("loaded-models"),
+  requestId: RequestIdSchema,
+  models: z.array(RuntimeKeySchema),
+});
+
 /** A span the worker finished, under the parent span id it was given. */
 export const SpanEventSchema = z.object({
   type: z.literal("span"),
@@ -218,6 +233,7 @@ export const WorkerEventSchema = z.discriminatedUnion("type", [
   RenderedEventSchema,
   TokenEventSchema,
   TranscribedEventSchema,
+  LoadedModelsEventSchema,
   SpanEventSchema,
   ErrorEventSchema,
 ]);

@@ -49,3 +49,18 @@ export const seedDataset = async (db: WorkbenchDb, file: DatasetFile): Promise<s
   );
   return id;
 };
+
+/**
+ * A short, stable hash of a dataset's cases (FNV-1a over their ids and inputs). Two runs
+ * with the same hash ran the same briefs; a reference run with another hash is from a
+ * different dataset and must not be compared silently. Not for security.
+ */
+export const datasetHash = (file: Pick<DatasetFile, "cases">): string => {
+  const text = JSON.stringify(file.cases.map((c) => [c.id, c.input]));
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(16).padStart(8, "0");
+};

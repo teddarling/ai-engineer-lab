@@ -1,0 +1,252 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "0da24b41-a505-4331-81e9-6183264ba5fc",
+  "prevIds": [
+    "a464e767-64c0-417d-a647-37171c845b8f"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "eval_results",
+        "repeat"
+      ],
+      "writes": [
+        "s|col|public.eval_results.repeat",
+        "n|col|public.eval_results.repeat",
+        "e|col|public.eval_results.repeat"
+      ],
+      "reads": [
+        "n|tbl|public.eval_results",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "eval_runs",
+        "repeats"
+      ],
+      "writes": [
+        "s|col|public.eval_runs.repeats",
+        "n|col|public.eval_runs.repeats",
+        "e|col|public.eval_runs.repeats"
+      ],
+      "reads": [
+        "n|tbl|public.eval_runs",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "eval_runs",
+        "tier"
+      ],
+      "writes": [
+        "s|col|public.eval_runs.tier",
+        "n|col|public.eval_runs.tier",
+        "e|col|public.eval_runs.tier"
+      ],
+      "reads": [
+        "n|tbl|public.eval_runs",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "eval_runs",
+        "source"
+      ],
+      "writes": [
+        "s|col|public.eval_runs.source",
+        "n|col|public.eval_runs.source",
+        "e|col|public.eval_runs.source"
+      ],
+      "reads": [
+        "n|tbl|public.eval_runs",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "eval_runs",
+        "machine"
+      ],
+      "writes": [
+        "s|col|public.eval_runs.machine",
+        "n|col|public.eval_runs.machine",
+        "e|col|public.eval_runs.machine"
+      ],
+      "reads": [
+        "n|tbl|public.eval_runs",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "eval_runs",
+        "dataset_hash"
+      ],
+      "writes": [
+        "s|col|public.eval_runs.dataset_hash",
+        "n|col|public.eval_runs.dataset_hash",
+        "e|col|public.eval_runs.dataset_hash"
+      ],
+      "reads": [
+        "n|tbl|public.eval_runs",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "alter_pk",
+      "statementTarget": [
+        "table",
+        "public",
+        "eval_results"
+      ],
+      "writes": [
+        "s|pk|public.eval_results"
+      ],
+      "reads": [
+        "n|tbl|public.eval_results",
+        "n|sch|public",
+        "n|col|public.eval_results.run_id",
+        "n|col|public.eval_results.case_id",
+        "n|col|public.eval_results.scorer",
+        "n|col|public.eval_results.repeat"
+      ],
+      "sharedWrites": [
+        "e|uniqueness|public.eval_results.case_id.run_id.scorer"
+      ],
+      "sqlHash": "140dde258bad7f02"
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "eval_results",
+        "name": "repeat",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "0",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "eval_runs",
+        "name": "repeats",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "1",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "eval_runs",
+        "name": "tier",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "eval_runs",
+        "name": "source",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "'local'",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "eval_runs",
+        "name": "machine",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "eval_runs",
+        "name": "dataset_hash",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "alter",
+      "key": "pks\u0000[\"public\",\"eval_results\",\"eval_results_pkey\"]",
+      "set": {
+        "columns": [
+          "run_id",
+          "case_id",
+          "scorer",
+          "repeat"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "note": "Example hosted prices, entered by hand. Never fetched at runtime. Prices change and differ by provider: re-check before quoting, and update asOf.",
+  "asOf": "2026-12-14",
+  "prices": [
+    {
+      "id": "openrouter/openai/gpt-oss-20b",
+      "label": "gpt-oss-20b on OpenRouter",
+      "comparesTo": "onnx-community/gpt-oss-20b-ONNX",
+      "inputPerMillion": 0.03,
+      "outputPerMillion": 0.14,
+      "asOf": "2026-12-14",
+      "source": "https://openrouter.ai/openai/gpt-oss-20b/pricing"
+    },
+    {
+      "id": "openrouter/meta-llama/llama-3.2-3b-instruct",
+      "label": "Llama 3.2 3B Instruct on OpenRouter",
+      "comparesTo": "onnx-community/Llama-3.2-3B-Instruct-ONNX",
+      "inputPerMillion": 0.05,
+      "outputPerMillion": 0.33,
+      "asOf": "2026-12-14",
+      "source": "https://openrouter.ai/meta-llama/llama-3.2-3b-instruct"
+    },
+    {
+      "id": "openrouter/qwen/qwen3-4b",
+      "label": "Qwen3 4B on OpenRouter",
+      "comparesTo": "onnx-community/Qwen3-4B-ONNX",
+      "inputPerMillion": 0.024,
+      "outputPerMillion": 0.144,
+      "asOf": "2026-12-14",
+      "source": "https://openrouter.ai/qwen/qwen3-4b",
+      "note": "Sources disagreed on this price; check the page before quoting it."
+    },
+    {
+      "id": "anthropic/claude-haiku-4-5",
+      "label": "Claude Haiku 4.5 (a small frontier model)",
+      "inputPerMillion": 1,
+      "outputPerMillion": 5,
+      "asOf": "2026-12-14",
+      "source": "https://www.anthropic.com/news/claude-haiku-4-5"
+    }
+  ]
+}

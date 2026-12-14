@@ -1,4 +1,5 @@
 import { SAMPLING_PRESETS, type TextEngine } from "@workbench/core/engine";
+import { findModel } from "@workbench/core/models";
 import { extractJson, generateObject, repairJson } from "@workbench/core/structured";
 import {
   beatCount,
@@ -21,6 +22,9 @@ const dataset = (() => {
   return loaded.value;
 })();
 
+/** Room for a thinking model to reason, then answer. Measured: 1,900 to 3,400 reasoning tokens per brief. */
+export const THINKING_BUDGET = 4096;
+
 /** The JSON a scorer should see: the valid plan, or whatever the last reply's JSON was. */
 const lastJson = (text: string, repair: boolean): unknown => {
   const found = extractJson(text);
@@ -40,6 +44,10 @@ const lastJson = (text: string, repair: boolean): unknown => {
 export const scriptPlanJson = defineEval<{
   readonly engine: TextEngine;
   readonly strategy: (typeof STRATEGIES)[number];
+  /** Above 0 the model samples, so repeats can disagree: that's what repeats are for. */
+  readonly temperature?: number;
+  /** Turn thinking on (models with a switch). Models that always think get it anyway. */
+  readonly thinking?: boolean;
 }>({
   name: "script-plan-json",
   dataset,
@@ -50,12 +58,18 @@ export const scriptPlanJson = defineEval<{
     durationWithin({ tolerance: 0.25 }),
     hasCta,
   ],
-  task: async (c, { engine, strategy }, span) => {
+  task: async (c, { engine, strategy, temperature, thinking }, span) => {
+    // Thinking spends tokens before the answer starts: 2048 wasn't enough for Qwen3 4B Thinking.
+    const thinks = thinking || findModel(engine.info.modelId)?.thinking === "always";
+    const base = thinks
+      ? { ...SAMPLING_PRESETS.extract, maxNewTokens: THINKING_BUDGET }
+      : SAMPLING_PRESETS.extract;
     const result = await generateObject(engine, ScriptPlanSchema, {
       messages: buildJsonMessages(c.input.brief, strategy.prompt),
       strategy: strategy.strategy,
       maxRetries: strategy.retries,
-      sampling: SAMPLING_PRESETS.extract,
+      sampling: temperature ? { ...base, temperature, topP: 0.9 } : base,
+      thinking: thinks,
       tracer: getTracer(),
       traceContext: span,
     });

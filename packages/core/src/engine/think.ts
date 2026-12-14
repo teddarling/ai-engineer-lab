@@ -80,6 +80,43 @@ export const finishThinking = (state: ThinkState): ThinkState =>
           pending: "",
         };
 
-/** Splits a whole list of chunks. */
-export const splitThinking = (chunks: readonly string[]): ThinkState =>
-  finishThinking(chunks.reduce(thinkStep, initialThinkState));
+/**
+ * Some templates open the think block themselves, at the end of the prompt (Qwen3 4B
+ * Thinking ends its prompt with "<think>\n"). Then the reply starts mid-thought, with no
+ * opening tag to find, and the parser has to start inside the block.
+ */
+export const promptOpensThinking = (prompt: string): boolean => prompt.trimEnd().endsWith(OPEN);
+
+/** Splits a whole list of chunks. `opened`: the prompt already opened the think block. */
+export const splitThinking = (
+  chunks: readonly string[],
+  opts: { readonly opened?: boolean } = {},
+): ThinkState =>
+  finishThinking(
+    chunks.reduce(
+      thinkStep,
+      opts.opened ? { ...initialThinkState, phase: "thinking" } : initialThinkState,
+    ),
+  );
+
+const ANALYSIS = "<|channel|>analysis<|message|>";
+const FINAL = "<|channel|>final<|message|>";
+/** Drops the end-of-message marker and anything after it. */
+const stripEnd = (t: string) => t.replace(/<\|(end|return|call|start)\|>[\s\S]*$/, "").trim();
+
+/**
+ * gpt-oss doesn't use think tags. It writes "channels" (the harmony format): reasoning in
+ * an analysis channel, the answer in a final one, marked with special tokens. Decode with
+ * special tokens kept, then split here. Without a final channel (cut off while reasoning),
+ * everything is thinking. Returns null for text that isn't in this format.
+ */
+export const splitHarmony = (
+  raw: string,
+): { readonly thinking: string; readonly answer: string } | null => {
+  if (!raw.includes("<|channel|>")) return null;
+  const at = raw.lastIndexOf(FINAL);
+  const start = raw.indexOf(ANALYSIS);
+  const thinking =
+    start >= 0 ? stripEnd(raw.slice(start + ANALYSIS.length, at >= 0 ? at : undefined)) : "";
+  return { thinking, answer: at >= 0 ? stripEnd(raw.slice(at + FINAL.length)) : "" };
+};

@@ -7,6 +7,7 @@ import {
   type DisposeRequest,
   type ErrorEvent,
   type GenerateMessage,
+  type LoadedModelsRequest,
   type LoadRequest,
   type RenderRequest,
   type TranscribeRequest,
@@ -22,6 +23,7 @@ export interface TextRuntime {
   readonly dispose: (request: DisposeRequest, emit: Emit) => Promise<void>;
   readonly render: (request: RenderRequest, emit: Emit) => Promise<void>;
   readonly abort: (request: AbortRequest, emit: Emit) => Promise<void>;
+  readonly loadedModels: (request: LoadedModelsRequest, emit: Emit) => Promise<void>;
 }
 
 /** The speech side of a worker: browser/speech implements it with Transformers.js. */
@@ -86,7 +88,8 @@ export const handleMessage = (raw: unknown, deps: HandlerDeps, emit: Emit): Prom
     case "generate":
     case "dispose":
     case "render":
-    case "abort": {
+    case "abort":
+    case "loaded-models": {
       if (!deps.text) {
         emit(workerError(request.requestId, "unsupported", "This worker doesn't run models."));
         return Promise.resolve();
@@ -95,6 +98,7 @@ export const handleMessage = (raw: unknown, deps: HandlerDeps, emit: Emit): Prom
       if (request.type === "generate") return deps.text.generate(request, emit);
       if (request.type === "render") return deps.text.render(request, emit);
       if (request.type === "abort") return deps.text.abort(request, emit);
+      if (request.type === "loaded-models") return deps.text.loadedModels(request, emit);
       return deps.text.dispose(request, emit);
     }
     case "transcribe":

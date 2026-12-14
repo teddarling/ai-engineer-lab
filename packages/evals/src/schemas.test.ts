@@ -34,6 +34,7 @@ describe("EvalResultSchema", () => {
       score: 1,
       note: "",
       traceId: null,
+      repeat: 0,
       metrics: {
         inputTokens: 52,
         outputTokens: 112,
@@ -52,5 +53,17 @@ describe("data/briefs.torture.json", () => {
     const torture = (await import("../../../data/briefs.torture.json", { with: { type: "json" } }))
       .default;
     expect(DatasetFileSchema.parse(torture).cases).toHaveLength(10);
+  });
+});
+
+describe("datasetHash", () => {
+  it("is stable, and changes when a case changes", async () => {
+    const { datasetHash } = await import("./dataset.ts");
+    const cases = [{ id: "B01", input: { brief: "Herbs" }, tags: [] }];
+    expect(datasetHash({ cases })).toBe(datasetHash({ cases: [...cases] }));
+    expect(datasetHash({ cases })).not.toBe(
+      datasetHash({ cases: [{ ...cases[0]!, input: { brief: "Herbs!" } }] }),
+    );
+    expect(datasetHash({ cases })).toMatch(/^[0-9a-f]{8}$/);
   });
 });

@@ -28,3 +28,26 @@ describe("model registry", () => {
     expect(ModelEntrySchema.safeParse({ ...first, dtypes: {} }).success).toBe(false);
   });
 });
+
+describe("data/model-prices.json", () => {
+  it("parses, every price has an as-of date and a source", async () => {
+    const { ModelPriceFileSchema } = await import("./prices.ts");
+    const file = (await import("../../../../data/model-prices.json", { with: { type: "json" } }))
+      .default;
+    const parsed = ModelPriceFileSchema.parse(file);
+    for (const p of parsed.prices) expect(p.asOf).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+});
+
+// Assessment 04.5c
+describe("estimateCost", () => {
+  it("multiplies input and output tokens by per-million prices, and keeps the as-of date", async () => {
+    const { estimateCost } = await import("./prices.ts");
+    const price = { inputPerMillion: 1, outputPerMillion: 5, asOf: "2026-12-14" };
+    expect(estimateCost({ inputTokens: 2_000_000, outputTokens: 1_000_000 }, price)).toEqual({
+      usd: 7,
+      asOf: "2026-12-14",
+    });
+    expect(estimateCost({ inputTokens: 248, outputTokens: 131 }, price).usd).toBeCloseTo(0.000903);
+  });
+});

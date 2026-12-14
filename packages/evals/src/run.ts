@@ -1,6 +1,6 @@
 import { finishEvalRun, insertEvalResults, insertEvalRun, type WorkbenchDb } from "@workbench/db";
 import type { ActiveSpan, Tracer } from "@workbench/tracing";
-import { seedDataset } from "./dataset.ts";
+import { datasetHash, seedDataset } from "./dataset.ts";
 import type { DatasetFile, EvalCase, EvalMetrics } from "./schemas.ts";
 import type { Scorer } from "./scorers.ts";
 
@@ -42,7 +42,11 @@ export const runEval = async <Context>(
       readonly device: string;
       readonly dtype: string;
       readonly variant: string;
+      /** The device tier, so "slow on my laptop" isn't read as "bad model". */
+      readonly tier?: string;
     };
+    /** Run every case this many times: one run of a sampled model is noisy. */
+    readonly repeats?: number;
     readonly cases?: readonly EvalCase[];
     readonly signal?: { readonly aborted: boolean };
     readonly onCase?: (done: number, total: number) => void;
@@ -50,47 +54,55 @@ export const runEval = async <Context>(
   },
 ): Promise<string> => {
   const runId = opts.newId?.() ?? `run-${Date.now().toString(36)}`;
+  const repeats = opts.repeats ?? 1;
   const datasetId = await seedDataset(opts.db, def.dataset);
   await insertEvalRun(opts.db, {
     id: runId,
     name: def.name,
     datasetId,
     status: "running",
+    repeats,
+    datasetHash: datasetHash(def.dataset),
     ...opts.run,
   });
   const cases = opts.cases ?? def.dataset.cases;
   let done = 0;
-  for (const c of cases) {
-    if (opts.signal?.aborted) break;
-    const { output, traceId } = await opts.tracer.span("eval.case", "eval", async (span) => {
-      span.set({
-        "workbench.eval": def.name,
-        "workbench.run_id": runId,
-        "workbench.case_id": c.id,
+  // Repeat by round, so a cancelled run still has every case at least once.
+  for (let repeat = 0; repeat < repeats; repeat++) {
+    for (const c of cases) {
+      if (opts.signal?.aborted) break;
+      const { output, traceId } = await opts.tracer.span("eval.case", "eval", async (span) => {
+        span.set({
+          "workbench.eval": def.name,
+          "workbench.run_id": runId,
+          "workbench.case_id": c.id,
+          "workbench.repeat": repeat,
+        });
+        span.setInput(c.input);
+        const out = await def.task(c, opts.context, span);
+        span.setOutput(out.text);
+        return { output: out, traceId: span.traceId };
       });
-      span.setInput(c.input);
-      const out = await def.task(c, opts.context, span);
-      span.setOutput(out.text);
-      return { output: out, traceId: span.traceId };
-    });
-    await opts.tracer.flush(); // the trace row must exist before results link to it
-    const input = { brief: c.input.brief, text: output.text, json: output.json };
-    await insertEvalResults(
-      opts.db,
-      def.scorers.map((scorer) => {
-        const s = scorer(input);
-        return {
-          runId,
-          caseId: c.id,
-          scorer: s.name,
-          score: s.score,
-          note: s.note,
-          traceId,
-          metrics: output.metrics,
-        };
-      }),
-    );
-    opts.onCase?.(++done, cases.length);
+      await opts.tracer.flush(); // the trace row must exist before results link to it
+      const input = { brief: c.input.brief, text: output.text, json: output.json };
+      await insertEvalResults(
+        opts.db,
+        def.scorers.map((scorer) => {
+          const s = scorer(input);
+          return {
+            runId,
+            caseId: c.id,
+            scorer: s.name,
+            repeat,
+            score: s.score,
+            note: s.note,
+            traceId,
+            metrics: output.metrics,
+          };
+        }),
+      );
+      opts.onCase?.(++done, cases.length * repeats);
+    }
   }
   await finishEvalRun(opts.db, runId, opts.signal?.aborted ? "cancelled" : "done");
   return runId;

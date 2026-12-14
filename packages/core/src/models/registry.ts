@@ -15,7 +15,7 @@ import { TierSchema } from "./profile.ts";
 export const DtypeSchema = z.enum(["q4", "q4f16", "q8", "fp16", "fp32"]);
 export type Dtype = z.infer<typeof DtypeSchema>;
 
-export const ModelFamilySchema = z.enum(["qwen3", "granite", "llama", "whisper"]);
+export const ModelFamilySchema = z.enum(["qwen3", "granite", "llama", "gpt-oss", "whisper"]);
 export type ModelFamily = z.infer<typeof ModelFamilySchema>;
 
 export const ModelTaskSchema = z.enum(["text-generation", "automatic-speech-recognition"]);
@@ -38,6 +38,13 @@ export const ModelEntrySchema = z.object({
   inPack: z.boolean(),
   /** Loaded and checked in a real browser by the course author. */
   verified: z.boolean(),
+  /** Too big to download from a default choice: the user must confirm the size first (G3). */
+  optIn: z.boolean().optional(),
+  /**
+   * Thinking models (M04): "switch" if the chat template can turn thinking on and off
+   * (Qwen3's enable_thinking), "always" if it can't. Missing means the model doesn't think.
+   */
+  thinking: z.enum(["switch", "always"]).optional(),
   /** Which modules use it. */
   usedIn: z.string(),
 });
@@ -58,6 +65,7 @@ const ENTRIES = [
     contextLength: 40_960,
     inPack: true,
     verified: true,
+    thinking: "switch",
     usedIn: "M01–M05",
   },
   {
@@ -92,6 +100,64 @@ const ENTRIES = [
     inPack: false,
     verified: true,
     usedIn: "M02 (tokenizer), M04–M05",
+  },
+  {
+    id: "onnx-community/Llama-3.2-3B-Instruct-ONNX",
+    label: "Llama 3.2 3B Instruct",
+    family: "llama",
+    task: "text-generation",
+    minTier: "G1",
+    // Checked on the Hub 2026-12-14: the model file plus its external data.
+    dtypes: { q4: 3_405_686_568, q4f16: 2_407_617_315 },
+    contextLength: 131_072,
+    inPack: false,
+    verified: true,
+    usedIn: "M04",
+  },
+  {
+    id: "onnx-community/Qwen3-4B-ONNX",
+    label: "Qwen3 4B",
+    family: "qwen3",
+    task: "text-generation",
+    // About 2.8 GB of weights: the top of what a G1 machine should run.
+    minTier: "G1",
+    // This export ships only q4f16 and fp16. Without shader-f16, the picker marks it too big.
+    dtypes: { q4f16: 2_832_918_673, fp16: 8_055_751_912 },
+    contextLength: 40_960,
+    inPack: false,
+    verified: true,
+    thinking: "switch",
+    usedIn: "M04",
+  },
+  {
+    id: "onnx-community/Qwen3-4B-Thinking-2507-ONNX",
+    label: "Qwen3 4B Thinking",
+    family: "qwen3",
+    task: "text-generation",
+    minTier: "G1",
+    dtypes: { q4: 2_906_688_506, q4f16: 2_587_797_889 },
+    contextLength: 262_144,
+    inPack: false,
+    verified: true,
+    // Its template opens <think> in the prompt, and there's no switch to turn it off.
+    thinking: "always",
+    usedIn: "M04 (thinking)",
+  },
+  {
+    id: "onnx-community/gpt-oss-20b-ONNX",
+    label: "gpt-oss 20B",
+    family: "gpt-oss",
+    task: "text-generation",
+    minTier: "G3",
+    // One 12.6 GB q4f16 export. Loaded and run on an M4 Max (48 GB) in the 2026-12-07 spike.
+    dtypes: { q4f16: 12_624_046_638 },
+    contextLength: 131_072,
+    inPack: false,
+    verified: true,
+    optIn: true,
+    // Reasons in an "analysis" channel before its "final" answer, always.
+    thinking: "always",
+    usedIn: "M04 (G3, opt-in)",
   },
   {
     id: "onnx-community/whisper-base",

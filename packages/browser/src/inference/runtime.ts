@@ -9,7 +9,13 @@ import {
   type PreTrainedTokenizer,
   type ProgressInfo,
 } from "@huggingface/transformers";
-import { countReasoning, countUsage, splitThinking } from "@workbench/core/engine";
+import {
+  countReasoning,
+  countUsage,
+  promptOpensThinking,
+  splitHarmony,
+  splitThinking,
+} from "@workbench/core/engine";
 import type { TextRuntime } from "../worker/handler.ts";
 import { constraintProcessor } from "./constrained.ts";
 import {
@@ -234,11 +240,18 @@ export const createTextRuntime = (): TextRuntime => {
       const generatedIds = (generated.tolist() as bigint[][])[0] ?? [];
       const [decoded = ""] = tokenizer.batch_decode(generated, { skip_special_tokens: true });
       // Thinking is split from the answer, and its tokens are counted from the IDs.
-      const split = splitThinking([decoded]);
+      // A template that opens <think> itself (Qwen3 4B Thinking) means the reply starts mid-thought.
+      const opened = promptOpensThinking(prompt);
+      // gpt-oss marks reasoning with special tokens (channels), so read those from a second decode.
+      const [raw = ""] = tokenizer.batch_decode(generated, { skip_special_tokens: false });
+      const harmony = splitHarmony(raw);
+      const split = harmony ?? splitThinking([decoded], { opened });
       const usage = countUsage({
         inputTokens,
         generatedIds,
-        reasoningTokens: countReasoning(generatedIds, thinkTags(tokenizer)),
+        reasoningTokens: harmony
+          ? tokenizer.encode(harmony.thinking, { add_special_tokens: false }).length
+          : countReasoning(generatedIds, thinkTags(tokenizer), { opened }),
       });
       const end = performance.now();
       // Report the worker's own span under the caller's span, so it joins the same trace.
@@ -324,5 +337,18 @@ export const createTextRuntime = (): TextRuntime => {
     emit({ type: "done", requestId: request.requestId });
   };
 
-  return { load, generate, dispose, render, abort };
+  /** Every model this worker still holds: loaded and never disposed. */
+  const loadedModels: TextRuntime["loadedModels"] = async (request, emit) => {
+    const models = [...loaded.keys()].map((key) => {
+      const [modelId = "", device, dtype] = key.split("|");
+      return {
+        modelId,
+        device: device as RuntimeKey["device"],
+        dtype: dtype as RuntimeKey["dtype"],
+      };
+    });
+    emit({ type: "loaded-models", requestId: request.requestId, models });
+  };
+
+  return { load, generate, dispose, render, abort, loadedModels };
 };

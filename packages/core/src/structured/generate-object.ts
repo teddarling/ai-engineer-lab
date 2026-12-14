@@ -150,7 +150,16 @@ export const generateObject = async <T>(
             const checked = check(reply.value.text, schema, opts.strategy);
             const cutOff =
               reply.value.finishReason === "length" ? " Cut off at max_new_tokens." : "";
-            const problem = checked.ok ? undefined : checked.problem + cutOff;
+            // A thinking model can spend the whole budget thinking and never start the answer.
+            const outOfBudget =
+              reply.value.finishReason === "length" &&
+              !reply.value.text.trim() &&
+              !!reply.value.reasoning;
+            const problem = checked.ok
+              ? undefined
+              : outOfBudget
+                ? `Ran out of budget while thinking (${reply.value.usage.reasoningTokens ?? 0} reasoning tokens): no answer yet.`
+                : checked.problem + cutOff;
             span.set({
               "workbench.attempt": attempts.length + 1,
               "workbench.repair_applied": checked.repaired,
@@ -165,6 +174,7 @@ export const generateObject = async <T>(
               durationMs: reply.value.durationMs,
               checked,
               problem,
+              outOfBudget,
             };
           },
           parent,
@@ -182,6 +192,8 @@ export const generateObject = async <T>(
         };
         attempts = [...attempts, attempt];
         if (step.checked.ok) return done({ ok: true, value: step.checked.value, attempts, usage });
+        // Retrying with the same budget would only run out again.
+        if (step.outOfBudget) break;
 
         // Layer 3: show the model its reply and exactly what was wrong with it.
         messages = [

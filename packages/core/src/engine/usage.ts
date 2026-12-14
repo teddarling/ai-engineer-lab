@@ -30,8 +30,10 @@ export const countUsage = (counts: {
 export const countReasoning = (
   generatedIds: readonly (number | bigint)[],
   tags: { readonly open: number; readonly close: number },
+  /** The prompt already opened the think block: the reply starts mid-thought. */
+  opts: { readonly opened?: boolean } = {},
 ): number => {
-  if (Number(generatedIds[0]) !== tags.open) return 0;
+  if (!opts.opened && Number(generatedIds[0]) !== tags.open) return 0;
   const close = generatedIds.findIndex((id) => Number(id) === tags.close);
   return close >= 0 ? close + 1 : generatedIds.length;
 };

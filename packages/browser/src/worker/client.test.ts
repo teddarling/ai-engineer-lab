@@ -13,6 +13,8 @@ const fakeText: TextRuntime = {
   dispose: async (request, emit) => emit({ type: "done", requestId: request.requestId }),
   render: async () => {},
   abort: async (request, emit) => emit({ type: "done", requestId: request.requestId }),
+  loadedModels: async (request, emit) =>
+    emit({ type: "loaded-models", requestId: request.requestId, models: [] }),
 };
 
 /** A fake worker that runs the real handler on the same thread. */

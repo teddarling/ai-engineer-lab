@@ -142,3 +142,42 @@ describe("generateObject with strategy: constrained", () => {
     expect(requests).toHaveLength(0);
   });
 });
+
+describe("generateObject with a thinking model", () => {
+  it("says it ran out of budget while thinking, and doesn't retry", async () => {
+    let calls = 0;
+    const engine = {
+      ...fakeEngine([]).engine,
+      generate: async () => {
+        calls++;
+        return {
+          ok: true as const,
+          value: {
+            text: "",
+            reasoning: "Okay, let's tackle this…",
+            finishReason: "length" as const,
+            usage: {
+              inputTokens: 190,
+              outputTokens: 2048,
+              reasoningTokens: 2048,
+              totalTokens: 2238,
+            },
+            ttftMs: 1,
+            durationMs: 2,
+          },
+        };
+      },
+    };
+    const result = await generateObject(engine, Plan, {
+      messages,
+      strategy: "prompt",
+      maxRetries: 2,
+      tracer: createTracer({ sinks: [] }),
+    });
+    expect(result.ok).toBe(false);
+    expect(calls).toBe(1);
+    expect(result.attempts[0]?.problem).toBe(
+      "Ran out of budget while thinking (2048 reasoning tokens): no answer yet.",
+    );
+  });
+});

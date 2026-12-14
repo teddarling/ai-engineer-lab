@@ -4,6 +4,8 @@ import type { EvalMetrics } from "./schemas.ts";
 interface ResultRow {
   readonly caseId: string;
   readonly scorer: string;
+  /** Which repeat (M04). Each repeat spent its own tokens. */
+  readonly repeat?: number;
   readonly score: number;
   readonly metrics: unknown;
 }
@@ -13,9 +15,9 @@ const tokensOf = (metrics: unknown): number => {
   return (m?.inputTokens ?? 0) + (m?.outputTokens ?? 0);
 };
 
-/** One entry per case: metrics are stored on every scorer's row, so count each case once. */
+/** One entry per case and repeat: metrics are on every scorer's row, so count each run of a case once. */
 const byCase = (results: readonly ResultRow[]) => [
-  ...new Map(results.map((r) => [r.caseId, r] as const)).values(),
+  ...new Map(results.map((r) => [`${r.caseId}#${r.repeat ?? 0}`, r] as const)).values(),
 ];
 
 /**

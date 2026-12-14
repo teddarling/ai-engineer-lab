@@ -28,7 +28,12 @@ describe("chooseRuntime", () => {
     expect(chooseRuntime(facts(noWebgpu), REGISTRY[0] as ModelEntry).device).toBe("wasm");
   });
 
-  it.each(REGISTRY)("$label ships q4, the weights every device can run", (model) => {
-    expect(model.dtypes.q4).toBeGreaterThan(0);
-  });
+  // The pack must run everywhere. Bigger models may ship only q4f16 (Qwen3 4B, gpt-oss);
+  // without shader-f16 the picker (Module 04) marks them too big instead.
+  it.each(REGISTRY.filter((m) => m.inPack))(
+    "pack model $label ships q4, the weights every device can run",
+    (model) => {
+      expect(model.dtypes.q4).toBeGreaterThan(0);
+    },
+  );
 });

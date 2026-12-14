@@ -4,21 +4,28 @@ import {
   chooseRuntime,
   findModel,
   modelPack,
+  preflight as preflightModel,
+  recommendModels,
   REGISTRY,
   STARTER_MODEL_ID,
   toProfile,
   type CapabilityProfile,
   type ModelEntry,
+  type TrialOutcome,
 } from "@workbench/core/models";
+import { trialLoad } from "@workbench/browser/inference";
 import { CourseBadge } from "@workbench/ui/components/course-badge";
+import { useState } from "react";
 import { useRevalidator } from "react-router";
-import { listDeviceProfiles } from "@workbench/db";
+import { listDeviceProfiles, saveDeviceProfile } from "@workbench/db";
 import { benchAndSave, tierBench } from "~/bench";
 import { BenchPanel } from "~/components/bench-panel";
 import { CapabilityCard } from "~/components/capability-card";
 import { DownloadPanel, type DownloadOutcome } from "~/components/download-panel";
 import { GeneratePanel, type GenerateOutcome } from "~/components/generate-panel";
 import { ModelPackCard, type PackItem } from "~/components/model-pack-card";
+import { ModelPicker, type PickerRow } from "~/components/model-picker";
+import { PreflightPanel } from "~/components/preflight-panel";
 import { courseMeta } from "~/course-meta";
 import { useCourseMode } from "~/course-mode";
 import { getForceWasm, setForceWasm } from "~/force-wasm";
@@ -32,8 +39,17 @@ export const course = courseMeta("M01", "Setup");
 export async function clientLoader() {
   const facts = await detectCapabilities({ forcedWasm: getForceWasm() });
   // The starter model's newest WebGPU bench turns the estimate into a measurement.
-  const bench = tierBench(await listDeviceProfiles(await getDb()));
-  return { profile: toProfile({ ...facts, bench }) };
+  const saved = await listDeviceProfiles(await getDb());
+  const bench = tierBench(saved);
+  // Trial loads (M04), newest first: model|dtype → outcome. Only a trial proves a big model fits.
+  const trials: Record<string, TrialOutcome> = {};
+  for (const row of saved) {
+    const outcome = (row.bench as { kind?: string; outcome?: TrialOutcome }).outcome;
+    const key = `${row.modelId}|${row.dtype}`;
+    if ((row.bench as { kind?: string }).kind === "trial" && outcome && !trials[key])
+      trials[key] = outcome;
+  }
+  return { profile: toProfile({ ...facts, bench }), trials };
 }
 
 /** Loads a model through the tab's text engine, passing progress events to the bar. */
@@ -84,7 +100,7 @@ export default function Setup({ loaderData }: Route.ComponentProps) {
   const { on } = useCourseMode();
   const badge = on ? <CourseBadge {...course} /> : null;
   const revalidator = useRevalidator();
-  const { profile } = loaderData;
+  const { profile, trials } = loaderData;
 
   const forceWasm = async (next: boolean) => {
     setForceWasm(next);
@@ -95,8 +111,8 @@ export default function Setup({ loaderData }: Route.ComponentProps) {
   // The pack for this tier, shown before anything downloads.
   const dtypeFor = (model: ModelEntry) => chooseRuntime(profile, model).dtype;
   const pack = modelPack(profile.recommendedTier, REGISTRY, dtypeFor);
-  // Every text model can be downloaded here, not just the pack.
-  const items = REGISTRY.filter((m) => m.task === "text-generation").map((m) => {
+  // Every text model can be downloaded here, except opt-in ones: those go through the picker's confirm.
+  const items = REGISTRY.filter((m) => m.task === "text-generation" && !m.optIn).map((m) => {
     const dtype = dtypeFor(m);
     return { id: m.id, label: m.label, dtype, bytes: m.dtypes[dtype] ?? 0 };
   });
@@ -105,6 +121,86 @@ export default function Setup({ loaderData }: Route.ComponentProps) {
     if (!model) return { ok: false, reason: "Unknown model." };
     const check = canDownload(model, item.dtype, profile.storage);
     return check.ok ? { ok: true } : { ok: false, reason: check.error.message };
+  };
+
+  // The picker: every text model judged for this device, with reasons.
+  const fits = recommendModels(profile);
+  const [chosen, setChosen] = useState<string | null>(null);
+  const [confirm, setConfirm] = useState<{ message: string; onConfirm: () => void } | null>(null);
+  const [pickStatus, setPickStatus] = useState<string | null>(null);
+  const rows: PickerRow[] = fits.map((f) => ({
+    id: f.model.id,
+    label: f.model.label,
+    fit: f.fit,
+    weights: f.dtype && f.bytes ? `${f.dtype} · ${(f.bytes / 1e9).toFixed(2)} GB` : "",
+    reasons: f.reasons,
+    isDefault: f.isDefault,
+    optIn: f.model.optIn ?? false,
+  }));
+  /** Loads the chosen model through the switcher: the old model is freed first. */
+  const useModel = async (id: string) => {
+    const fit = fits.find((f) => f.model.id === id);
+    if (!fit?.dtype) return;
+    setConfirm(null);
+    setChosen(id);
+    const device = profile.webgpu.available && !profile.forcedWasm ? "webgpu" : "wasm";
+    const engine = await getTextEngine(fit.model, { device, dtype: fit.dtype });
+    const started = performance.now();
+    const loaded = await engine.load((p) =>
+      setPickStatus(
+        `Loading ${fit.model.label}: ${Math.round((p.loaded / Math.max(p.total, 1)) * 100)}%`,
+      ),
+    );
+    setPickStatus(
+      loaded.ok
+        ? `${fit.model.label} loaded in ${((performance.now() - started) / 1000).toFixed(1)} s.`
+        : `${fit.model.label} didn't load: ${loaded.error.message}`,
+    );
+  };
+  const [trialing, setTrialing] = useState<string | null>(null);
+  const chosenFit = fits.find((f) => f.model.id === chosen);
+  const trialKey = chosenFit?.dtype ? `${chosenFit.model.id}|${chosenFit.dtype}` : "";
+  const check = chosenFit ? preflightModel(chosenFit.model, profile, trials[trialKey]) : null;
+  /** Downloads the model, writes a few tokens, and saves the outcome for this device. */
+  const trial = async () => {
+    if (!chosenFit?.dtype) return;
+    setConfirm(null);
+    const device = profile.webgpu.available && !profile.forcedWasm ? "webgpu" : "wasm";
+    const choice = { device, dtype: chosenFit.dtype } as const;
+    const starter = findModel(STARTER_MODEL_ID) as ModelEntry;
+    setTrialing(`Trial load of ${chosenFit.model.label}…`);
+    const outcome = await trialLoad({
+      switchTo: getTextEngine,
+      model: chosenFit.model,
+      choice,
+      previous: { model: starter, choice: chooseRuntime(profile, starter) },
+      onProgress: (loaded, total) =>
+        setTrialing(
+          `Downloading ${chosenFit.model.label}: ${(loaded / 1e9).toFixed(2)} of ${(total / 1e9).toFixed(2)} GB`,
+        ),
+    });
+    await saveDeviceProfile(await getDb(), {
+      id: crypto.randomUUID(),
+      modelId: chosenFit.model.id,
+      ...choice,
+      tokensPerSec: outcome.ok ? outcome.tokensPerSec : 0,
+      bench: { kind: "trial", outcome },
+      profile,
+    });
+    setTrialing(null);
+    await revalidator.revalidate();
+  };
+  /** Opt-in models show their size and this site's free space first. */
+  const choose = (id: string) => {
+    const fit = fits.find((f) => f.model.id === id);
+    if (!fit?.model.optIn || !fit.bytes) return void useModel(id);
+    const free = Math.max(profile.storage.quotaBytes - profile.storage.usageBytes, 0);
+    setChosen(id);
+    setConfirm({
+      message: `${fit.model.label} is a ${(fit.bytes / 1e9).toFixed(2)} GB download. This site can store ${(free / 1e9).toFixed(1)} GB more. It can take a long time, and it uses that much disk until you clear it.`,
+      // Confirming downloads it as a trial load: the only real test that it fits.
+      onConfirm: () => void trial(),
+    });
   };
 
   return (
@@ -154,6 +250,28 @@ export default function Setup({ loaderData }: Route.ComponentProps) {
           badge={badge}
         />
       </div>
+      <ModelPicker
+        rows={rows}
+        chosen={chosen}
+        onChoose={choose}
+        confirm={confirm}
+        status={
+          pickStatus ? (
+            <p className="font-mono text-xs" data-testid="picker-status">
+              {pickStatus}
+            </p>
+          ) : null
+        }
+        badge={badge}
+      />
+      <PreflightPanel
+        model={chosenFit?.model.label ?? null}
+        status={check?.status ?? null}
+        reasons={check?.reasons ?? []}
+        onTrial={() => void trial()}
+        trialing={trialing}
+        badge={badge}
+      />
     </main>
   );
 }
