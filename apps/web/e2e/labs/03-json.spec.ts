@@ -32,3 +32,9 @@ test("lab 03: a run fills the matrix, a row opens its failing cases, a pattern w
   await page.getByTestId("course-mode").click();
   await expect(page.getByTestId("course-badge").first()).toHaveText("M03");
 });
+
+// Assessment 03.10 (no model): the eval run page loads, and says when a run doesn't exist.
+test("/evals/:runId loads", async ({ page }) => {
+  await page.goto("/evals/no-such-run");
+  await expect(page.getByText("No eval run no-such-run.")).toBeVisible();
+});
