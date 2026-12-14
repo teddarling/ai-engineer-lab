@@ -30,6 +30,17 @@ export const SamplingParamsSchema = z.object({
 /** How the model picks tokens. Leave a field out to use the model's default. */
 export interface SamplingParams extends z.infer<typeof SamplingParamsSchema> {}
 
+export const OutputConstraintSchema = z.discriminatedUnion("type", [
+  /** Only output that matches this JSON Schema (sent as plain JSON, so it crosses postMessage). */
+  z.object({ type: z.literal("json_schema"), schema: z.record(z.string(), z.unknown()) }),
+  /** Any JSON object. */
+  z.object({ type: z.literal("json_object") }),
+  /** A whole-string regular expression, such as a duration "0:45". */
+  z.object({ type: z.literal("regex"), regex: z.string().min(1) }),
+]);
+/** What the output must match, enforced while the model writes it (constrained decoding). */
+export type OutputConstraint = z.infer<typeof OutputConstraintSchema>;
+
 export const GenerateRequestSchema = z.object({
   messages: z.array(ChatMessageSchema).min(1),
   sampling: SamplingParamsSchema.optional(),
@@ -37,6 +48,8 @@ export const GenerateRequestSchema = z.object({
   thinking: z.boolean().optional(),
   /** The span this call belongs under. Passed explicitly: async context doesn't cross postMessage. */
   traceContext: SpanContextSchema.optional(),
+  /** Restrict what the model can write. Engines that can't enforce it should refuse. */
+  constraint: OutputConstraintSchema.optional(),
 });
 /** Everything a text engine needs for one generation. Later modules add tools and constraints. */
 export interface GenerateRequest extends z.infer<typeof GenerateRequestSchema> {}

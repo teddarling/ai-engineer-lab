@@ -76,3 +76,30 @@ describe("speech messages", () => {
     expect(events[0]).toMatchObject({ type: "error", error: { code: "unsupported" } });
   });
 });
+
+describe("constrained generate requests", () => {
+  const base = {
+    type: "generate",
+    requestId: "g1",
+    modelId: "onnx-community/Qwen3-0.6B-ONNX",
+    device: "webgpu",
+    dtype: "q4f16",
+    stream: false,
+  };
+  const messages = [{ role: "user", content: "Plan it." }];
+  it("carries a JSON Schema constraint as plain JSON", () => {
+    const schema = { type: "object", properties: { title: { type: "string" } } };
+    const parsed = WorkerRequestSchema.safeParse({
+      ...base,
+      request: { messages, constraint: { type: "json_schema", schema } },
+    });
+    expect(parsed.success).toBe(true);
+  });
+  it("rejects a constraint type the engine doesn't know", () => {
+    const parsed = WorkerRequestSchema.safeParse({
+      ...base,
+      request: { messages, constraint: { type: "grammar", gbnf: "root ::= x" } },
+    });
+    expect(parsed.success).toBe(false);
+  });
+});
