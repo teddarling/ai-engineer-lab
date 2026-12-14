@@ -12,6 +12,9 @@ export interface ParseRateRow {
 export function ParseRateChart(props: {
   readonly rows: readonly ParseRateRow[];
   readonly running?: string | null;
+  /** Click a row to see its failing cases. */
+  readonly onSelect?: (model: string) => void;
+  readonly selected?: string | null;
   readonly children?: ReactNode;
   readonly badge?: ReactNode;
 }) {
@@ -29,7 +32,12 @@ export function ParseRateChart(props: {
           const pct = row.total ? Math.round((ok / row.total) * 100) : 0;
           const failures = Object.entries(row.counts).filter(([k, n]) => k !== "ok" && n > 0);
           return (
-            <li key={row.model} className="space-y-1" data-testid="parse-rate-row">
+            <li
+              key={row.model}
+              className={`space-y-1 rounded-md p-1 ${props.onSelect ? "cursor-pointer hover:bg-muted/50" : ""} ${props.selected === row.model ? "bg-muted" : ""}`}
+              data-testid="parse-rate-row"
+              onClick={() => props.onSelect?.(row.model)}
+            >
               <div className="flex justify-between font-mono text-xs">
                 <span>{row.model}</span>
                 <span data-testid="parse-rate">

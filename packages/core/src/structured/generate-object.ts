@@ -96,6 +96,8 @@ export const generateObject = async <T>(
     readonly strategy: Strategy;
     readonly maxRetries?: number;
     readonly sampling?: SamplingParams;
+    /** Let a thinking model think first. Ignored when constrained (the worker turns it off). */
+    readonly thinking?: boolean;
     readonly tracer: Tracer;
     readonly traceContext?: SpanContext;
   },
@@ -141,6 +143,7 @@ export const generateObject = async <T>(
               messages,
               ...(opts.sampling ? { sampling: opts.sampling } : {}),
               ...(constraint ? { constraint } : {}),
+              ...(opts.thinking ? { thinking: true } : {}),
               traceContext: span,
             });
             if (!reply.ok) return reply; // the engine failed, not the model: don't retry

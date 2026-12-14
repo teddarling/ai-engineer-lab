@@ -46,3 +46,11 @@ describe("EvalResultSchema", () => {
     expect(() => EvalResultSchema.parse({ ...parsed, score: 2 })).toThrow();
   });
 });
+
+describe("data/briefs.torture.json", () => {
+  it("parses, with 10 hard briefs", async () => {
+    const torture = (await import("../../../data/briefs.torture.json", { with: { type: "json" } }))
+      .default;
+    expect(DatasetFileSchema.parse(torture).cases).toHaveLength(10);
+  });
+});
