@@ -33,6 +33,15 @@ const GOLDEN = (() => {
   return { id: datasetId(loaded.value), cases: loaded.value.cases };
 })();
 
+/** The layers the lab compares, one more at a time. */
+const STRATEGIES = [
+  { id: "v1", label: "Prompt v1" },
+  { id: "v2", label: "Prompt v2 (schema in the prompt)" },
+  { id: "repair", label: "v2 + repair" },
+  { id: "retry", label: "v2 + repair + retry" },
+] as const;
+type Strategy = (typeof STRATEGIES)[number]["id"];
+
 /** Prompt v1 asks for these four keys. Module 03-02 replaces this check with a schema. */
 const isPlanShaped = hasKeys(["title", "hook", "beats", "cta"]);
 
@@ -71,6 +80,7 @@ export default function Lab03({ loaderData }: Route.ComponentProps) {
   const { on } = useCourseMode();
   const badge = on ? <CourseBadge {...course} /> : null;
   const [modelId, setModelId] = useState(MODELS[0]?.id ?? "");
+  const [strategy, setStrategy] = useState<Strategy>("v1");
   const [rows, setRows] = useState<readonly ParseRateRow[]>([]);
   const [running, setRunning] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -125,6 +135,18 @@ export default function Lab03({ loaderData }: Route.ComponentProps) {
             {MODELS.map((m) => (
               <option key={m.id} value={m.id}>
                 {m.label}
+              </option>
+            ))}
+          </select>
+          <select
+            className="rounded-md border px-2 py-1"
+            value={strategy}
+            onChange={(e) => setStrategy(e.target.value as Strategy)}
+            data-testid="strategy"
+          >
+            {STRATEGIES.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.label}
               </option>
             ))}
           </select>

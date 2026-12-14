@@ -18,6 +18,7 @@ import { formatBytes } from "~/components/model-pack-card";
 import { TalkButton } from "~/components/talk-button";
 import { ThinkingPanel } from "~/components/thinking-panel";
 import { Panel } from "~/components/panel";
+import { PlanCards } from "~/components/plan-cards";
 import { TemplateViewer, TokenBars } from "~/components/template-viewer";
 import { courseMeta } from "~/course-meta";
 import { useCourseMode } from "~/course-mode";
@@ -222,6 +223,16 @@ export default function Workbench({ loaderData }: Route.ComponentProps) {
             active={state.isThinking}
             tokens={reasoning}
           />
+        }
+        badge={badge}
+      />
+
+      <PlanCards
+        plan={null}
+        actions={
+          <Button variant="outline" disabled data-testid="make-plan">
+            Make a script plan
+          </Button>
         }
         badge={badge}
       />
