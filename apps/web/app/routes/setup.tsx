@@ -22,6 +22,7 @@ import { DownloadPanel, type DownloadOutcome } from "~/components/download-panel
 import { GeneratePanel, type GenerateOutcome } from "~/components/generate-panel";
 import { ModelPackCard, type PackItem } from "~/components/model-pack-card";
 import { ModelPicker, type PickerRow } from "~/components/model-picker";
+import { PreflightPanel } from "~/components/preflight-panel";
 import { courseMeta } from "~/course-meta";
 import { useCourseMode } from "~/course-mode";
 import { getForceWasm, setForceWasm } from "~/force-wasm";
@@ -217,6 +218,7 @@ export default function Setup({ loaderData }: Route.ComponentProps) {
         }
         badge={badge}
       />
+      <PreflightPanel model={null} status={null} reasons={[]} onTrial={() => {}} badge={badge} />
     </main>
   );
 }
