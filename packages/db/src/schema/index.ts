@@ -150,6 +150,16 @@ export const evalRuns = snakeCase.table("eval_runs", {
   status: text().notNull(),
   startedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   endedAt: timestamp({ withTimezone: true }),
+  /** How many times each case ran (M04). Sampling makes one run noisy. */
+  repeats: integer().notNull().default(1),
+  /** The device tier the run was made on (M04), so "slow here" isn't read as "bad model". */
+  tier: text(),
+  /** "local" for this browser's runs, "reference" for imported runs from the author's machines. */
+  source: text().notNull().default("local"),
+  /** Reference runs: the machine they were recorded on. */
+  machine: text(),
+  /** A hash of the dataset's cases, so runs on different datasets are never compared silently. */
+  datasetHash: text(),
 });
 
 /** One scorer's result on one case of a run. */
@@ -161,6 +171,8 @@ export const evalResults = snakeCase.table(
       .references(() => evalRuns.id, { onDelete: "cascade" }),
     caseId: text().notNull(),
     scorer: text().notNull(),
+    /** Which repeat of the case this is, from 0 (M04). */
+    repeat: integer().notNull().default(0),
     /** 0 to 1. Most code scorers return 0 or 1. */
     score: doublePrecision().notNull(),
     note: text().notNull(),
@@ -168,5 +180,5 @@ export const evalResults = snakeCase.table(
     /** Tokens and speed for the case (from its trace). Recorded next to scores, not scored. */
     metrics: jsonb().notNull(),
   },
-  (t) => [primaryKey({ columns: [t.runId, t.caseId, t.scorer] })],
+  (t) => [primaryKey({ columns: [t.runId, t.caseId, t.scorer, t.repeat] })],
 );

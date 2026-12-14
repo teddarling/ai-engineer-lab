@@ -68,6 +68,13 @@ export const EvalRunSchema = z.object({
   status: EvalRunStatusSchema,
   startedAt: z.date(),
   endedAt: z.date().nullable(),
+  /** Times each case ran (M04). */
+  repeats: z.int().positive(),
+  tier: z.string().nullable(),
+  /** "local", or "reference" for runs imported from the author's machines. */
+  source: z.enum(["local", "reference"]),
+  machine: z.string().nullable(),
+  datasetHash: z.string().nullable(),
 });
 /** One run of an eval: dataset × task × model × variant. */
 export interface EvalRun extends z.infer<typeof EvalRunSchema> {}
@@ -76,6 +83,8 @@ export const EvalResultSchema = z.object({
   runId: z.string().min(1),
   caseId: z.string().min(1),
   scorer: z.string().min(1),
+  /** Which repeat of the case, from 0. */
+  repeat: z.int().nonnegative(),
   score: z.number().min(0).max(1),
   note: z.string(),
   traceId: z.string().nullable(),

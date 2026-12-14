@@ -28,3 +28,13 @@ describe("model registry", () => {
     expect(ModelEntrySchema.safeParse({ ...first, dtypes: {} }).success).toBe(false);
   });
 });
+
+describe("data/model-prices.json", () => {
+  it("parses, every price has an as-of date and a source", async () => {
+    const { ModelPriceFileSchema } = await import("./prices.ts");
+    const file = (await import("../../../../data/model-prices.json", { with: { type: "json" } }))
+      .default;
+    const parsed = ModelPriceFileSchema.parse(file);
+    for (const p of parsed.prices) expect(p.asOf).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+});
