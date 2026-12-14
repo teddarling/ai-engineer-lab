@@ -324,5 +324,18 @@ export const createTextRuntime = (): TextRuntime => {
     emit({ type: "done", requestId: request.requestId });
   };
 
-  return { load, generate, dispose, render, abort };
+  /** Every model this worker still holds: loaded and never disposed. */
+  const loadedModels: TextRuntime["loadedModels"] = async (request, emit) => {
+    const models = [...loaded.keys()].map((key) => {
+      const [modelId = "", device, dtype] = key.split("|");
+      return {
+        modelId,
+        device: device as RuntimeKey["device"],
+        dtype: dtype as RuntimeKey["dtype"],
+      };
+    });
+    emit({ type: "loaded-models", requestId: request.requestId, models });
+  };
+
+  return { load, generate, dispose, render, abort, loadedModels };
 };

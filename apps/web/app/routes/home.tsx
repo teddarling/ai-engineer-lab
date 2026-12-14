@@ -35,6 +35,9 @@ export default function Home() {
           <Link className="underline underline-offset-4" to="/labs/03-json">
             Lab 03: JSON torture test
           </Link>
+          <Link className="underline underline-offset-4" to="/labs/04-model-ladder">
+            Lab 04: Your machine's leaderboard
+          </Link>
         </CardContent>
       </Card>
       <Card>

@@ -13,4 +13,5 @@ export default [
   route("labs/01-first-model", "routes/labs.01-first-model.tsx"),
   route("labs/02-prompts-streaming", "routes/labs.02-prompts-streaming.tsx"),
   route("labs/03-json", "routes/labs.03-json.tsx"),
+  route("labs/04-model-ladder", "routes/labs.04-model-ladder.tsx"),
 ] satisfies RouteConfig;

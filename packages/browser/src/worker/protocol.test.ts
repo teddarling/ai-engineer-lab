@@ -103,3 +103,17 @@ describe("constrained generate requests", () => {
     expect(parsed.success).toBe(false);
   });
 });
+
+describe("loaded-models", () => {
+  it("the request and its reply parse", () => {
+    expect(WorkerRequestSchema.safeParse({ type: "loaded-models", requestId: "m1" }).success).toBe(
+      true,
+    );
+    const reply = {
+      type: "loaded-models",
+      requestId: "m1",
+      models: [{ modelId: "onnx-community/Qwen3-0.6B-ONNX", device: "webgpu", dtype: "q4f16" }],
+    };
+    expect(WorkerEventSchema.safeParse(reply).success).toBe(true);
+  });
+});

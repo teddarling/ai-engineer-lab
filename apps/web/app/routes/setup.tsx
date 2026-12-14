@@ -19,6 +19,7 @@ import { CapabilityCard } from "~/components/capability-card";
 import { DownloadPanel, type DownloadOutcome } from "~/components/download-panel";
 import { GeneratePanel, type GenerateOutcome } from "~/components/generate-panel";
 import { ModelPackCard, type PackItem } from "~/components/model-pack-card";
+import { ModelPicker } from "~/components/model-picker";
 import { courseMeta } from "~/course-meta";
 import { useCourseMode } from "~/course-mode";
 import { getForceWasm, setForceWasm } from "~/force-wasm";
@@ -154,6 +155,7 @@ export default function Setup({ loaderData }: Route.ComponentProps) {
           badge={badge}
         />
       </div>
+      <ModelPicker rows={[]} chosen={null} onChoose={() => {}} badge={badge} />
     </main>
   );
 }
