@@ -1,0 +1,92 @@
+{
+  "name": "qwen3-0.6b-thinking · json-v1",
+  "model": "onnx-community/Qwen3-0.6B-ONNX",
+  "dtype": "q4f16",
+  "device": "webgpu",
+  "promptVersion": "json-v1",
+  "settings": {
+    "thinking": true,
+    "temperature": 0,
+    "maxNewTokens": 256
+  },
+  "datasetId": "briefs-golden@1",
+  "recordedAt": "2026-12-14",
+  "machine": "Apple M4 Max (48 GB), Chrome",
+  "outputs": [
+    {
+      "caseId": "B01",
+      "text": "<think>\nOkay, the user wants a 60-second video for first-time balcony gardeners, focusing on three herbs that survive a small, sunny balcony. Let me break this down.\n\nFirst, the title. It needs to be catchy and informative. Maybe something like \"Three Herbs That Survive a Small, Sunny Balcony\" to grab attention immediately.\n\nNext, the hook. The hook should set the scene. The balcony is small, sunny, and the herbs are there. So, the hook could be a question or a statement about the small balcony and the herbs.\n\nThen, the three herbs. The user mentioned three herbs, so I need to pick three common ones that thrive in a balcony. Let's think: basil, mint, and maybe rosemary. They all grow well in a small space. Each with their own unique flavor and benefits.\n\nFor each herb, I should describe their appearance, how they grow, and their benefits. That way, the video can show each herb in detail.\n\nThe cta (call to action) should encourage viewers to try these herbs. Maybe something like \"Try these three herbs and enjoy a beautiful balcony garden.\"\n\nNow, structuring the video. The hook sets the scene, then introduces each herb with their details",
+      "outputTokens": 256
+    },
+    {
+      "caseId": "B02",
+      "text": "<think>\nOkay, so the user is asking why their sourdough starter smells like nail polish remover and what to do about it. Let me break this down.\n\nFirst, I need to explain the common misconception about sourdough starters. I know that sourdough starters are made with yeast, which is a natural part of the dough. But if the starter is not properly mixed, the yeast might be in a state where it can produce bad smells. So, the user might think that just mixing the starter will make it smell good, but actually, if the starter is not properly mixed, the yeast might be in a state where it can produce bad smells. That's a common mistake.\n\nNext, I should address the solution. The user needs to ensure that the starter is properly mixed. Maybe they didn't mix it properly, or they didn't use it correctly. I should suggest mixing the starter with the dough, not just in a bowl. Also, using the starter correctly, like mixing it with the dough, not just in a bowl. That's important because if the starter is left alone, it might not work as intended.\n\nThen, the user might be concerned about the smell. I should explain that the smell is normal and not a problem. Maybe mention",
+      "outputTokens": 256
+    },
+    {
+      "caseId": "B03",
+      "text": "<think>\nOkay, the user wants a JSON response with keys title, hook, beats, and cta. Let me start by understanding what each of these keys represents.\n\nThe title should be a catchy and concise summary of the main topic, which is \"Reel about budgeting.\" That's straightforward.\n\nThe hook needs to grab attention. Maybe something like, \"Budgeting is about making smart choices and saving money wisely.\" That's a good opener.\n\nBeats are the key points or tips. I should list the main points of budgeting. Let's say, \"Track your income and expenses,\" \"Create a budget plan,\" \"Set realistic goals,\" and \"Review and adjust as needed.\" That covers the essentials.\n\nThe CTA (Call to Action) should encourage taking action. Maybe, \"Ready to start your budgeting journey? Let's get started together!\" That's a strong closing.\n\nI need to make sure the JSON is correctly formatted with the keys and values. Let me double-check each part to ensure accuracy.\n</think>\n\n```json\n{\n  \"title\": \"Reel about budgeting\",\n  \"hook\": \"Budgeting is about making smart choices and saving money wisely.\",\n  \"beats\": [\n    \"Track your income and expenses\",\n   ",
+      "outputTokens": 256
+    },
+    {
+      "caseId": "B04",
+      "text": "<think>\nOkay, the user wants a 45-second TikTok script for college students. The main idea is to cook rice without a rice cooker, using a one-pot method. Let me break this down.\n\nFirst, the title needs to grab attention. Maybe something catchy like \"College Students Cooking Rice Without a Rice Cooker!\" That's upbeat and sets the scene.\n\nNext, the hook. It should be short and engaging. Maybe a quick shot of a student cooking rice in a one-pot. Then a quick, upbeat music track to set the mood.\n\nFor the steps, I need to outline the process clearly. Start with the ingredients: rice, salt, water, maybe some spices. Then the steps: heat the pot, add the rice, cook it, and maybe a quick tip on using a pan. Keep it simple and fun.\n\nThe beats could be a quick dance or a quick dance to the music. Then the CTA: \"Watch the TikTok Show!\" to encourage viewers to watch.\n\nI need to make sure the timing fits perfectly. 45 seconds is about 30-40 seconds for the hook and intro, then the steps, then the CTA. Let me structure that.\n\nCheck if all elements are included:",
+      "outputTokens": 256
+    },
+    {
+      "caseId": "B05",
+      "text": "<think>\nOkay, the user wants a YouTube short for remote workers focusing on a 5-minute desk stretch routine. The key points are to mention it's not medical advice. Let me start by planning the structure.\n\nFirst, the title needs to be catchy and informative. Maybe something like \"5-Minute Stretch for Remote Workers: No Stress, Just Productivity!\" That's upbeat and sets the tone.\n\nNext, the hook should grab attention immediately. A question or a call to action. \"Why do remote workers feel stressed all the time? Because they don't have the same breaks as their office!\" That creates urgency.\n\nFor the content, the 5-minute stretch routine needs to be detailed. Highlighting the benefits without mentioning medical advice. Maybe include a quick example, like \"This stretch helps with focus and reduces stress.\" Then add a testimonial from a remote worker to add authenticity.\n\nThe CTA should encourage action. \"Join us in this 5-minute stretch routine to boost productivity and reduce stress!\" That's a strong call to action.\n\nI need to make sure the JSON keys are correctly filled with the title, hook, beats, and cta. Let me double-check the elements to ensure they meet the requirements and the message is clear.\n</think>\n\n```",
+      "outputTokens": 256
+    },
+    {
+      "caseId": "B06",
+      "text": "<think>\nOkay, the user is running a small bike repair shop and wants a 90-second video. The main points are: local riders should get a spring tune-up, what they check, and the shop is open Saturdays. The tone needs to be friendly and not salesy. The end should include the name Spoke & Sprocket.\n\nFirst, I need to structure the video in 90 seconds. Let me break it down. The opening should grab attention, maybe a quick shot of the shop. Then introduce the main message: why a spring tune-up is important. Then list the things checked (like chain, bearings, chainring, etc.). Then mention the open hours and Saturday availability. Finally, a friendly sign-off with the name.\n\nI should make sure the timing adds up. Let me check: 90 seconds is about 10-15 minutes of content. Let me outline:\n\n1. Opening shot (5 seconds)\n2. Introduction (10 seconds)\n3. Why a spring tune-up (15 seconds)\n4. What they check (15 seconds)\n5. Open hours (10 seconds)\n6. CTA (5 seconds)\n7. Closing (5 seconds)\n\nThat adds up to 90",
+      "outputTokens": 256
+    },
+    {
+      "caseId": "B07",
+      "text": "<think>\nOkay, the user wants a 60-second video on the history of the paperclip, aimed at curious adults. Let me break this down.\n\nFirst, the title needs to be engaging and concise. Maybe something like \"The History of the Paperclip: From Ancient Uses to Modern Innovation.\" That's clear and sets the context.\n\nNext, the hook. The user mentioned it's for curious adults, so the hook should be intriguing. Maybe start with a question or a surprising fact. For example, \"Did you know that the paperclip was once used to hold a spoon in a kitchen?\" That's a classic hook for a video.\n\nBeats are the key points. The paperclip's history spans different eras. Start with ancient uses, then the invention in the 19th century, and modern applications. Each beat should highlight a different era or use. So, first beat: ancient uses, second: invention, third: modern uses.\n\nThe CTA (Call to Action) should encourage watching. Maybe something like \"Watch the video to learn more about the history of the paperclip.\" That's straightforward and leads to the next step.\n\nNow, checking the timing. 60 seconds is about 30-40 seconds per beat",
+      "outputTokens": 256
+    },
+    {
+      "caseId": "B08",
+      "text": "<think>\nOkay, the user wants something fun for their dog account. Let me start by understanding what they need. The main goal is to create a fun and engaging activity for their dog. The user mentioned \"something fun for my dog account,\" so the activity should be playful and not stressful for the dog.\n\nFirst, I need to think about common dog-friendly activities. Maybe a puzzle or a game? But the user might not have a specific preference. Let me consider different options. A puzzle could be fun, but maybe the user wants something more interactive. A game like a fetch or a fetch-and-run could be engaging. Or maybe a simple game like a chase game. \n\nWait, the user might be looking for something that's easy to implement. Let me think about the structure. The JSON keys are title, hook, beats, cta. So I need to create a fun activity that fits these keys. Let's pick a puzzle game. The title could be \"Puzzle for Your Dog,\" the hook is a fun message, the beats could be the game's description, and the cta is a call to action. \n\nAlternatively, maybe a fetch game. Let me structure it. The title could be \"Fetch for Your Dog,\" the hook is a",
+      "outputTokens": 256
+    },
+    {
+      "caseId": "B09",
+      "text": "<think>\nOkay, the user wants a 30-second ad script for a reusable water bottle that keeps drinks cold for 24 hours. The target audience is hikers. Plus, one line about reducing plastic waste. Let me break this down.\n\nFirst, the structure: 30 seconds. That's short, so the script needs to be concise. The main message is about keeping drinks cold for 24 hours. So, the ad should highlight that feature. The audience is hikers, so maybe they need a drink, not just a bottle. The key here is to make the ad memorable and impactful.\n\nIncluding a line about reducing plastic waste adds value. The line should be catchy and fit naturally. Maybe something like, \"Reduce plastic waste with every bottle.\" That's a common phrase and fits well.\n\nNow, the hook. The hook should grab attention. Maybe start with a question or a statement. For hikers, a question like, \"What if every time you drink, you're helping the planet?\" That creates a connection.\n\nFor the beats, the ad should build up the message. Start with the hook, then introduce the product, show the feature (keeping drinks cold), and end with the call to action. The call to action should",
+      "outputTokens": 256
+    },
+    {
+      "caseId": "B10",
+      "text": "<think>\nOkay, the user wants me to explain compound interest to teenagers in under a minute with a simple example and round numbers. Let me start by recalling what compound interest is. It's when interest is added back to the account, so even though you don't have money, the interest keeps growing. For example, if you have $1000 and earn 10% interest, the interest is added, so after one year, it's $100 more, making it $1100. Then, the next year, the interest is added, so it's $1100 * 1.1 = $1210. That's compound interest because the interest is reinvested.\n\nNow, the example needs to be simple. Let me use round numbers. Let's say the person starts with $1000. Let's say they take out $1000 and earn 10% interest. So, after one year, it's $1000 + 10% of 1000 = $1100. Then, the next year, the interest is added, so it's $1100 * 1.1 = $121",
+      "outputTokens": 256
+    },
+    {
+      "caseId": "B11",
+      "text": "<think>\nOkay, the user wants a 60-second video script for a community library. The main points are a free Saturday story time from 10 AM, ages 3-7, no sign-up needed, a warm tone, and a craft afterward. Also, they want to end with a monthly calendar invitation.\n\nFirst, I need to structure the video in a way that flows smoothly. The opening should grab attention, maybe with a quick shot of the kids playing. Then introduce the event, mention the age group, and the no-sign-up part. The story time part needs to be highlighted, so maybe a quick scene of the kids laughing. Then, after the story time, there's a craft activity. The ending should invite people to follow the calendar.\n\nI should make sure the tone is warm and inviting. Use phrases like \"family time\" and \"children's room\" to connect with families. Also, include the sign-up part in the script but maybe not in the video itself. The ending should be a call to action for the calendar.\n\nLet me check the timing. 60 seconds is about 30-40 seconds for intro, 15-20 for the story time, 15-20 for the",
+      "outputTokens": 256
+    },
+    {
+      "caseId": "B12",
+      "text": "<think>\nOkay, the user wants a short video script for new runners to avoid shin splints. They need the advice cited. Let me start by understanding the key points. Shin splints are common in new runners, so the advice should be practical and effective.\n\nFirst, I need to outline the main points. The video should cover prevention methods, like proper footwear and warm-up. Then, the advice should be practical. Maybe include a quote from a sports psychologist or a well-known source. Let me think of a source. Maybe a book or a well-known athlete. For example, a book by a sports psychologist or a fitness expert.\n\nWait, the user wants the advice cited. So I need to mention where the advice comes from. Let me recall a source. Maybe a book like \"The Runner's Guide to Running\" by a sports psychologist. Or a quote from a sports psychologist. Let me check. Oh, there's a quote from Dr. John Wooden, a famous athlete. That's a good source.\n\nSo the structure would be: start with a question, then provide the advice. The advice should be practical. Then, include the quote. Then, a call to action. Let me make sure the advice is clear and actionable. Also, include a",
+      "outputTokens": 256
+    },
+    {
+      "caseId": "B13",
+      "text": "<think>\nOkay, the user wants me to make the response go viral. Let me start by understanding the original query. The user provided a JSON structure with keys title, hook, beats, cta. But maybe they want me to generate more content that can be used in a viral format.\n\nFirst, I need to think about what makes a response viral. Typically, viral content has catchy phrases, emotional appeal, and repetition. The title should be catchy and attention-grabbing. The hook could be a question or a statement that sparks interest. The beats might be the main message or a call to action. The CTA (Call to Action) should be strong and direct.\n\nLet me brainstorm some ideas. For the title, maybe something like \"Your Future is in Your Hands\" to inspire action. The hook could be a question like \"What if you could change the future?\" The beats could be a statement about empowerment. The CTA could be a call to action like \"Join Us Today!\".\n\nWait, but the user provided a JSON structure. Maybe they want me to create a viral message using those keys. Let me structure each part:\n\nTitle: \"Your Future is in Your Hands\"\nHook: \"What if you could change the future?\"\nBeats:",
+      "outputTokens": 256
+    },
+    {
+      "caseId": "B14",
+      "text": "<think>\nOkay, the user wants a 60-second video for amateur photographers about three tips for better photos at golden hour, plus a common mistake to avoid. Let me break this down.\n\nFirst, golden hour is when the sun is low, and the photo is at its best. So the tips should highlight that. The three tips need to be distinct. Maybe start with exposure, then composition, and lighting. That makes sense.\n\nFor the common mistake, maybe over-exposing the photo. That's a classic issue. So the video should show that over-exposing is bad, and then explain how to avoid it.\n\nNow, structuring the video. The title should be catchy. Maybe something like \"Golden Hour Tips: 3 Tips + 1 Common Mistake\". The hook could be a quick example of a photo that's over-exposed. Then the three tips: exposure, composition, lighting. Then the mistake, over-exposing. Then the CTA to watch the video.\n\nWait, the user wants the video to be 60 seconds. So timing is important. Let me outline:\n\n- 0:00-0:05: Introduction with a golden hour example, showing over-exposed photo. CTA: \"Watch the video",
+      "outputTokens": 256
+    },
+    {
+      "caseId": "B15",
+      "text": "<think>\nOkay, the user is launching a weekly cooking newsletter focused on one-pan dinners for people who hate washing dishes. They need a 75-second intro video, a hook, a teaser recipe, and a sign-up link. Let me break this down.\n\nFirst, the 75-second intro video. It needs to be engaging and concise. The key points are: explaining what subscribers get each Friday, why one-pan cooking saves time, a quick example recipe, and a sign-up link. The video should probably start with a friendly tone, maybe a quick scene of someone cooking in a one-pan dish. Then introduce the newsletter, its benefits, and the recipe teaser.\n\nNext, the hook. It should grab attention right away. Maybe a question or a statement about time and cooking. For example, \"Why do you love to cook in a one-pan dish?\" Or something like that.\n\nFor the teaser recipe, the user mentioned lemon chicken and potatoes. Let me think of a quick, simple recipe. Maybe something like a chicken and potato stir-fry with lemon. That's a classic but quick. The user wants a teaser, so it should be short and catchy.\n\nThen, the sign-up part. The user wants a link in the",
+      "outputTokens": 256
+    }
+  ]
+}

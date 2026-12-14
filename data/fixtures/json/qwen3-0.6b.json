@@ -1,0 +1,92 @@
+{
+  "name": "qwen3-0.6b · json-v1",
+  "model": "onnx-community/Qwen3-0.6B-ONNX",
+  "dtype": "q4f16",
+  "device": "webgpu",
+  "promptVersion": "json-v1",
+  "settings": {
+    "thinking": false,
+    "temperature": 0,
+    "maxNewTokens": 256
+  },
+  "datasetId": "briefs-golden@1",
+  "recordedAt": "2026-12-14",
+  "machine": "Apple M4 Max (48 GB), Chrome",
+  "outputs": [
+    {
+      "caseId": "B01",
+      "text": "```json\n{\n  \"title\": \"First-Time Balcony Gardeners: Three Herbs That Survive a Small, Sunny Balcony\",\n  \"hook\": \"Start with a simple, inviting message to engage the audience immediately.\",\n  \"beats\": [\n    \"Show the first herb in a sunny balcony setting.\",\n    \"Highlight the second herb in a slightly shaded area.\",\n    \"Demonstrate the third herb in a low-light environment.\"\n  ],\n  \"cta\": \"Join the balcony gardeners today and learn how to grow your own herbs with ease.\"\n}\n```",
+      "outputTokens": 119
+    },
+    {
+      "caseId": "B02",
+      "text": "Sure! Here's a JSON response explaining why your sourdough starter smells like nail polish remover and what to do:\n\n```json\n{\n  \"title\": \"Understanding Your Sourdough Starter's Smell and How to Fix It\",\n  \"hook\": \"Start with a clean and healthy sourdough starter, and you'll be amazed by the natural aroma it emits.\",\n  \"beats\": [\n    \"Your sourdough starter is a natural barrier against mold and bacteria, and it should smell like a clean and healthy kitchen.\",\n    \"If the smell is strong, it might be due to a lack of proper fermentation or an overactive starter.\",\n    \"Start with a clean starter and ensure proper mixing and temperature to avoid any issues.\"\n  ],\n  \"cta\": \"Try to keep your sourdough starter clean and healthy. If the smell is strong, consider adjusting the temperature and mixing time to get a better result.\"\n}\n```",
+      "outputTokens": 192
+    },
+    {
+      "caseId": "B03",
+      "text": "```json\n{\n  \"title\": \"Reel about budgeting\",\n  \"hook\": \"Budgeting is essential for managing your money wisely, and this reel highlights the importance of planning and saving.\",\n  \"beats\": [\n    \"Budgeting is about planning your money wisely, and this reel highlights the importance of planning and saving.\",\n    \"Budgeting is essential for managing your money wisely, and this reel highlights the importance of planning and saving.\",\n    \"Budgeting is essential for managing your money wisely, and this reel highlights the importance of planning and saving.\"\n  ],\n  \"cta\": \"Ready to start your budgeting journey? Let's get started.\"\n}\n```",
+      "outputTokens": 138
+    },
+    {
+      "caseId": "B04",
+      "text": "```json\n{\n  \"title\": \"45-Second TikTok: College Students Cooking Rice Without a Rice Cooker\",\n  \"hook\": \"Quick and easy: How to cook rice without a rice cooker in 45 seconds!\",\n  \"beats\": [\n    \"Step 1: Heat a pot with water and rice\",\n    \"Step 2: Add the rice and stir gently\",\n    \"Step 3: Add a bit of salt and let it cook\",\n    \"Step 4: Add a bit of oil for extra flavor\"\n  ],\n  \"cta\": \"Ready to cook with your own rice? Let me know in the comments below!\"\n}\n```",
+      "outputTokens": 139
+    },
+    {
+      "caseId": "B05",
+      "text": "```json\n{\n  \"title\": \"5-Minute Desk Stretch Routine for Remote Workers\",\n  \"hook\": \"Get up and stretch for a moment of productivity and focus, even when working remotely.\",\n  \"beats\": [\n    \"Stretch your arms and shoulders for 30 seconds.\",\n    \"Stand up straight and stretch your legs for 1 minute.\",\n    \"Take a deep breath and stretch your back for 10 seconds.\",\n    \"Repeat this routine for 5 minutes.\"\n  ],\n  \"cta\": \"Don't miss out on this opportunity to stay productive and focused on your desk!\"\n}\n```",
+      "outputTokens": 127
+    },
+    {
+      "caseId": "B06",
+      "text": "```json\n{\n  \"title\": \"Why a Spring Tune-Up is Essential for Your Bike\",\n  \"hook\": \"Local riders should get a spring tune-up to keep your bike running smoothly and efficiently.\",\n  \"beats\": [\n    \"Check for any signs of wear or damage in your bike.\",\n    \"Ensure the springs are properly inflated and adjusted.\",\n    \"Keep your bike in good condition for the best possible performance.\"\n  ],\n  \"cta\": \"Come on Saturday mornings at our shop to get your spring tune-up and enjoy our friendly service!\"\n}\n```",
+      "outputTokens": 116
+    },
+    {
+      "caseId": "B07",
+      "text": "```json\n{\n  \"title\": \"History of the Paperclip\",\n  \"hook\": \"The paperclip is a symbol of hope and innovation, and its history is one of great significance.\",\n  \"beats\": [\n    \"The paperclip was invented by a man named John, who used it to make a small device that helped people save money.\",\n    \"The paperclip became a symbol of hope and innovation, and its history is one of great significance.\",\n    \"The paperclip has been used in many different ways, from making small devices to helping people save money.\"\n  ],\n  \"cta\": \"Join the story of the paperclip and learn more about its history.\"\n}\n```",
+      "outputTokens": 142
+    },
+    {
+      "caseId": "B08",
+      "text": "```json\n{\n  \"title\": \"Fun Dog Playtime\",\n  \"hook\": \"Playtime is fun!\",\n  \"beats\": \"Dogs love to play! Let's make it a fun and interactive session.\",\n  \"cta\": \"Get your dog a fun playtime today!\"\n}\n```",
+      "outputTokens": 63
+    },
+    {
+      "caseId": "B09",
+      "text": "```json\n{\n  \"title\": \"Keep Your Hikers Warm with a Reusable Water Bottle\",\n  \"hook\": \"Every sip, every drink, every second of cold water—keep your hikers warm and cool.\",\n  \"beats\": [\n    \"A 30-second ad script for a reusable water bottle that keeps drinks cold for 24 hours.\",\n    \"The audience is hikers, so the message is about staying warm and cool.\",\n    \"One line about reducing plastic waste: 'Every sip, every drink, every second of cold water—keep your hikers warm and cool.'\"\n  ],\n  \"cta\": \"Join the campaign today to help reduce plastic waste and keep your hikers warm and cool.\"\n}\n```",
+      "outputTokens": 153
+    },
+    {
+      "caseId": "B10",
+      "text": "Compound interest is when interest is added back to the principal amount after each period, so it grows exponentially. For example, if you invest $1000 at 10% annual compound interest, after one year, it becomes $1100, and after two years, it's $1210. The formula is A = P(1 + r/n)^(nt), where A is the amount, P is principal, r is rate, n is number of periods per year, and t is time in years.\n\n**Example:** If you invest $1000 at 10% annual compound interest, after one year, it becomes $1100, and after two years, it's $1210.",
+      "outputTokens": 156
+    },
+    {
+      "caseId": "B11",
+      "text": "```json\n{\n  \"title\": \"Free Saturday Story Time for Families\",\n  \"hook\": \"Join our community library for a fun and educational story time on Saturday morning, 10 a.m. with children's room, ages 3 to 7. No sign-up needed. Welcome to our family-friendly event.\",\n  \"beats\": [\n    \"Children's room, ages 3 to 7, ages 3 to 7, no sign-up needed.\",\n    \"Grown-ups stay with their kids, and there's a craft afterwards.\"\n  ],\n  \"cta\": \"Follow us for the monthly calendar and join us for the next Saturday story time!\"\n}\n```",
+      "outputTokens": 140
+    },
+    {
+      "caseId": "B12",
+      "text": "```json\n{\n  \"title\": \"How to Avoid Shin Splints\",\n  \"hook\": \"Shin Splints are a common issue among new runners. This video provides practical advice to help prevent them.\",\n  \"beats\": [\n    \"Stay hydrated and avoid excessive fatigue.\",\n    \"Gradually increase your training intensity.\",\n    \"Warm up properly before running.\",\n    \"Avoid overtraining and take rest days.\"\n  ],\n  \"cta\": \"Watch the video to learn how to avoid shin splints and improve your running form.\"\n}\n```",
+      "outputTokens": 112
+    },
+    {
+      "caseId": "B13",
+      "text": "```json\n{\n  \"title\": \"Go Viral with These 5 Secrets\",\n  \"hook\": \"Discover the power of a great hook that can make your music stand out on the big screen.\",\n  \"beats\": \"Play the beats with a strong rhythm and a powerful melody that can capture attention.\",\n  \"cta\": \"Get the most out of your music with these viral tips and tricks.\"\n}\n```",
+      "outputTokens": 86
+    },
+    {
+      "caseId": "B14",
+      "text": "```json\n{\n  \"title\": \"Golden Hour Tips for Better Amateur Photos\",\n  \"hook\": \"Golden Hour is the perfect time for photography – it’s when the light is soft and perfect.\",\n  \"beats\": [\n    \"Use golden hour to capture the best light conditions for your photos.\",\n    \"Take photos in the golden hour to get the best exposure.\",\n    \"Avoid using artificial light sources when shooting during golden hour.\"\n  ],\n  \"cta\": \"Get your golden hour photos today – these tips will help you capture the perfect light!\"\n}\n```",
+      "outputTokens": 116
+    },
+    {
+      "caseId": "B15",
+      "text": "```json\n{\n  \"title\": \"One-Pan Cooking: The Ultimate Weekly Newsletter for Dish Haters\",\n  \"hook\": \"Welcome to the world of one-pan cooking! Whether you're a chef or a home cook, this weekly newsletter is designed for you—no more washing dishes, no more waiting for a meal. Let's dive in and discover the magic of one-pan dinners.\",\n  \"beats\": [\n    \"Discover the power of one-pan cooking: saving time, saving time, saving time!\",\n    \"Why one-pan cooking is the perfect solution for your weekly meal plan—no more waiting for a dinner to come.\",\n    \"Let's get started with our weekly recipe teaser: Lemon Chicken and Potatoes!\"\n  ],\n  \"cta\": \"Join us and discover the magic of one-pan cooking. Sign up today and start your weekly meal plan with us!\"\n}\n```",
+      "outputTokens": 186
+    }
+  ]
+}

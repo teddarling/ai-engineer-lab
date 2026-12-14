@@ -1,9 +1,13 @@
 import { desc, eq } from "drizzle-orm";
 import type { WorkbenchDb } from "./client.ts";
-import { evalCases, evalDatasets, reviews } from "./schema/index.ts";
+import { evalCases, evalDatasets, evalResults, evalRuns, reviews } from "./schema/index.ts";
 
 /** A row of the reviews table. */
 export type ReviewRow = typeof reviews.$inferSelect;
+/** A row of the eval_runs table. */
+export type EvalRunRow = typeof evalRuns.$inferSelect;
+/** A row of the eval_results table. */
+export type EvalResultRow = typeof evalResults.$inferSelect;
 
 /** Writes a dataset and its cases. Running it again with the same id changes nothing. */
 export const upsertDataset = async (
@@ -40,3 +44,47 @@ export const listReviews = (db: WorkbenchDb, datasetId: string): Promise<readonl
     .from(reviews)
     .where(eq(reviews.datasetId, datasetId))
     .orderBy(desc(reviews.createdAt));
+
+/** Starts an eval run (status "running"). */
+export const insertEvalRun = async (
+  db: WorkbenchDb,
+  row: typeof evalRuns.$inferInsert,
+): Promise<void> => {
+  await db.orm.insert(evalRuns).values(row);
+};
+
+/** Marks a run finished (or cancelled) and stamps its end time. */
+export const finishEvalRun = async (
+  db: WorkbenchDb,
+  id: string,
+  status: "done" | "cancelled",
+): Promise<void> => {
+  await db.orm.update(evalRuns).set({ status, endedAt: new Date() }).where(eq(evalRuns.id, id));
+};
+
+/** Saves the scorer results of one case. */
+export const insertEvalResults = async (
+  db: WorkbenchDb,
+  rows: readonly (typeof evalResults.$inferInsert)[],
+): Promise<void> => {
+  if (rows.length) await db.orm.insert(evalResults).values([...rows]);
+};
+
+/** One run, or undefined. */
+export const getEvalRun = async (db: WorkbenchDb, id: string): Promise<EvalRunRow | undefined> =>
+  (await db.orm.select().from(evalRuns).where(eq(evalRuns.id, id)))[0];
+
+/** Every run, newest first. */
+export const listEvalRuns = (db: WorkbenchDb): Promise<readonly EvalRunRow[]> =>
+  db.orm.select().from(evalRuns).orderBy(desc(evalRuns.startedAt));
+
+/** The results of one run, by case and scorer. */
+export const listEvalResults = (
+  db: WorkbenchDb,
+  runId: string,
+): Promise<readonly EvalResultRow[]> =>
+  db.orm
+    .select()
+    .from(evalResults)
+    .where(eq(evalResults.runId, runId))
+    .orderBy(evalResults.caseId, evalResults.scorer);

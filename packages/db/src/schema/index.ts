@@ -133,3 +133,40 @@ export const reviews = snakeCase.table("reviews", {
   labels: jsonb().notNull(),
   createdAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
 });
+
+/** One run of an eval: a dataset through one task, on one model, with one variant. */
+export const evalRuns = snakeCase.table("eval_runs", {
+  id: text().primaryKey(),
+  /** The eval's name, e.g. "script-plan-json". */
+  name: text().notNull(),
+  /** "briefs-golden@1": runs on different dataset versions aren't comparable. */
+  datasetId: text().notNull(),
+  model: text().notNull(),
+  device: text().notNull(),
+  dtype: text().notNull(),
+  /** What changed between runs of the same eval, e.g. the strategy: "repair". */
+  variant: text().notNull(),
+  /** "running" | "done" | "cancelled" */
+  status: text().notNull(),
+  startedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
+  endedAt: timestamp({ withTimezone: true }),
+});
+
+/** One scorer's result on one case of a run. */
+export const evalResults = snakeCase.table(
+  "eval_results",
+  {
+    runId: text()
+      .notNull()
+      .references(() => evalRuns.id, { onDelete: "cascade" }),
+    caseId: text().notNull(),
+    scorer: text().notNull(),
+    /** 0 to 1. Most code scorers return 0 or 1. */
+    score: doublePrecision().notNull(),
+    note: text().notNull(),
+    traceId: text().references(() => traces.id, { onDelete: "set null" }),
+    /** Tokens and speed for the case (from its trace). Recorded next to scores, not scored. */
+    metrics: jsonb().notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.runId, t.caseId, t.scorer] })],
+);

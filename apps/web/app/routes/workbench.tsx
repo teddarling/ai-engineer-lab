@@ -2,6 +2,7 @@ import { detectCapabilities } from "@workbench/browser/capabilities";
 import { startRecording, type Recording } from "@workbench/browser/speech";
 import { fitsContext, promptOverhead, SAMPLING_PRESETS, speedOf } from "@workbench/core/engine";
 import {
+  chooseRuntime,
   findModel,
   REGISTRY,
   STARTER_MODEL_ID,
@@ -11,6 +12,7 @@ import {
 import { Button } from "@workbench/ui/components/button";
 import { Switch } from "@workbench/ui/components/switch";
 import { CourseBadge } from "@workbench/ui/components/course-badge";
+import { generateObject } from "@workbench/core/structured";
 import { useMemo, useRef, useState } from "react";
 import { BriefForm } from "~/components/brief-form";
 import { DraftView } from "~/components/draft-view";
@@ -18,14 +20,18 @@ import { formatBytes } from "~/components/model-pack-card";
 import { TalkButton } from "~/components/talk-button";
 import { ThinkingPanel } from "~/components/thinking-panel";
 import { Panel } from "~/components/panel";
+import { PlanCards, type PlanView } from "~/components/plan-cards";
+import { getTextEngine } from "~/engines";
 import { TemplateViewer, TokenBars } from "~/components/template-viewer";
 import { courseMeta } from "~/course-meta";
 import { useCourseMode } from "~/course-mode";
-import { buildDraftMessages, PROMPT_VERSION } from "~/features/draft/prompts";
+import { buildDraftMessages, buildJsonMessages, PROMPT_VERSION } from "~/features/draft/prompts";
+import { ScriptPlanSchema } from "~/features/draft/script-plan";
 import { useDraftStream } from "~/features/draft/useDraftStream";
 import { usePromptViews } from "~/features/draft/usePromptView";
 import { getForceWasm } from "~/force-wasm";
 import { getSttEngine, SPEECH_MODEL_ID } from "~/speech";
+import { getTracer } from "~/tracer";
 import type { Route } from "./+types/workbench";
 
 export const course = courseMeta("M02", "Workbench");
@@ -61,6 +67,7 @@ export default function Workbench({ loaderData }: Route.ComponentProps) {
   const [thinking, setThinking] = useState(false);
   const [source, setSource] = useState<"typed" | "spoken">("typed");
   const [talk, setTalk] = useState<"idle" | "recording" | "transcribing">("idle");
+  const [micLive, setMicLive] = useState(false);
   const [speechNote, setSpeechNote] = useState<string | null>(null);
   const recording = useRef<Promise<Awaited<ReturnType<typeof startRecording>>> | null>(null);
   const sampling = thinking ? THINKING_SAMPLING : SAMPLING_PRESETS.draft;
@@ -80,7 +87,37 @@ export default function Workbench({ loaderData }: Route.ComponentProps) {
     sampling,
     thinking,
   });
-  const busy = state.status === "loading" || state.status === "streaming";
+  const [plan, setPlan] = useState<{ value: PlanView | null; stats?: string; error?: string }>({
+    value: null,
+  });
+  const [planning, setPlanning] = useState(false);
+  const busy = state.status === "loading" || state.status === "streaming" || planning;
+
+  /** The brief as a typed ScriptPlan: prompt v2, repair, and up to 2 retries with Zod feedback. */
+  const makePlan = async () => {
+    setPlanning(true);
+    const model = starter as ModelEntry;
+    const engine = await getTextEngine(model, chooseRuntime(loaderData.profile, model));
+    const loaded = await engine.load();
+    const result = loaded.ok
+      ? await generateObject(engine, ScriptPlanSchema, {
+          messages: buildJsonMessages(brief, "json-v2"),
+          strategy: "repair",
+          maxRetries: 2,
+          sampling: SAMPLING_PRESETS.extract,
+          tracer: getTracer(),
+        })
+      : null;
+    setPlanning(false);
+    if (!result)
+      return setPlan({ value: null, error: loaded.ok ? undefined : loaded.error.message });
+    const stats = `${result.attempts.length} attempt${result.attempts.length > 1 ? "s" : ""} · ${result.usage.totalTokens} tokens`;
+    setPlan(
+      result.ok
+        ? { value: result.value, stats }
+        : { value: null, stats, error: result.error.message },
+    );
+  };
   const result = state.result;
   // Push-to-talk: record while the button is held, then transcribe in the speech worker.
   // The transcript fills the brief box for editing: it's input, not truth.
@@ -90,10 +127,12 @@ export default function Workbench({ loaderData }: Route.ComponentProps) {
     setSpeechNote(null);
     setTalk("recording");
     recording.current = startRecording();
+    void recording.current.then((r) => setMicLive(r.ok));
   };
   const stopTalk = async () => {
     const started = await recording.current;
     recording.current = null;
+    setMicLive(false);
     if (!started) return;
     if (!started.ok) {
       setTalk("idle");
@@ -193,6 +232,7 @@ export default function Workbench({ loaderData }: Route.ComponentProps) {
             </Button>
             <TalkButton
               state={talk}
+              live={micLive}
               label={`Hold to talk (${formatBytes(speechSize)} model, downloaded once)`}
               onStart={startTalk}
               onStop={stopTalk}
@@ -222,6 +262,23 @@ export default function Workbench({ loaderData }: Route.ComponentProps) {
             active={state.isThinking}
             tokens={reasoning}
           />
+        }
+        badge={badge}
+      />
+
+      <PlanCards
+        plan={plan.value}
+        stats={plan.stats}
+        error={plan.error}
+        actions={
+          <Button
+            variant="outline"
+            onClick={() => void makePlan()}
+            disabled={busy || !brief.trim()}
+            data-testid="make-plan"
+          >
+            Make a script plan
+          </Button>
         }
         badge={badge}
       />

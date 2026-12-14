@@ -5,6 +5,12 @@ import { describe, expect, it } from "vitest";
 import {
   bundledMigrations,
   createMemoryDb,
+  finishEvalRun,
+  getEvalRun,
+  insertEvalResults,
+  insertEvalRun,
+  listEvalResults,
+  listEvalRuns,
   migrate,
   pendingMigrations,
   schema,
@@ -51,5 +57,38 @@ describe("WorkbenchDb", () => {
     const db = await createMemoryDb();
     const result = await db.sql("select * from no_such_table");
     expect(result.ok).toBe(false);
+  });
+});
+
+describe("eval runs", () => {
+  it("store a run and its results, and finishing stamps the end time", async () => {
+    const db = await createMemoryDb();
+    await insertEvalRun(db, {
+      id: "r1",
+      name: "script-plan-json",
+      datasetId: "briefs-golden@1",
+      model: "m",
+      device: "webgpu",
+      dtype: "q4f16",
+      variant: "prompt",
+      status: "running",
+    });
+    await insertEvalResults(db, [
+      {
+        runId: "r1",
+        caseId: "B01",
+        scorer: "parses",
+        score: 1,
+        note: "",
+        metrics: { outputTokens: 9 },
+      },
+      { runId: "r1", caseId: "B01", scorer: "hasCta", score: 0, note: "empty", metrics: {} },
+    ]);
+    await finishEvalRun(db, "r1", "done");
+    const run = await getEvalRun(db, "r1");
+    expect(run?.status).toBe("done");
+    expect(run?.endedAt).toBeInstanceOf(Date);
+    expect((await listEvalResults(db, "r1")).map((r) => r.scorer)).toEqual(["hasCta", "parses"]);
+    expect((await listEvalRuns(db)).length).toBe(1);
   });
 });

@@ -1,0 +1,92 @@
+{
+  "name": "granite-1b · json-v1",
+  "model": "onnx-community/granite-4.0-h-1b-ONNX",
+  "dtype": "q4f16",
+  "device": "webgpu",
+  "promptVersion": "json-v1",
+  "settings": {
+    "thinking": false,
+    "temperature": 0,
+    "maxNewTokens": 256
+  },
+  "datasetId": "briefs-golden@1",
+  "recordedAt": "2026-12-14",
+  "machine": "Apple M4 Max (48 GB), Chrome",
+  "outputs": [
+    {
+      "caseId": "B01",
+      "text": "{\n  \"title\": \"Three Herbs for Your First Balcony Garden\",\n  \"hook\": \"Tired of your small balcony feeling barren? Let's grow some herbs that thrive in a sunny spot! 🌿\",\n  \"beats\": [\n    \"1. Basil: This fragrant herb loves the sun and is perfect for a balcony. 🍅\",\n    \"2. Mint: Mint is hardy, spreads quickly, and adds a refreshing touch. 🍵\",\n    \"3. Rosemary: This hardy, evergreen herb loves the sun and is easy to grow. 🌵\"\n  ],\n  \"cta\": \"Ready to grow your own herbs? 🌿 Grab your seeds, find a sunny spot, and enjoy your first balcony garden! 🌿\"\n}",
+      "outputTokens": 167
+    },
+    {
+      "caseId": "B02",
+      "text": "{\n  \"title\": \"Why is my sourdough starter smelling like nail polish remover, and what to do about it?\",\n  \"hook\": \"Ever wondered why your new sourdough starter smells like nail polish remover? Don't worry, you're not alone! In this post, we'll explain the cause and provide you with easy solutions to get your starter back on track. Let's dive in!\",\n  \"beats\": [\n    \"1. The smell is due to fermentation\",\n    \"2. It's a natural process, but can be off-putting\",\n    \"3. Common in new or underfed starter\",\n    \"4. Can be fixed with a few simple steps\",\n    \"5. Follow our step-by-step guide to restore your starter's natural scent\"\n  ],\n  \"cta\": \"Check out the full guide for a detailed explanation and solutions to your sourdough starter's nail polish remover smell!\"\n}",
+      "outputTokens": 193
+    },
+    {
+      "caseId": "B03",
+      "text": "{\n  \"title\": \"Budgeting Made Easy\",\n  \"hook\": \"Struggling to keep track of your finances? You're not alone. In this reel, we'll break down the basics of budgeting and show you how to take control of your money.\",\n  \"beats\": [\n    \"1. Start by tracking your expenses\",\n    \"2. Identify your income and expenses\",\n    \"3. Set realistic budgeting goals\",\n    \"4. Stick to your budget and adjust as needed\",\n    \"5. Review your progress and celebrate your successes\"\n  ],\n  \"cta\": \"Start budgeting today and take control of your finances! #BudgetingMadeEasy\"\n}",
+      "outputTokens": 141
+    },
+    {
+      "caseId": "B04",
+      "text": "{\n  \"title\": \"Cook Rice Without a Rice Cooker in 45 Seconds\",\n  \"hook\": \"Tired of waiting for your rice to cook? Learn how to make perfectly cooked rice in just 45 seconds using one pot! 🍚✨\",\n  \"beats\": [\n    \"Step 1: Gather your ingredients and pot. 📋\",\n    \"Step 2: Add 1 cup of rice to the pot. 🥣\",\n    \"Step 3: Pour 2 cups of water over the rice. 🥤\",\n    \"Step 4: Bring the water to a boil. 🥁\",\n    \"Step 5: Reduce the heat to low and let it simmer for 45 seconds. 🌡️\",\n    \"Step 6: Remove the pot from the heat and let it sit for 5 minutes. 🕰️\",\n    \"Step 7: Fluff the rice with a fork and serve! 🍽️\",\n    \"CTA: Try this quick and easy rice cooking method in your kitchen! #RiceCooking #OnePot #CollegeStudent\"\n  ],\n  \"cta\": \"Try this quick and easy rice cooking method in your kitchen! #R",
+      "outputTokens": 256
+    },
+    {
+      "caseId": "B05",
+      "text": "{\n  \"title\": \"5-Minute Desk Stretch Routine for Remote Workers\",\n  \"hook\": \"Feeling stiff after hours at your desk? This 5-minute routine is your quick fix for remote workers!\",\n  \"beats\": [\n    \"1. Arm Stretch: Reach one arm across your body, hold for 15 seconds, switch and repeat.\",\n    \"2. Neck Tension Release: Gently tilt your head from side to side, hold for 15 seconds each.\",\n    \"3. Shoulder Rolls: Roll your shoulders forward and backward, hold for 15 seconds each.\",\n    \"4. Seated Forward Bend: Sit up straight, reach for your toes, hold for 15 seconds.\",\n    \"5. Hamstring Stretch: Sit back in your chair, reach for your toes, hold for 15 seconds.\"\n  ],\n  \"cta\": \"Give it a try! Your remote work posture will thank you. #RemoteWork #DeskStretch #HealthRoutine\"\n}",
+      "outputTokens": 202
+    },
+    {
+      "caseId": "B06",
+      "text": "{\n  \"title\": \"Why Your Bike Needs a Spring Tune-Up\",\n  \"hook\": \"Hey local riders! 🚴‍♂️ Don't let your trusty bike miss a ride because it's not ready for the ride of your life. Let's make sure your spring tune-up is top-notch. 🏍️\",\n  \"beats\": [\n    \"We check your brakes, gears, and drivetrain. 🏍️\",\n    \"We inspect your tires, chain, and cables. 🏍️\",\n    \"We ensure your bike is ready for any ride, rain or shine. 🏍️\",\n    \"We're open Saturdays, so you can get your bike tuned up on your schedule. 🏍️\",\n    \"Don't let a spring tune-up be a last-minute worry. Let us help you ride your best. 🏍️\",\n    \"We're Spoke & Sprocket. Your go-to bike repair shop. 🏍️\"\n  ],\n  \"cta\": \"Contact us now to schedule your spring tune-up! 📞\"\n}",
+      "outputTokens": 231
+    },
+    {
+      "caseId": "B07",
+      "text": "{\n  \"title\": \"The Paperclip: A Brief History\",\n  \"hook\": \"Ever wondered how the humble paperclip came to be such an iconic symbol of organization? Let's dive into its fascinating history.\",\n  \"beats\": [\n    \"The paperclip's humble beginnings in the 19th century.\",\n    \"Its evolution from simple metal clip to a global symbol of productivity.\",\n    \"The paperclip's influence on office culture and daily life.\",\n    \"A brief look at its evolution in different countries and cultures.\",\n    \"The paperclip's enduring legacy and why it still matters today.\"\n  ],\n  \"cta\": \"Watch the full video to learn more about the paperclip's history and its impact on the world.\"\n}",
+      "outputTokens": 152
+    },
+    {
+      "caseId": "B08",
+      "text": "{\n  \"title\": \"Doggy Delight: Fun Activities for Your Furry Friend\",\n  \"hook\": \"Looking for some fun and engaging activities to keep your dog entertained? You've come to the right place!\",\n  \"beats\": [\n    \"1. Interactive Playtime: Engage your dog's mind and body with interactive toys, puzzles, and games. This will not only keep them mentally stimulated but also provide physical exercise.\",\n    \"2. Nose Work: Utilize your dog's natural sense of smell with a fun game of 'sniffing' or 'scent work'. Hide treats or toys around the house or yard and let your dog's nose lead the way.\",\n    \"3. Fetch: This classic game never gets old! Throw a ball, frisbee, or toy and let your dog chase after it. This is a great way to get them moving and burning off energy.\",\n    \"4. Doggy Yoga: Incorporate some gentle stretching and yoga poses into your dog's routine. This can help improve their flexibility, balance, and overall well-being.\",\n    \"5. Scavenger Hunt: Create a scavenger hunt for your dog by hiding treats or toys around the house or yard. This will encourage them to explore",
+      "outputTokens": 256
+    },
+    {
+      "caseId": "B09",
+      "text": "```json\n{\n  \"title\": \"Cold for the Trail: The Ultimate Reusable Water Bottle\",\n  \"hook\": \"Stay refreshed on the trail, no more soggy drinks!\",\n  \"beats\": [\n    \"Hikers, you know the struggle of a cold drink in the heat of the trail.\",\n    \"Introducing the ColdKeep, your new best friend for the great outdoors.\",\n    \"Keep your drinks cold for 24 hours, no more excuses for a warm sip.\",\n    \"Made from durable, reusable materials, it's your eco-friendly choice.\",\n    \"Say goodbye to single-use plastics and hello to a cleaner planet.\"\n  ],\n  \"cta\": \"Get Yours Today! Visit www.coldkeepbottles.com\"\n}\n```",
+      "outputTokens": 155
+    },
+    {
+      "caseId": "B10",
+      "text": "{\n  \"title\": \"Understanding Compound Interest in 60 Seconds\",\n  \"hook\": \"Ever wonder how your money can grow faster than you think?\",\n  \"beats\": [\n    \"Imagine you have $1000 in a savings account\",\n    \"The bank offers a 5% interest rate\",\n    \"Every year, you earn 5% on your $1000\",\n    \"After 1 year, you have $1050\",\n    \"But wait, the bank also gives you 5% on the $50 you earned last year\",\n    \"Now you have $1052.50\",\n    \"Keep doing this for 5 years\",\n    \"Your $1000 grows to $1303.81\"\n  ],\n  \"cta\": \"Start saving early and watch your money work for you!\"\n}",
+      "outputTokens": 168
+    },
+    {
+      "caseId": "B11",
+      "text": "{\n  \"title\": \"Join Our Free Saturday Story Time!\",\n  \"hook\": \"📚📖 Join us for a warm, welcoming Saturday story time at our community library! 📖📚\",\n  \"beats\": [\n    \"👶🏻 Our story time is perfect for children ages 3 to 7. 📖\",\n    \"👨‍👩‍👧‍👦 Grown-ups, stay with your kids! 🤗\",\n    \"🎨 After the story, we have a fun craft for everyone to enjoy! 🎨\",\n    \"🗓️ Mark your calendar for Saturday mornings at 10 am. 🗓️\",\n    \"👉 Follow us for the monthly calendar of story times! 📅\",\n    \"👉 Come and enjoy a cozy, family-friendly story time. 📚\",\n    \"👉 We can't wait to see you there! 🎉\"\n  ],\n  \"cta\": \"👉 Join us for a free, family-friendly Saturday story time! 📚\"\n}",
+      "outputTokens": 242
+    },
+    {
+      "caseId": "B12",
+      "text": "{\n  \"title\": \"How to Avoid Shin Splints: A Runner's Guide\",\n  \"hook\": \"Running is a great way to stay fit, but shin splints can put a damper on your workouts. Here's how to avoid them!\",\n  \"beats\": [\n    {\n      \"beat\": 1,\n      \"text\": \"What are Shin Splints?\",\n      \"source\": \"American Academy of Orthopaedic Surgeons\"\n    },\n    {\n      \"beat\": 2,\n      \"text\": \"Symptoms and Causes\",\n      \"source\": \"Healthline\"\n    },\n    {\n      \"beat\": 3,\n      \"text\": \"Prevention Tips\",\n      \"source\": \"Verywell Health\"\n    },\n    {\n      \"beat\": 4,\n      \"text\": \"Treatment and Recovery\",\n      \"source\": \"Healthline\"\n    },\n    {\n      \"beat\": 5,\n      \"text\": \"Conclusion\",\n      \"source\": \"Healthline\"\n    }\n  ],\n  \"cta\": \"Start running pain-free! Follow these tips to avoid shin splints and keep your runs enjoyable.\"\n}",
+      "outputTokens": 234
+    },
+    {
+      "caseId": "B13",
+      "text": "{\n  \"title\": \"The Viral Formula: How to Make Your Content Go Viral\",\n  \"hook\": \"Ever wondered why some videos go viral while others get lost in the abyss of the internet? In this post, we'll reveal the secret formula to make your content go viral and skyrocket your online presence.\",\n  \"beats\": [\n    \"Understand your audience: Know who you're creating content for and what they're interested in.\",\n    \"Create engaging and shareable content: Make your videos, posts, or articles interesting, informative, and share-worthy.\",\n    \"Optimize for SEO: Use relevant keywords, hashtags, and tags to improve your content's visibility on search engines.\",\n    \"Leverage social media: Share your content on various platforms, engage with your audience, and respond to comments and messages.\",\n    \"Collaborate with influencers: Partner with influencers in your niche to reach a wider audience and gain credibility.\",\n    \"Promote your content: Share your posts on your website, blog, and social media channels, and encourage your followers to share it with their networks.\",\n    \"Analyze your performance: Track your content's performance using analytics tools, and adjust your strategy based on your results.\",\n    \"Stay consistent: Maintain a",
+      "outputTokens": 256
+    },
+    {
+      "caseId": "B14",
+      "text": "{\n  \"title\": \"Golden Hour Photography Tips for Amateurs\",\n  \"hook\": \"Capture stunning photos during the golden hour! In just 60 seconds, I'll share three essential tips and one common mistake to avoid.\",\n  \"beats\": [\n    \"Tip 1: Find the perfect location. The golden hour offers a magical glow, but where should you be? I'll reveal the best spots for golden hour photography.\",\n    \"Tip 2: Master your lighting. The golden hour provides soft, warm light. Learn how to use it to your advantage and create stunning compositions.\",\n    \"Tip 3: Embrace the atmosphere. The golden hour is not just about the light. It's about the mood, the ambiance, and the emotions it evokes. I'll show you how to capture the essence of this special time of day.\",\n    \"Mistake to avoid: Overexposure. While the golden hour's warm light is beautiful, it can also lead to overexposed images. I'll explain how to avoid this common mistake and capture the true beauty of your photos.\"\n  ],\n  \"cta\": \"Watch the video now and elevate your photography game during the golden hour! Don't miss out on these essential tips and the common mistake",
+      "outputTokens": 256
+    },
+    {
+      "caseId": "B15",
+      "text": "Here's a JSON with the requested elements:\n\n```json\n{\n  \"title\": \"Weekly One-Pan Dinner Newsletter\",\n  \"hook\": \"Tired of endless dishes? Join our weekly cooking newsletter for one-pan dinners that save you time and stress!\",\n  \"beats\": [\n    \"Ever dread the thought of washing dishes after a meal? You're not alone. In this fast-paced world, who has time for chores? That's where we come in. Our weekly newsletter is dedicated to one-pan dinners - quick, easy, and delicious meals that require no washing up. Imagine having a perfectly cooked, flavorful dinner ready in under 30 minutes, all while your dishes are left clean. That's the magic of one-pan cooking. In this video, we'll introduce you to the weekly newsletter, explain why one-pan dinners are a game-changer, and give you a quick example recipe teaser. Ready to say goodbye to dishes and hello to more free time? Let's dive in!\",\n    \"In this Friday's newsletter, you'll discover: 1. The time-saving benefits of one-pan dinners. 2. A quick example recipe teaser: Lemon Chicken and Potatoes. 3. How to sign up for the weekly newsletter",
+      "outputTokens": 256
+    }
+  ]
+}

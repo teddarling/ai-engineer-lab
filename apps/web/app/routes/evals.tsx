@@ -2,25 +2,36 @@ import { SAMPLING_PRESETS } from "@workbench/core/engine";
 import {
   chooseRuntime,
   findModel,
+  REGISTRY,
   STARTER_MODEL_ID,
   toProfile,
   type ModelEntry,
 } from "@workbench/core/models";
-import { listDeviceProfiles, listReviews, listTraces } from "@workbench/db";
+import {
+  listDeviceProfiles,
+  listEvalResults,
+  listEvalRuns,
+  listReviews,
+  listTraces,
+} from "@workbench/db";
 import {
   loadDataset,
+  runEval,
   saveReview,
+  summarizeRun,
   seedDataset,
   tallyReviews,
   type EvalCase,
 } from "@workbench/evals";
 import { sumUsage } from "@workbench/tracing";
+import { Button } from "@workbench/ui/components/button";
 import { CourseBadge } from "@workbench/ui/components/course-badge";
 import { detectCapabilities } from "@workbench/browser/capabilities";
 import { useRef, useState } from "react";
 import { useRevalidator } from "react-router";
 import golden from "../../../../data/briefs.golden.json";
 import { tierBench } from "~/bench";
+import { EvalMatrix, type MatrixCell } from "~/components/eval-matrix";
 import { EvalRunPanel } from "~/components/eval-run-panel";
 import { ReviewCard, type ReviewItem } from "~/components/review-card";
 import { TallyCard } from "~/components/tally-card";
@@ -29,6 +40,8 @@ import { useCourseMode } from "~/course-mode";
 import { getDb } from "~/database";
 import { getTextEngine } from "~/engines";
 import { EVAL_CASE_SPAN, runCases } from "~/features/evals/run-golden";
+import { scriptPlanJson } from "~/evals/script-plan-json";
+import { STRATEGIES, type Strategy } from "~/features/draft/strategies";
 import { getForceWasm } from "~/force-wasm";
 import { getTracer } from "~/tracer";
 import type { Route } from "./+types/evals";
@@ -50,11 +63,32 @@ export async function clientLoader() {
   const db = await getDb();
   await getTracer().flush();
   const datasetId = await seedDataset(db, loaded.value);
-  const [traces, reviews, saved] = await Promise.all([
+  const [traces, reviews, saved, runs] = await Promise.all([
     listTraces(db, 500),
     listReviews(db, datasetId),
     listDeviceProfiles(db),
+    listEvalRuns(db),
   ]);
+  // The newest finished script-plan-json run per model × strategy, summed up for the matrix.
+  const newest = new Map(
+    runs
+      .filter((r) => r.name === scriptPlanJson.name && r.status === "done")
+      .toReversed()
+      .map((r) => [`${r.model}|${r.variant}`, r] as const),
+  );
+  const cells: MatrixCell[] = await Promise.all(
+    [...newest.values()].map(async (r) => {
+      const summary = summarizeRun(await listEvalResults(db, r.id), "schemaValid");
+      return {
+        runId: r.id,
+        model: findModel(r.model)?.label ?? r.model,
+        variant: STRATEGIES.find((s) => s.id === r.variant)?.label ?? r.variant,
+        passed: `${summary.passed}/${summary.total}`,
+        medianTokens: summary.medianTokens,
+        tokensPerPass: summary.tokensPerPass,
+      };
+    }),
+  );
 
   const items: ReviewItem[] = loaded.value.cases.flatMap((c) => {
     const found = traces.find(({ trace, spans }) => {
@@ -94,8 +128,11 @@ export async function clientLoader() {
     items,
     tally: tallyReviews(reviews.filter((r) => items.some((i) => i.traceId === r.traceId))),
     profile: toProfile({ ...facts, bench: tierBench(saved) }),
+    cells,
   };
 }
+
+const TEXT_MODELS = REGISTRY.filter((m) => m.task === "text-generation");
 
 /** /evals: run the golden set, then review each draft by hand. */
 export default function Evals({ loaderData }: Route.ComponentProps) {
@@ -104,7 +141,30 @@ export default function Evals({ loaderData }: Route.ComponentProps) {
   const revalidator = useRevalidator();
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const controller = useRef<AbortController | null>(null);
-  const { datasetId, cases, items, tally, profile } = loaderData;
+  const { datasetId, cases, items, tally, profile, cells } = loaderData;
+  const [scoredModel, setScoredModel] = useState<string>(STARTER_MODEL_ID);
+  const [strategy, setStrategy] = useState<Strategy>("v2");
+  const [scoring, setScoring] = useState<string | null>(null);
+
+  /** One stored, code-scored run: this model × this strategy over the golden set. */
+  const runScored = async () => {
+    const model = findModel(scoredModel) as ModelEntry;
+    const choice = chooseRuntime(profile, model);
+    const picked = STRATEGIES.find((s) => s.id === strategy) ?? STRATEGIES[0];
+    setScoring(`Loading ${model.label}…`);
+    const engine = await getTextEngine(model, choice);
+    const loaded = await engine.load();
+    if (!loaded.ok) return setScoring(loaded.error.message);
+    await runEval(scriptPlanJson, {
+      db: await getDb(),
+      tracer: getTracer(),
+      context: { engine, strategy: picked },
+      run: { model: model.id, device: choice.device, dtype: choice.dtype, variant: picked.id },
+      onCase: (done, total) => setScoring(`${model.label} · ${picked.label}: ${done} of ${total}`),
+    });
+    setScoring(null);
+    await revalidator.revalidate();
+  };
 
   const missing = cases.filter((c) => !items.some((i) => i.caseId === c.id));
   // Before starting: how long 15 drafts take here, from the bench. Each can use the whole budget.
@@ -171,6 +231,46 @@ export default function Evals({ loaderData }: Route.ComponentProps) {
           badge={badge}
         />
       </div>
+      <EvalMatrix cells={cells} badge={badge}>
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            className="rounded-md border px-2 py-1"
+            value={scoredModel}
+            onChange={(e) => setScoredModel(e.target.value)}
+            data-testid="scored-model"
+          >
+            {TEXT_MODELS.map((m) => (
+              <option key={m.id} value={m.id}>
+                {m.label}
+              </option>
+            ))}
+          </select>
+          <select
+            className="rounded-md border px-2 py-1"
+            value={strategy}
+            onChange={(e) => setStrategy(e.target.value as Strategy)}
+            data-testid="scored-strategy"
+          >
+            {STRATEGIES.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.label}
+              </option>
+            ))}
+          </select>
+          <Button
+            disabled={scoring !== null}
+            onClick={() => void runScored()}
+            data-testid="run-scored"
+          >
+            Run script-plan-json
+          </Button>
+        </div>
+        {scoring ? (
+          <p className="font-mono text-xs" data-testid="scoring">
+            {scoring}
+          </p>
+        ) : null}
+      </EvalMatrix>
       <section className="space-y-4" data-testid="review-queue">
         {items.map((item) => (
           <ReviewCard
