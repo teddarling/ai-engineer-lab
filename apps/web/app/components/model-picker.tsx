@@ -12,6 +12,8 @@ export interface PickerRow {
   readonly reasons: readonly string[];
   readonly isDefault: boolean;
   readonly optIn: boolean;
+  /** False only when there are no weights this GPU can run. */
+  readonly canTry: boolean;
 }
 
 const BADGE: Record<PickerRow["fit"], string> = {
@@ -66,7 +68,7 @@ export function ModelPicker(props: {
                 onClick={() => props.onChoose(row.id)}
                 data-testid="picker-choose"
               >
-                {row.fit === "too-big" ? "Why?" : "Use"}
+                {row.fit !== "too-big" ? "Use" : row.canTry ? "Try anyway" : "Why?"}
               </Button>
             </div>
             {row.reasons.length ? (

@@ -15,7 +15,7 @@ export function PreflightPanel(props: {
   readonly status: "ok" | "warn" | "block" | null;
   readonly reasons: readonly string[];
   readonly onTrial: () => void;
-  /** False when a trial can't help: no room, no weights, or a much smaller machine. */
+  /** False only when there are no weights this GPU can run. A block can still be tried. */
   readonly canTry: boolean;
   /** For a model this device can't run: where to see it measured on another machine. */
   readonly referenceTo?: string | null;
@@ -56,7 +56,7 @@ export function PreflightPanel(props: {
             onClick={props.onTrial}
             data-testid="trial-load"
           >
-            Trial load
+            {props.status === "block" && props.canTry ? "Try anyway" : "Trial load"}
           </Button>
           {props.trialing ? <p className="font-mono text-xs">{props.trialing}</p> : null}
         </div>

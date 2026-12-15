@@ -29,6 +29,12 @@ describe("canDownload", () => {
     expect(result).toEqual({ ok: true, value: { bytes: size } });
   });
 
+  it("doesn't refuse on Chrome's 10 GiB report, which says nothing about the real room", () => {
+    const big = { ...qwen, dtypes: { q4f16: 12_624_046_638 } };
+    const reported = { quotaBytes: 10 * 2 ** 30, usageBytes: 0 };
+    expect(canDownload(big, "q4f16", reported).ok).toBe(true);
+  });
+
   it("refuses a dtype the model doesn't ship", () => {
     const result = canDownload(qwen, "fp32", { quotaBytes: 1e12, usageBytes: 0 });
     expect(result.ok || result.error.code).toBe("no_dtype");

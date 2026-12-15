@@ -1,11 +1,19 @@
 import { Badge } from "@workbench/ui/components/badge";
 import { Button } from "@workbench/ui/components/button";
 import { Switch } from "@workbench/ui/components/switch";
-import type { CapabilityProfile } from "@workbench/core/models";
+import { atReportingCap, type CapabilityProfile } from "@workbench/core/models";
 import { useState, type ReactNode } from "react";
 import { Panel } from "./panel";
 
 const gb = (bytes?: number) => (bytes === undefined ? "—" : `${(bytes / 2 ** 30).toFixed(1)} GiB`);
+/** navigator.deviceMemory tops out here: a 48 GB or 128 GB machine also reports 32. */
+const MEMORY_CAP_GB = 32;
+const memory = (hint?: number) =>
+  hint === undefined
+    ? "—"
+    : hint >= MEMORY_CAP_GB
+      ? `${hint} GB (the most Chrome reports, yours may be more)`
+      : `${hint} GB`;
 const yesNo = (value: boolean) => (value ? "yes" : "no");
 
 function Row(props: { readonly label: string; readonly value: ReactNode; readonly id: string }) {
@@ -65,14 +73,14 @@ export function CapabilityCard(props: {
         <Row label="maxBufferSize" value={gb(profile.webgpu.maxBufferSize)} id="cap-max-buffer" />
         <Row label="WASM threads" value={yesNo(profile.wasm.threads)} id="cap-threads" />
         <Row label="CPU threads" value={profile.wasm.hardwareConcurrency} id="cap-cpus" />
-        <Row
-          label="Memory hint"
-          value={profile.memoryGbHint === undefined ? "—" : `${profile.memoryGbHint} GB`}
-          id="cap-memory"
-        />
+        <Row label="Memory hint" value={memory(profile.memoryGbHint)} id="cap-memory" />
         <Row
           label="Storage free"
-          value={gb(profile.storage.quotaBytes - profile.storage.usageBytes)}
+          value={
+            atReportingCap(profile.storage)
+              ? "10 GiB or more (the most Chrome reports)"
+              : gb(profile.storage.quotaBytes - profile.storage.usageBytes)
+          }
           id="cap-storage"
         />
       </dl>

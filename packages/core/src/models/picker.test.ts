@@ -27,7 +27,7 @@ describe("recommendModels", () => {
   it("marks the G3 model too big on a G1 device, with a reason", () => {
     const gptOss = fitOf(recommendModels(profile(m4Max, "G1")), "gpt-oss 20B");
     expect(gptOss?.fit).toBe("too-big");
-    expect(gptOss?.reasons.join(" ")).toMatch(/Needs a G3 machine; this one is G1/);
+    expect(gptOss?.reasons.join(" ")).toMatch(/Made for G3 machines; this one looks like G1/);
   });
 
   it("calls the G3 model slow on an estimated G2, because only a trial load can tell", () => {
@@ -96,7 +96,8 @@ describe("preflight", () => {
   it("blocks a G3 model on a G1 device, with a reason", () => {
     const gptOss = REGISTRY.find((m) => m.family === "gpt-oss")!;
     const result = preflight(gptOss, profile(m4Max, "G1"));
-    expect(result).toMatchObject({ status: "block", canTry: false });
+    // Advice, not a lock: the browser can't see VRAM, so the learner can always try.
+    expect(result).toMatchObject({ status: "block", canTry: true });
     expect(result.reasons.join(" ")).toMatch(/every lesson works on smaller models/);
   });
 });
@@ -161,5 +162,36 @@ describe("what this device already knows", () => {
     ];
     expect(latestTrials(rows)).toEqual({ [key]: good });
     expect(withoutTrials(rows)).toEqual([bench]);
+  });
+});
+
+describe("estimates advise, they never forbid", () => {
+  const gptOss = REGISTRY.find((m) => m.family === "gpt-oss")!;
+  const base = profile(m4Max);
+  const storage = (free: number, usageBytes = 0) => ({
+    ...base,
+    storage: { ...base.storage, quotaBytes: usageBytes + free, usageBytes },
+  });
+
+  // Measured in Chrome on a disk with 30 GB free: always exactly usage + 10 GiB.
+  it.each([0, 12_690_355_179])("Chrome's 10 GiB report isn't a 'no' (usage %d)", (used) => {
+    const result = preflight(gptOss, storage(10 * 2 ** 30, used));
+    expect(result).toMatchObject({ status: "warn", canTry: true });
+    expect(result.reasons.join(" ")).toMatch(/Chrome never reports more than/);
+  });
+
+  it("really short storage blocks, and can still be tried", () => {
+    expect(preflight(gptOss, storage(3e9))).toMatchObject({ status: "block", canTry: true });
+  });
+
+  it("a good trial outranks the tier estimate", () => {
+    const key = trialKey(gptOss.id, "webgpu", "q4f16");
+    const trials = { [key]: { ok: true as const, tokensPerSec: 70, loadMs: 30_000 } };
+    expect(preflight(gptOss, profile(m4Max, "G1"), { trials }).status).toBe("ok");
+  });
+
+  it("Force WASM is named as the reason, not the GPU", () => {
+    const result = preflight(gptOss, { ...base, forcedWasm: true });
+    expect(result.reasons.join(" ")).toMatch(/Turn off Force WASM/);
   });
 });

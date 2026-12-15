@@ -1,5 +1,6 @@
 import { detectCapabilities } from "@workbench/browser/capabilities";
 import {
+  atReportingCap,
   canDownload,
   chooseRuntime,
   findModel,
@@ -136,6 +137,7 @@ export default function Setup({ loaderData }: Route.ComponentProps) {
     reasons: f.reasons,
     isDefault: f.isDefault,
     optIn: f.model.optIn ?? false,
+    canTry: f.canTry,
   }));
   /** Loads the chosen model through the switcher: the old model is freed first. */
   const useModel = async (id: string) => {
@@ -207,12 +209,16 @@ export default function Setup({ loaderData }: Route.ComponentProps) {
     await revalidator.revalidate();
     setTrialing(null);
   };
-  /** An opt-in download shows its size and this site's free space first. */
+  /** An opt-in download, or one the checks advise against, shows its size and room first. */
   const confirmThenTry = (fit: ModelFit) => {
-    if (!fit.model.optIn || fit.cached || !fit.bytes) return void trial(fit);
+    const ask = fit.model.optIn || fit.fit === "too-big";
+    if (!ask || fit.cached || !fit.bytes) return void trial(fit);
     const free = Math.max(profile.storage.quotaBytes - profile.storage.usageBytes, 0);
+    const room = atReportingCap(profile.storage)
+      ? "Chrome won't say how much room there is beyond 10 GiB, so check your disk first."
+      : `This site can store ${(free / 1e9).toFixed(1)} GB more.`;
     setConfirm({
-      message: `${fit.model.label} is a ${(fit.bytes / 1e9).toFixed(2)} GB download. This site can store ${(free / 1e9).toFixed(1)} GB more. It can take a long time, and it uses that much disk until you clear it.`,
+      message: `${fit.model.label} is a ${(fit.bytes / 1e9).toFixed(2)} GB download. ${room} It can take a long time, and it uses that much disk until you clear it.`,
       // Confirming downloads it as a trial load: the only real test that it fits.
       onConfirm: () => void trial(fit),
     });
@@ -222,8 +228,8 @@ export default function Setup({ loaderData }: Route.ComponentProps) {
     if (!fit || trialing) return;
     setChosen(id);
     setConfirm(null);
-    if (fit.fit === "too-big") return; // only show preflight's reasons
-    if (fit.model.optIn && !fit.cached) confirmThenTry(fit);
+    if (!fit.canTry) return; // nothing to run: only show preflight's reasons
+    if (fit.fit === "too-big" || (fit.model.optIn && !fit.cached)) confirmThenTry(fit);
     else void useModel(id);
   };
 
