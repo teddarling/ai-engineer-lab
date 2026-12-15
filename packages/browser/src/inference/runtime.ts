@@ -17,6 +17,7 @@ import {
   promptOpensThinking,
   splitHarmony,
   splitThinking,
+  streamPrefix,
 } from "@workbench/core/engine";
 import type { TextRuntime } from "../worker/handler.ts";
 import { constraintProcessor } from "./constrained.ts";
@@ -199,7 +200,7 @@ export const createTextRuntime = (): TextRuntime => {
       // Stream text in batches of about 16 ms (one frame), not one message per token,
       // so the main thread isn't flooded. The streamer decodes the text, which keeps
       // multi-byte characters and emoji whole.
-      let pending = "";
+      let pending = message.stream ? streamPrefix(prompt) : "";
       let timer: ReturnType<typeof setTimeout> | undefined;
       let lastFlush = performance.now();
       const flush = () => {

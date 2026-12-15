@@ -87,6 +87,13 @@ export const finishThinking = (state: ThinkState): ThinkState =>
  */
 export const promptOpensThinking = (prompt: string): boolean => prompt.trimEnd().endsWith(OPEN);
 
+/**
+ * What a stream sends before the first token. When the prompt opened the think block, the
+ * reply has no opening tag and the stream's reader never sees the prompt, so the stream
+ * supplies the tag and thinkStep works unchanged.
+ */
+export const streamPrefix = (prompt: string): string => (promptOpensThinking(prompt) ? OPEN : "");
+
 /** Splits a whole list of chunks. `opened`: the prompt already opened the think block. */
 export const splitThinking = (
   chunks: readonly string[],

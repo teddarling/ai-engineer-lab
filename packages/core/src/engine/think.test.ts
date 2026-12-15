@@ -6,6 +6,7 @@ import {
   initialThinkState,
   promptOpensThinking,
   splitHarmony,
+  streamPrefix,
   splitThinking,
   thinkStep,
 } from "./think.ts";
@@ -85,6 +86,15 @@ describe("splitThinking when the prompt opened the block", async () => {
     const split = splitThinking([cut.text], { opened: true });
     expect(split.answer).toBe("");
     expect(split.thinking.length).toBeGreaterThan(1000);
+  });
+
+  it("streamed, the reasoning starts inside the block too", () => {
+    // The stream's reader never sees the prompt, so the stream supplies the opening tag.
+    const prefix = streamPrefix(`<|im_start|>assistant\n<think>\n`);
+    const live = [prefix, ...closed.text.split(/(?<= )/)].reduce(thinkStep, initialThinkState);
+    expect(live.thinking).toMatch(/^Okay, let's tackle this query/);
+    expect(live.answer.trim().startsWith("{")).toBe(true);
+    expect(streamPrefix("<|im_start|>assistant\n")).toBe("");
   });
 
   it("countReasoning counts up to </think> from the first token when opened", () => {
