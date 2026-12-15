@@ -135,4 +135,16 @@ describe("exportReferenceRuns", () => {
     const id = (await listEvalRuns(db))[0]!.id;
     expect(await exportReferenceRuns(db, [id], meta)).toMatchObject({ ok: false });
   });
+
+  it("keeps load times, and a machine can be listed with no runs yet", async () => {
+    const db = await createMemoryDb();
+    const timed = {
+      ...file,
+      runs: [{ ...file.runs[0]!, loadMs: 1500, loadFrom: "cache" as const }],
+    };
+    await importReferenceRuns(db, timed, "1a2b3c4d");
+    expect((await listEvalRuns(db))[0]).toMatchObject({ loadMs: 1500, loadFrom: "cache" });
+    const empty = { ...file, runs: [], note: "Not recorded yet." };
+    expect(await importReferenceRuns(db, empty, "1a2b3c4d")).toEqual({ ok: true, imported: 0 });
+  });
 });

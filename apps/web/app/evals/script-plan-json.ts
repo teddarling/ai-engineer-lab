@@ -95,6 +95,7 @@ export const scriptPlanJson = defineEval<{
         outputTokens: result.usage.outputTokens,
         reasoningTokens: result.usage.reasoningTokens ?? 0,
         durationMs: Math.round(ms),
+        ...(result.attempts[0] ? { ttftMs: Math.round(result.attempts[0].ttftMs) } : {}),
         outputTokensPerSec: decodeMs > 0 ? Number(((decoded / decodeMs) * 1000).toFixed(1)) : 0,
       },
     };

@@ -1,0 +1,81 @@
+{
+  "type": "diff",
+  "version": "10",
+  "dialect": "postgres",
+  "id": "f3401d24-3546-41f1-b98b-f019b0fdf3f4",
+  "prevIds": [
+    "0da24b41-a505-4331-81e9-6183264ba5fc"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "eval_runs",
+        "load_ms"
+      ],
+      "writes": [
+        "s|col|public.eval_runs.load_ms",
+        "n|col|public.eval_runs.load_ms",
+        "e|col|public.eval_runs.load_ms"
+      ],
+      "reads": [
+        "n|tbl|public.eval_runs",
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "eval_runs",
+        "load_from"
+      ],
+      "writes": [
+        "s|col|public.eval_runs.load_from",
+        "n|col|public.eval_runs.load_from",
+        "e|col|public.eval_runs.load_from"
+      ],
+      "reads": [
+        "n|tbl|public.eval_runs",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "eval_runs",
+        "name": "load_ms",
+        "type": "double precision",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "eval_runs",
+        "name": "load_from",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

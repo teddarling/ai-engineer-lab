@@ -1,7 +1,7 @@
 import { finishEvalRun, insertEvalResults, insertEvalRun, type WorkbenchDb } from "@workbench/db";
 import type { ActiveSpan, Tracer } from "@workbench/tracing";
 import { datasetHash, seedDataset } from "./dataset.ts";
-import type { DatasetFile, EvalCase, EvalMetrics } from "./schemas.ts";
+import type { DatasetFile, EvalCase, EvalMetrics, LoadFrom } from "./schemas.ts";
 import type { Scorer } from "./scorers.ts";
 
 /** What the task under test hands back for one case. */
@@ -46,6 +46,9 @@ export const runEval = async <Context>(
       readonly variant: string;
       /** The device tier, so "slow on my laptop" isn't read as "bad model". */
       readonly tier?: string;
+      /** What loading the model cost, and from where. */
+      readonly loadMs?: number;
+      readonly loadFrom?: LoadFrom;
     };
     /** Run every case this many times: one run of a sampled model is noisy. */
     readonly repeats?: number;

@@ -160,6 +160,10 @@ export const evalRuns = snakeCase.table("eval_runs", {
   machine: text(),
   /** A hash of the dataset's cases, so runs on different datasets are never compared silently. */
   datasetHash: text(),
+  /** How long the model took to load for this run (M04)… */
+  loadMs: doublePrecision(),
+  /** …and from where: "download" (cold), "cache" (warm), or "memory" (already loaded). */
+  loadFrom: text(),
 });
 
 /** One scorer's result on one case of a run. */

@@ -6,7 +6,7 @@ import {
 } from "@workbench/db";
 import { z } from "zod";
 import { shortHash } from "./dataset.ts";
-import { EvalMetricsSchema } from "./schemas.ts";
+import { EvalMetricsSchema, LoadFromSchema } from "./schemas.ts";
 
 export const ReferenceResultSchema = z.object({
   caseId: z.string().min(1),
@@ -24,6 +24,8 @@ export const ReferenceRunSchema = z.object({
   dtype: z.string().min(1),
   variant: z.string().min(1),
   repeats: z.int().positive(),
+  loadMs: z.number().nonnegative().optional(),
+  loadFrom: LoadFromSchema.optional(),
   results: z
     .array(ReferenceResultSchema)
     .min(1)
@@ -47,6 +49,8 @@ export const ReferenceFileSchema = z.object({
   datasetId: z.string().min(1),
   datasetHash: z.string().regex(/^[0-9a-f]{8}$/),
   runs: z.array(ReferenceRunSchema),
+  /** For a machine with no runs yet: why. */
+  note: z.string().optional(),
 });
 /** data/reference-runs/*.json, and Lab 04's export: runs from another machine. */
 export interface ReferenceFile extends z.infer<typeof ReferenceFileSchema> {}
@@ -123,6 +127,9 @@ export const exportReferenceRuns = async (
       dtype: run.dtype,
       variant: run.variant,
       repeats: run.repeats,
+      ...(run.loadMs !== null && run.loadFrom
+        ? { loadMs: run.loadMs, loadFrom: LoadFromSchema.parse(run.loadFrom) }
+        : {}),
       results: results.map((r) => ({
         caseId: r.caseId,
         scorer: r.scorer,
