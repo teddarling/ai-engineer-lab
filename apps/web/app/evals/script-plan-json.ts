@@ -60,7 +60,8 @@ export const scriptPlanJson = defineEval<{
   ],
   task: async (c, { engine, strategy, temperature, thinking }, span) => {
     // Thinking spends tokens before the answer starts: 2048 wasn't enough for Qwen3 4B Thinking.
-    const thinks = thinking || findModel(engine.info.modelId)?.thinking === "always";
+    const always = findModel(engine.info.modelId)?.thinking === "always";
+    const thinks = always || (!!thinking && strategy.strategy !== "constrained");
     const base = thinks
       ? { ...SAMPLING_PRESETS.extract, maxNewTokens: THINKING_BUDGET }
       : SAMPLING_PRESETS.extract;
@@ -78,7 +79,15 @@ export const scriptPlanJson = defineEval<{
     const ms = result.attempts.reduce((sum, a) => sum + a.durationMs, 0);
     const decodeMs = result.attempts.reduce((sum, a) => sum + a.durationMs - a.ttftMs, 0);
     const decoded = result.attempts.reduce((sum, a) => sum + a.usage.outputTokens - 1, 0);
+    // A reply we can score, or a schema we refused, is a result. Anything else is the engine.
+    const engineError =
+      !result.ok &&
+      result.error.code !== "invalid_output" &&
+      result.error.code !== "unconstrainable"
+        ? { error: result.error.message }
+        : {};
     return {
+      ...engineError,
       text,
       json: result.ok ? result.value : lastJson(text, strategy.strategy === "repair"),
       metrics: {
@@ -86,6 +95,7 @@ export const scriptPlanJson = defineEval<{
         outputTokens: result.usage.outputTokens,
         reasoningTokens: result.usage.reasoningTokens ?? 0,
         durationMs: Math.round(ms),
+        ...(result.attempts[0] ? { ttftMs: Math.round(result.attempts[0].ttftMs) } : {}),
         outputTokensPerSec: decodeMs > 0 ? Number(((decoded / decodeMs) * 1000).toFixed(1)) : 0,
       },
     };

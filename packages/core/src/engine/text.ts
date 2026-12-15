@@ -41,6 +41,6 @@ export interface TextEngine {
     request: GenerateRequest,
     signal?: AbortSignalLike,
   ) => AsyncIterable<GenerateChunk>;
-  /** Frees the model's memory. Call it before switching models. */
+  /** Frees the model's memory, for good: create a new engine to load it again. Call it before switching models. */
   readonly dispose: () => Promise<void>;
 }

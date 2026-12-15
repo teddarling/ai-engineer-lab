@@ -146,7 +146,7 @@ export const evalRuns = snakeCase.table("eval_runs", {
   dtype: text().notNull(),
   /** What changed between runs of the same eval, e.g. the strategy: "repair". */
   variant: text().notNull(),
-  /** "running" | "done" | "cancelled" */
+  /** "running" | "done" | "cancelled" | "failed" */
   status: text().notNull(),
   startedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   endedAt: timestamp({ withTimezone: true }),
@@ -160,6 +160,10 @@ export const evalRuns = snakeCase.table("eval_runs", {
   machine: text(),
   /** A hash of the dataset's cases, so runs on different datasets are never compared silently. */
   datasetHash: text(),
+  /** How long the model took to load for this run (M04)… */
+  loadMs: doublePrecision(),
+  /** …and from where: "download" (cold), "cache" (warm), or "memory" (already loaded). */
+  loadFrom: text(),
 });
 
 /** One scorer's result on one case of a run. */

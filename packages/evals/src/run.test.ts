@@ -111,3 +111,35 @@ describe("runEval with repeats", () => {
     expect(new Set(results.map((r) => r.repeat))).toEqual(new Set([0, 1, 2]));
   });
 });
+
+describe("runEval when the engine fails", () => {
+  // A lost device or an unloaded model isn't the model getting the answer wrong.
+  it("ends the run as failed, and doesn't score the case it couldn't run", async () => {
+    const db = await createMemoryDb();
+    const calls: string[] = [];
+    const broken = defineEval<null>({
+      name: "broken-eval",
+      dataset,
+      scorers: [parses],
+      task: async (c) => {
+        calls.push(c.id);
+        return calls.length === 1
+          ? { text: "{}", json: {}, metrics }
+          : { text: "", json: undefined, metrics, error: "device lost" };
+      },
+    });
+    const errors: string[] = [];
+    const runId = await runEval(broken, {
+      db,
+      tracer: createTracer({ sinks: [createDbSink(db)] }),
+      context: null,
+      run: { model: "fake", device: "webgpu", dtype: "q4", variant: "v2" },
+      repeats: 3,
+      onError: (message) => errors.push(message),
+    });
+    expect(calls).toEqual(["A", "B"]);
+    expect(await getEvalRun(db, runId)).toMatchObject({ status: "failed" });
+    expect((await listEvalResults(db, runId)).map((r) => r.caseId)).toEqual(["A"]);
+    expect(errors).toEqual(["device lost"]);
+  });
+});

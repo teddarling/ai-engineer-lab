@@ -28,6 +28,7 @@ import { courseMeta } from "~/course-meta";
 import { useCourseMode } from "~/course-mode";
 import { getDb } from "~/database";
 import { getTextEngine } from "~/engines";
+import { useDownloadConfirm } from "~/features/useDownloadConfirm";
 import { EVAL_CASE_SPAN } from "~/features/evals/run-golden";
 import { createScriptedEngine, scriptedRender } from "~/features/playground/scripted-engine";
 import {
@@ -113,6 +114,7 @@ export default function Lab02({ loaderData }: Route.ComponentProps) {
   const [showTemplate, setShowTemplate] = useState(false);
   const [templates, setTemplates] = useState<Record<string, TemplateView | null>>({});
   const [busy, setBusy] = useState(false);
+  const { confirmDownload, confirmPrompt } = useDownloadConfirm();
   const [talking, setTalking] = useState<Promise<
     Awaited<ReturnType<typeof startRecording>>
   > | null>(null);
@@ -142,6 +144,7 @@ export default function Lab02({ loaderData }: Route.ComponentProps) {
     const settings = columns[name];
     const model = findModel(settings.modelId) as ModelEntry;
     // getTextEngine disposes the other column's model first: two at once can run a G1 machine out of memory.
+    if (!scripted && !(await confirmDownload(model, chooseRuntime(profile, model).dtype))) return;
     const engine = await engineFor(model);
     const loaded = await engine.load();
     if (!loaded.ok) {
@@ -250,6 +253,7 @@ export default function Lab02({ loaderData }: Route.ComponentProps) {
         </p>
       </header>
       <Worksheet tasks={TASKS} />
+      {confirmPrompt}
       <section className="space-y-3 rounded-lg border p-4">
         <div className="flex flex-wrap items-center gap-2">
           <select

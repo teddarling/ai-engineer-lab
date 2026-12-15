@@ -22,6 +22,7 @@ import { Worksheet, type WorksheetTask } from "~/components/worksheet";
 import { courseMeta } from "~/course-meta";
 import { useCourseMode } from "~/course-mode";
 import { getDb } from "~/database";
+import { useDownloadConfirm } from "~/features/useDownloadConfirm";
 import { getForceWasm } from "~/force-wasm";
 import { ReferenceFileSchema } from "~/reference-runs";
 import type { Route } from "./+types/labs.01-first-model";
@@ -125,10 +126,12 @@ export default function Lab01({ loaderData }: Route.ComponentProps) {
   const badge = on ? <CourseBadge {...course} /> : null;
   const revalidator = useRevalidator();
   const [error, setError] = useState<string | null>(null);
+  const { confirmDownload, confirmPrompt } = useDownloadConfirm();
   const { profile, rows, reference } = loaderData;
 
   const run = async (model: ModelEntry, device: Device, dtype: Dtype) => {
     setError(null);
+    if (!(await confirmDownload(model, dtype))) return;
     const outcome = await benchAndSave(model, { device, dtype }, profile);
     if (!outcome.ok) setError(outcome.error.message);
     await revalidator.revalidate();
@@ -167,6 +170,7 @@ export default function Lab01({ loaderData }: Route.ComponentProps) {
           </dl>
         </Panel>
       </div>
+      {confirmPrompt}
       {error ? <p className="text-destructive">{error}</p> : null}
       <BenchResults rows={rows} reference={reference} badge={badge} />
     </main>

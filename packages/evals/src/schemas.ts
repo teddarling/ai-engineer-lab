@@ -1,7 +1,14 @@
 import { z } from "zod";
 
 /** The tags a golden-set brief can carry. */
-export const CaseTagSchema = z.enum(["short", "long", "ambiguous", "needs-sources"]);
+export const CaseTagSchema = z.enum([
+  "short",
+  "long",
+  "ambiguous",
+  "needs-sources",
+  // M04: the five cases to run while experimenting, one or more of each kind.
+  "smoke",
+]);
 
 export const BriefInputSchema = z.object({
   brief: z.string().min(1),
@@ -49,12 +56,19 @@ export const EvalMetricsSchema = z.object({
   reasoningTokens: z.int().nonnegative(),
   durationMs: z.number().nonnegative(),
   outputTokensPerSec: z.number().nonnegative(),
+  /** To the first attempt's first token (M04). Runs from before it don't have it. */
+  ttftMs: z.number().nonnegative().optional(),
 });
 /** Tokens and speed for one case of a run. */
 export interface EvalMetrics extends z.infer<typeof EvalMetricsSchema> {}
 
-export const EvalRunStatusSchema = z.enum(["running", "done", "cancelled"]);
+/** "failed": the engine broke (device lost, out of memory). That isn't a wrong answer. */
+export const EvalRunStatusSchema = z.enum(["running", "done", "cancelled", "failed"]);
 export type EvalRunStatus = z.infer<typeof EvalRunStatusSchema>;
+
+/** Where a run's model came from when it loaded. */
+export const LoadFromSchema = z.enum(["download", "cache", "memory"]);
+export type LoadFrom = z.infer<typeof LoadFromSchema>;
 
 export const EvalRunSchema = z.object({
   id: z.string().min(1),
@@ -75,6 +89,8 @@ export const EvalRunSchema = z.object({
   source: z.enum(["local", "reference"]),
   machine: z.string().nullable(),
   datasetHash: z.string().nullable(),
+  loadMs: z.number().nullable(),
+  loadFrom: LoadFromSchema.nullable(),
 });
 /** One run of an eval: dataset × task × model × variant. */
 export interface EvalRun extends z.infer<typeof EvalRunSchema> {}

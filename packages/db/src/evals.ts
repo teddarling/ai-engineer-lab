@@ -65,11 +65,11 @@ export const insertEvalRunWithResults = async (
   });
 };
 
-/** Marks a run finished (or cancelled) and stamps its end time. */
+/** Marks a run finished (or cancelled, or failed) and stamps its end time. */
 export const finishEvalRun = async (
   db: WorkbenchDb,
   id: string,
-  status: "done" | "cancelled",
+  status: "done" | "cancelled" | "failed",
 ): Promise<void> => {
   await db.orm.update(evalRuns).set({ status, endedAt: new Date() }).where(eq(evalRuns.id, id));
 };

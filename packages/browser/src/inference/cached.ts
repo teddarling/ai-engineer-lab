@@ -1,8 +1,8 @@
-import { ModelRegistry } from "@huggingface/transformers";
+import { env, ModelRegistry } from "@huggingface/transformers";
 import { weightsKey, type Dtype, type ModelEntry } from "@workbench/core/models";
 
-/** The weights the app ever chooses (see chooseRuntime). */
-const CHOSEN: readonly Dtype[] = ["q4", "q4f16"];
+/** The weights a learner can pick: the ones chooseRuntime picks, and q8 from the labs. */
+const CHOSEN: readonly Dtype[] = ["q4", "q4f16", "q8"];
 
 /**
  * Which weights are completely in this browser's model cache, as weightsKey()s. It must
@@ -26,4 +26,17 @@ export const listCachedWeights = async (
     }),
   );
   return new Set(found.flat());
+};
+
+/**
+ * Deletes one dtype's weight files from the browser's cache. Not clear_cache(): it also
+ * removes config.json, and then every other dtype of the model reads as not downloaded.
+ */
+export const deleteCachedWeights = async (modelId: string, dtype: Dtype): Promise<void> => {
+  const files = await ModelRegistry.get_model_files(modelId, { dtype });
+  const weights = files.filter((file) => file.startsWith("onnx/"));
+  const cache = await caches.open(env.cacheKey);
+  const ours = (url: string) =>
+    url.includes(`/${modelId}/resolve/`) && weights.some((file) => url.endsWith(`/${file}`));
+  for (const request of await cache.keys()) if (ours(request.url)) await cache.delete(request);
 };

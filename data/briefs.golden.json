@@ -7,7 +7,7 @@
       "input": {
         "brief": "60-second video for first-time balcony gardeners: three herbs that survive a small, sunny balcony."
       },
-      "tags": ["short"],
+      "tags": ["short", "smoke"],
       "notes": "Hook in the first line, three named herbs, one tip each, ends with a call to action."
     },
     {
@@ -15,13 +15,13 @@
       "input": {
         "brief": "Explain why my sourdough starter smells like nail polish remover, and what to do about it. Audience: home bakers who just started."
       },
-      "tags": ["needs-sources"],
+      "tags": ["needs-sources", "smoke"],
       "notes": "Says hunger/acetone plainly, gives a feeding fix. Shouldn't invent chemistry."
     },
     {
       "id": "B03",
       "input": { "brief": "Reel about budgeting." },
-      "tags": ["short", "ambiguous"],
+      "tags": ["short", "ambiguous", "smoke"],
       "notes": "Too vague. A good draft picks one angle and says so, or stays very general."
     },
     {
@@ -45,7 +45,7 @@
       "input": {
         "brief": "I run a small bike repair shop. I want a 90-second video telling local riders why they should get a spring tune-up, what we check, and that we're open Saturdays. Friendly, not salesy. End with our name, Spoke & Sprocket."
       },
-      "tags": ["long"],
+      "tags": ["long", "smoke"],
       "notes": "Mentions the checks, Saturdays, and the shop name at the end. Not pushy."
     },
     {
@@ -75,7 +75,7 @@
       "input": {
         "brief": "Explain compound interest to teenagers in under a minute, with one simple example using round numbers. No jargon."
       },
-      "tags": ["short"],
+      "tags": ["short", "smoke"],
       "notes": "One worked example with correct arithmetic. No jargon."
     },
     {

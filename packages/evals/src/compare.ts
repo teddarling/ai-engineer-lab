@@ -50,7 +50,7 @@ export interface RunSummary {
 const metricsOf = (m: unknown) => (m ?? {}) as Partial<EvalMetrics>;
 
 /** Passes out of runs for each case, for one scorer. */
-const tally = (results: readonly ResultRow[], scorer: string) => {
+export const tally = (results: readonly ResultRow[], scorer: string) => {
   const byCase = new Map<string, { passed: number; runs: number }>();
   for (const r of results) {
     if (r.scorer !== scorer) continue;

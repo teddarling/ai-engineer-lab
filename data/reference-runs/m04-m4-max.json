@@ -1,0 +1,3420 @@
+{
+  "machine": "Apple M4 Max, 48 GB unified",
+  "tier": "G3",
+  "recorded": "2026-12-15, Google Chrome 159, Chromium 159",
+  "datasetId": "briefs-golden@1",
+  "datasetHash": "29aeaa02",
+  "runs": [
+    {
+      "name": "script-plan-json",
+      "model": "onnx-community/gpt-oss-20b-ONNX",
+      "device": "webgpu",
+      "dtype": "q4f16",
+      "variant": "constrained",
+      "repeats": 1,
+      "loadMs": 0,
+      "loadFrom": "memory",
+      "results": [
+        {
+          "caseId": "B01",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "2 beats",
+          "metrics": {
+            "inputTokens": 107,
+            "outputTokens": 483,
+            "reasoningTokens": 0,
+            "durationMs": 7889,
+            "outputTokensPerSec": 66.9,
+            "ttftMs": 679
+          }
+        },
+        {
+          "caseId": "B01",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 0,
+          "note": "11s, want 60s \u00b125%",
+          "metrics": {
+            "inputTokens": 107,
+            "outputTokens": 483,
+            "reasoningTokens": 0,
+            "durationMs": 7889,
+            "outputTokensPerSec": 66.9,
+            "ttftMs": 679
+          }
+        },
+        {
+          "caseId": "B01",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 107,
+            "outputTokens": 483,
+            "reasoningTokens": 0,
+            "durationMs": 7889,
+            "outputTokensPerSec": 66.9,
+            "ttftMs": 679
+          }
+        },
+        {
+          "caseId": "B01",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 107,
+            "outputTokens": 483,
+            "reasoningTokens": 0,
+            "durationMs": 7889,
+            "outputTokensPerSec": 66.9,
+            "ttftMs": 679
+          }
+        },
+        {
+          "caseId": "B01",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 107,
+            "outputTokens": 483,
+            "reasoningTokens": 0,
+            "durationMs": 7889,
+            "outputTokensPerSec": 66.9,
+            "ttftMs": 679
+          }
+        },
+        {
+          "caseId": "B02",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "2 beats",
+          "metrics": {
+            "inputTokens": 117,
+            "outputTokens": 443,
+            "reasoningTokens": 0,
+            "durationMs": 6911,
+            "outputTokensPerSec": 67.7,
+            "ttftMs": 381
+          }
+        },
+        {
+          "caseId": "B02",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 0,
+          "note": "8s, want 60s \u00b125%",
+          "metrics": {
+            "inputTokens": 117,
+            "outputTokens": 443,
+            "reasoningTokens": 0,
+            "durationMs": 6911,
+            "outputTokensPerSec": 67.7,
+            "ttftMs": 381
+          }
+        },
+        {
+          "caseId": "B02",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 117,
+            "outputTokens": 443,
+            "reasoningTokens": 0,
+            "durationMs": 6911,
+            "outputTokensPerSec": 67.7,
+            "ttftMs": 381
+          }
+        },
+        {
+          "caseId": "B02",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 117,
+            "outputTokens": 443,
+            "reasoningTokens": 0,
+            "durationMs": 6911,
+            "outputTokensPerSec": 67.7,
+            "ttftMs": 381
+          }
+        },
+        {
+          "caseId": "B02",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 117,
+            "outputTokens": 443,
+            "reasoningTokens": 0,
+            "durationMs": 6911,
+            "outputTokensPerSec": 67.7,
+            "ttftMs": 381
+          }
+        },
+        {
+          "caseId": "B03",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "2 beats",
+          "metrics": {
+            "inputTokens": 93,
+            "outputTokens": 365,
+            "reasoningTokens": 0,
+            "durationMs": 5585,
+            "outputTokensPerSec": 69.5,
+            "ttftMs": 346
+          }
+        },
+        {
+          "caseId": "B03",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 0,
+          "note": "2s, want 60s \u00b125%",
+          "metrics": {
+            "inputTokens": 93,
+            "outputTokens": 365,
+            "reasoningTokens": 0,
+            "durationMs": 5585,
+            "outputTokensPerSec": 69.5,
+            "ttftMs": 346
+          }
+        },
+        {
+          "caseId": "B03",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 93,
+            "outputTokens": 365,
+            "reasoningTokens": 0,
+            "durationMs": 5585,
+            "outputTokensPerSec": 69.5,
+            "ttftMs": 346
+          }
+        },
+        {
+          "caseId": "B03",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 93,
+            "outputTokens": 365,
+            "reasoningTokens": 0,
+            "durationMs": 5585,
+            "outputTokensPerSec": 69.5,
+            "ttftMs": 346
+          }
+        },
+        {
+          "caseId": "B03",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 93,
+            "outputTokens": 365,
+            "reasoningTokens": 0,
+            "durationMs": 5585,
+            "outputTokensPerSec": 69.5,
+            "ttftMs": 346
+          }
+        },
+        {
+          "caseId": "B04",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "2 beats",
+          "metrics": {
+            "inputTokens": 120,
+            "outputTokens": 283,
+            "reasoningTokens": 0,
+            "durationMs": 4562,
+            "outputTokensPerSec": 68.3,
+            "ttftMs": 431
+          }
+        },
+        {
+          "caseId": "B04",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 0,
+          "note": "2s, want 45s \u00b125%",
+          "metrics": {
+            "inputTokens": 120,
+            "outputTokens": 283,
+            "reasoningTokens": 0,
+            "durationMs": 4562,
+            "outputTokensPerSec": 68.3,
+            "ttftMs": 431
+          }
+        },
+        {
+          "caseId": "B04",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 120,
+            "outputTokens": 283,
+            "reasoningTokens": 0,
+            "durationMs": 4562,
+            "outputTokensPerSec": 68.3,
+            "ttftMs": 431
+          }
+        },
+        {
+          "caseId": "B04",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 120,
+            "outputTokens": 283,
+            "reasoningTokens": 0,
+            "durationMs": 4562,
+            "outputTokensPerSec": 68.3,
+            "ttftMs": 431
+          }
+        },
+        {
+          "caseId": "B04",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 120,
+            "outputTokens": 283,
+            "reasoningTokens": 0,
+            "durationMs": 4562,
+            "outputTokensPerSec": 68.3,
+            "ttftMs": 431
+          }
+        },
+        {
+          "caseId": "B05",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "2 beats",
+          "metrics": {
+            "inputTokens": 110,
+            "outputTokens": 1422,
+            "reasoningTokens": 0,
+            "durationMs": 23940,
+            "outputTokensPerSec": 60.3,
+            "ttftMs": 380
+          }
+        },
+        {
+          "caseId": "B05",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 0,
+          "note": "2s, want 60s \u00b125%",
+          "metrics": {
+            "inputTokens": 110,
+            "outputTokens": 1422,
+            "reasoningTokens": 0,
+            "durationMs": 23940,
+            "outputTokensPerSec": 60.3,
+            "ttftMs": 380
+          }
+        },
+        {
+          "caseId": "B05",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 110,
+            "outputTokens": 1422,
+            "reasoningTokens": 0,
+            "durationMs": 23940,
+            "outputTokensPerSec": 60.3,
+            "ttftMs": 380
+          }
+        },
+        {
+          "caseId": "B05",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 110,
+            "outputTokens": 1422,
+            "reasoningTokens": 0,
+            "durationMs": 23940,
+            "outputTokensPerSec": 60.3,
+            "ttftMs": 380
+          }
+        },
+        {
+          "caseId": "B05",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 110,
+            "outputTokens": 1422,
+            "reasoningTokens": 0,
+            "durationMs": 23940,
+            "outputTokensPerSec": 60.3,
+            "ttftMs": 380
+          }
+        },
+        {
+          "caseId": "B06",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "2 beats",
+          "metrics": {
+            "inputTokens": 143,
+            "outputTokens": 87,
+            "reasoningTokens": 0,
+            "durationMs": 1545,
+            "outputTokensPerSec": 76.1,
+            "ttftMs": 415
+          }
+        },
+        {
+          "caseId": "B06",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 0,
+          "note": "3s, want 90s \u00b125%",
+          "metrics": {
+            "inputTokens": 143,
+            "outputTokens": 87,
+            "reasoningTokens": 0,
+            "durationMs": 1545,
+            "outputTokensPerSec": 76.1,
+            "ttftMs": 415
+          }
+        },
+        {
+          "caseId": "B06",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 143,
+            "outputTokens": 87,
+            "reasoningTokens": 0,
+            "durationMs": 1545,
+            "outputTokensPerSec": 76.1,
+            "ttftMs": 415
+          }
+        },
+        {
+          "caseId": "B06",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 143,
+            "outputTokens": 87,
+            "reasoningTokens": 0,
+            "durationMs": 1545,
+            "outputTokensPerSec": 76.1,
+            "ttftMs": 415
+          }
+        },
+        {
+          "caseId": "B06",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 143,
+            "outputTokens": 87,
+            "reasoningTokens": 0,
+            "durationMs": 1545,
+            "outputTokensPerSec": 76.1,
+            "ttftMs": 415
+          }
+        },
+        {
+          "caseId": "B07",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "2 beats",
+          "metrics": {
+            "inputTokens": 105,
+            "outputTokens": 87,
+            "reasoningTokens": 0,
+            "durationMs": 1473,
+            "outputTokensPerSec": 77,
+            "ttftMs": 357
+          }
+        },
+        {
+          "caseId": "B07",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 0,
+          "note": "3s, want 60s \u00b125%",
+          "metrics": {
+            "inputTokens": 105,
+            "outputTokens": 87,
+            "reasoningTokens": 0,
+            "durationMs": 1473,
+            "outputTokensPerSec": 77,
+            "ttftMs": 357
+          }
+        },
+        {
+          "caseId": "B07",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 105,
+            "outputTokens": 87,
+            "reasoningTokens": 0,
+            "durationMs": 1473,
+            "outputTokensPerSec": 77,
+            "ttftMs": 357
+          }
+        },
+        {
+          "caseId": "B07",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 105,
+            "outputTokens": 87,
+            "reasoningTokens": 0,
+            "durationMs": 1473,
+            "outputTokensPerSec": 77,
+            "ttftMs": 357
+          }
+        },
+        {
+          "caseId": "B07",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 105,
+            "outputTokens": 87,
+            "reasoningTokens": 0,
+            "durationMs": 1473,
+            "outputTokensPerSec": 77,
+            "ttftMs": 357
+          }
+        },
+        {
+          "caseId": "B08",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "2 beats",
+          "metrics": {
+            "inputTokens": 95,
+            "outputTokens": 321,
+            "reasoningTokens": 0,
+            "durationMs": 4956,
+            "outputTokensPerSec": 69.3,
+            "ttftMs": 340
+          }
+        },
+        {
+          "caseId": "B08",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 0,
+          "note": "3s, want 60s \u00b125%",
+          "metrics": {
+            "inputTokens": 95,
+            "outputTokens": 321,
+            "reasoningTokens": 0,
+            "durationMs": 4956,
+            "outputTokensPerSec": 69.3,
+            "ttftMs": 340
+          }
+        },
+        {
+          "caseId": "B08",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 95,
+            "outputTokens": 321,
+            "reasoningTokens": 0,
+            "durationMs": 4956,
+            "outputTokensPerSec": 69.3,
+            "ttftMs": 340
+          }
+        },
+        {
+          "caseId": "B08",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 95,
+            "outputTokens": 321,
+            "reasoningTokens": 0,
+            "durationMs": 4956,
+            "outputTokensPerSec": 69.3,
+            "ttftMs": 340
+          }
+        },
+        {
+          "caseId": "B08",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 95,
+            "outputTokens": 321,
+            "reasoningTokens": 0,
+            "durationMs": 4956,
+            "outputTokensPerSec": 69.3,
+            "ttftMs": 340
+          }
+        },
+        {
+          "caseId": "B09",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "2 beats",
+          "metrics": {
+            "inputTokens": 120,
+            "outputTokens": 615,
+            "reasoningTokens": 0,
+            "durationMs": 9384,
+            "outputTokensPerSec": 68.2,
+            "ttftMs": 383
+          }
+        },
+        {
+          "caseId": "B09",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 0,
+          "note": "2s, want 30s \u00b125%",
+          "metrics": {
+            "inputTokens": 120,
+            "outputTokens": 615,
+            "reasoningTokens": 0,
+            "durationMs": 9384,
+            "outputTokensPerSec": 68.2,
+            "ttftMs": 383
+          }
+        },
+        {
+          "caseId": "B09",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 120,
+            "outputTokens": 615,
+            "reasoningTokens": 0,
+            "durationMs": 9384,
+            "outputTokensPerSec": 68.2,
+            "ttftMs": 383
+          }
+        },
+        {
+          "caseId": "B09",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 120,
+            "outputTokens": 615,
+            "reasoningTokens": 0,
+            "durationMs": 9384,
+            "outputTokensPerSec": 68.2,
+            "ttftMs": 383
+          }
+        },
+        {
+          "caseId": "B09",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 120,
+            "outputTokens": 615,
+            "reasoningTokens": 0,
+            "durationMs": 9384,
+            "outputTokensPerSec": 68.2,
+            "ttftMs": 383
+          }
+        },
+        {
+          "caseId": "B10",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "2 beats",
+          "metrics": {
+            "inputTokens": 109,
+            "outputTokens": 266,
+            "reasoningTokens": 0,
+            "durationMs": 4459,
+            "outputTokensPerSec": 65,
+            "ttftMs": 384
+          }
+        },
+        {
+          "caseId": "B10",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 0,
+          "note": "3s, want 60s \u00b125%",
+          "metrics": {
+            "inputTokens": 109,
+            "outputTokens": 266,
+            "reasoningTokens": 0,
+            "durationMs": 4459,
+            "outputTokensPerSec": 65,
+            "ttftMs": 384
+          }
+        },
+        {
+          "caseId": "B10",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 109,
+            "outputTokens": 266,
+            "reasoningTokens": 0,
+            "durationMs": 4459,
+            "outputTokensPerSec": 65,
+            "ttftMs": 384
+          }
+        },
+        {
+          "caseId": "B10",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 109,
+            "outputTokens": 266,
+            "reasoningTokens": 0,
+            "durationMs": 4459,
+            "outputTokensPerSec": 65,
+            "ttftMs": 384
+          }
+        },
+        {
+          "caseId": "B10",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 109,
+            "outputTokens": 266,
+            "reasoningTokens": 0,
+            "durationMs": 4459,
+            "outputTokensPerSec": 65,
+            "ttftMs": 384
+          }
+        },
+        {
+          "caseId": "B11",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "2 beats",
+          "metrics": {
+            "inputTokens": 158,
+            "outputTokens": 184,
+            "reasoningTokens": 0,
+            "durationMs": 3020,
+            "outputTokensPerSec": 70.9,
+            "ttftMs": 440
+          }
+        },
+        {
+          "caseId": "B11",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 0,
+          "note": "6s, want 60s \u00b125%",
+          "metrics": {
+            "inputTokens": 158,
+            "outputTokens": 184,
+            "reasoningTokens": 0,
+            "durationMs": 3020,
+            "outputTokensPerSec": 70.9,
+            "ttftMs": 440
+          }
+        },
+        {
+          "caseId": "B11",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 158,
+            "outputTokens": 184,
+            "reasoningTokens": 0,
+            "durationMs": 3020,
+            "outputTokensPerSec": 70.9,
+            "ttftMs": 440
+          }
+        },
+        {
+          "caseId": "B11",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 158,
+            "outputTokens": 184,
+            "reasoningTokens": 0,
+            "durationMs": 3020,
+            "outputTokensPerSec": 70.9,
+            "ttftMs": 440
+          }
+        },
+        {
+          "caseId": "B11",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 158,
+            "outputTokens": 184,
+            "reasoningTokens": 0,
+            "durationMs": 3020,
+            "outputTokensPerSec": 70.9,
+            "ttftMs": 440
+          }
+        },
+        {
+          "caseId": "B12",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "2 beats",
+          "metrics": {
+            "inputTokens": 108,
+            "outputTokens": 308,
+            "reasoningTokens": 0,
+            "durationMs": 4727,
+            "outputTokensPerSec": 70.7,
+            "ttftMs": 384
+          }
+        },
+        {
+          "caseId": "B12",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 0,
+          "note": "2s, want 60s \u00b125%",
+          "metrics": {
+            "inputTokens": 108,
+            "outputTokens": 308,
+            "reasoningTokens": 0,
+            "durationMs": 4727,
+            "outputTokensPerSec": 70.7,
+            "ttftMs": 384
+          }
+        },
+        {
+          "caseId": "B12",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 108,
+            "outputTokens": 308,
+            "reasoningTokens": 0,
+            "durationMs": 4727,
+            "outputTokensPerSec": 70.7,
+            "ttftMs": 384
+          }
+        },
+        {
+          "caseId": "B12",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 108,
+            "outputTokens": 308,
+            "reasoningTokens": 0,
+            "durationMs": 4727,
+            "outputTokensPerSec": 70.7,
+            "ttftMs": 384
+          }
+        },
+        {
+          "caseId": "B12",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 108,
+            "outputTokens": 308,
+            "reasoningTokens": 0,
+            "durationMs": 4727,
+            "outputTokensPerSec": 70.7,
+            "ttftMs": 384
+          }
+        },
+        {
+          "caseId": "B13",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "2 beats",
+          "metrics": {
+            "inputTokens": 93,
+            "outputTokens": 196,
+            "reasoningTokens": 0,
+            "durationMs": 2957,
+            "outputTokensPerSec": 74.7,
+            "ttftMs": 348
+          }
+        },
+        {
+          "caseId": "B13",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 0,
+          "note": "3s, want 60s \u00b125%",
+          "metrics": {
+            "inputTokens": 93,
+            "outputTokens": 196,
+            "reasoningTokens": 0,
+            "durationMs": 2957,
+            "outputTokensPerSec": 74.7,
+            "ttftMs": 348
+          }
+        },
+        {
+          "caseId": "B13",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 93,
+            "outputTokens": 196,
+            "reasoningTokens": 0,
+            "durationMs": 2957,
+            "outputTokensPerSec": 74.7,
+            "ttftMs": 348
+          }
+        },
+        {
+          "caseId": "B13",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 93,
+            "outputTokens": 196,
+            "reasoningTokens": 0,
+            "durationMs": 2957,
+            "outputTokensPerSec": 74.7,
+            "ttftMs": 348
+          }
+        },
+        {
+          "caseId": "B13",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 93,
+            "outputTokens": 196,
+            "reasoningTokens": 0,
+            "durationMs": 2957,
+            "outputTokensPerSec": 74.7,
+            "ttftMs": 348
+          }
+        },
+        {
+          "caseId": "B14",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "2 beats",
+          "metrics": {
+            "inputTokens": 113,
+            "outputTokens": 63,
+            "reasoningTokens": 0,
+            "durationMs": 1172,
+            "outputTokensPerSec": 78.2,
+            "ttftMs": 380
+          }
+        },
+        {
+          "caseId": "B14",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 0,
+          "note": "3s, want 60s \u00b125%",
+          "metrics": {
+            "inputTokens": 113,
+            "outputTokens": 63,
+            "reasoningTokens": 0,
+            "durationMs": 1172,
+            "outputTokensPerSec": 78.2,
+            "ttftMs": 380
+          }
+        },
+        {
+          "caseId": "B14",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 113,
+            "outputTokens": 63,
+            "reasoningTokens": 0,
+            "durationMs": 1172,
+            "outputTokensPerSec": 78.2,
+            "ttftMs": 380
+          }
+        },
+        {
+          "caseId": "B14",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 113,
+            "outputTokens": 63,
+            "reasoningTokens": 0,
+            "durationMs": 1172,
+            "outputTokensPerSec": 78.2,
+            "ttftMs": 380
+          }
+        },
+        {
+          "caseId": "B14",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 113,
+            "outputTokens": 63,
+            "reasoningTokens": 0,
+            "durationMs": 1172,
+            "outputTokensPerSec": 78.2,
+            "ttftMs": 380
+          }
+        },
+        {
+          "caseId": "B15",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "2 beats",
+          "metrics": {
+            "inputTokens": 153,
+            "outputTokens": 96,
+            "reasoningTokens": 0,
+            "durationMs": 1735,
+            "outputTokensPerSec": 73.2,
+            "ttftMs": 437
+          }
+        },
+        {
+          "caseId": "B15",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 0,
+          "note": "6s, want 75s \u00b125%",
+          "metrics": {
+            "inputTokens": 153,
+            "outputTokens": 96,
+            "reasoningTokens": 0,
+            "durationMs": 1735,
+            "outputTokensPerSec": 73.2,
+            "ttftMs": 437
+          }
+        },
+        {
+          "caseId": "B15",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 153,
+            "outputTokens": 96,
+            "reasoningTokens": 0,
+            "durationMs": 1735,
+            "outputTokensPerSec": 73.2,
+            "ttftMs": 437
+          }
+        },
+        {
+          "caseId": "B15",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 153,
+            "outputTokens": 96,
+            "reasoningTokens": 0,
+            "durationMs": 1735,
+            "outputTokensPerSec": 73.2,
+            "ttftMs": 437
+          }
+        },
+        {
+          "caseId": "B15",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 153,
+            "outputTokens": 96,
+            "reasoningTokens": 0,
+            "durationMs": 1735,
+            "outputTokensPerSec": 73.2,
+            "ttftMs": 437
+          }
+        }
+      ]
+    },
+    {
+      "name": "script-plan-json",
+      "model": "onnx-community/gpt-oss-20b-ONNX",
+      "device": "webgpu",
+      "dtype": "q4f16",
+      "variant": "repair+think",
+      "repeats": 1,
+      "loadMs": 0,
+      "loadFrom": "memory",
+      "results": [
+        {
+          "caseId": "B01",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "6 beats",
+          "metrics": {
+            "inputTokens": 294,
+            "outputTokens": 381,
+            "reasoningTokens": 224,
+            "durationMs": 6503,
+            "outputTokensPerSec": 64.7,
+            "ttftMs": 630
+          }
+        },
+        {
+          "caseId": "B01",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 1,
+          "note": "60s of 60s",
+          "metrics": {
+            "inputTokens": 294,
+            "outputTokens": 381,
+            "reasoningTokens": 224,
+            "durationMs": 6503,
+            "outputTokensPerSec": 64.7,
+            "ttftMs": 630
+          }
+        },
+        {
+          "caseId": "B01",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 294,
+            "outputTokens": 381,
+            "reasoningTokens": 224,
+            "durationMs": 6503,
+            "outputTokensPerSec": 64.7,
+            "ttftMs": 630
+          }
+        },
+        {
+          "caseId": "B01",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 294,
+            "outputTokens": 381,
+            "reasoningTokens": 224,
+            "durationMs": 6503,
+            "outputTokensPerSec": 64.7,
+            "ttftMs": 630
+          }
+        },
+        {
+          "caseId": "B01",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 294,
+            "outputTokens": 381,
+            "reasoningTokens": 224,
+            "durationMs": 6503,
+            "outputTokensPerSec": 64.7,
+            "ttftMs": 630
+          }
+        },
+        {
+          "caseId": "B02",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "5 beats",
+          "metrics": {
+            "inputTokens": 304,
+            "outputTokens": 363,
+            "reasoningTokens": 103,
+            "durationMs": 6390,
+            "outputTokensPerSec": 63.6,
+            "ttftMs": 699
+          }
+        },
+        {
+          "caseId": "B02",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 1,
+          "note": "50s of 60s",
+          "metrics": {
+            "inputTokens": 304,
+            "outputTokens": 363,
+            "reasoningTokens": 103,
+            "durationMs": 6390,
+            "outputTokensPerSec": 63.6,
+            "ttftMs": 699
+          }
+        },
+        {
+          "caseId": "B02",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 304,
+            "outputTokens": 363,
+            "reasoningTokens": 103,
+            "durationMs": 6390,
+            "outputTokensPerSec": 63.6,
+            "ttftMs": 699
+          }
+        },
+        {
+          "caseId": "B02",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 304,
+            "outputTokens": 363,
+            "reasoningTokens": 103,
+            "durationMs": 6390,
+            "outputTokensPerSec": 63.6,
+            "ttftMs": 699
+          }
+        },
+        {
+          "caseId": "B02",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 304,
+            "outputTokens": 363,
+            "reasoningTokens": 103,
+            "durationMs": 6390,
+            "outputTokensPerSec": 63.6,
+            "ttftMs": 699
+          }
+        },
+        {
+          "caseId": "B03",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "4 beats",
+          "metrics": {
+            "inputTokens": 280,
+            "outputTokens": 403,
+            "reasoningTokens": 282,
+            "durationMs": 7118,
+            "outputTokensPerSec": 62.6,
+            "ttftMs": 698
+          }
+        },
+        {
+          "caseId": "B03",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 0,
+          "note": "36s, want 60s \u00b125%",
+          "metrics": {
+            "inputTokens": 280,
+            "outputTokens": 403,
+            "reasoningTokens": 282,
+            "durationMs": 7118,
+            "outputTokensPerSec": 62.6,
+            "ttftMs": 698
+          }
+        },
+        {
+          "caseId": "B03",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 280,
+            "outputTokens": 403,
+            "reasoningTokens": 282,
+            "durationMs": 7118,
+            "outputTokensPerSec": 62.6,
+            "ttftMs": 698
+          }
+        },
+        {
+          "caseId": "B03",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 280,
+            "outputTokens": 403,
+            "reasoningTokens": 282,
+            "durationMs": 7118,
+            "outputTokensPerSec": 62.6,
+            "ttftMs": 698
+          }
+        },
+        {
+          "caseId": "B03",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 280,
+            "outputTokens": 403,
+            "reasoningTokens": 282,
+            "durationMs": 7118,
+            "outputTokensPerSec": 62.6,
+            "ttftMs": 698
+          }
+        },
+        {
+          "caseId": "B04",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "5 beats",
+          "metrics": {
+            "inputTokens": 307,
+            "outputTokens": 621,
+            "reasoningTokens": 433,
+            "durationMs": 10960,
+            "outputTokensPerSec": 60.4,
+            "ttftMs": 697
+          }
+        },
+        {
+          "caseId": "B04",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 1,
+          "note": "45s of 45s",
+          "metrics": {
+            "inputTokens": 307,
+            "outputTokens": 621,
+            "reasoningTokens": 433,
+            "durationMs": 10960,
+            "outputTokensPerSec": 60.4,
+            "ttftMs": 697
+          }
+        },
+        {
+          "caseId": "B04",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 307,
+            "outputTokens": 621,
+            "reasoningTokens": 433,
+            "durationMs": 10960,
+            "outputTokensPerSec": 60.4,
+            "ttftMs": 697
+          }
+        },
+        {
+          "caseId": "B04",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 307,
+            "outputTokens": 621,
+            "reasoningTokens": 433,
+            "durationMs": 10960,
+            "outputTokensPerSec": 60.4,
+            "ttftMs": 697
+          }
+        },
+        {
+          "caseId": "B04",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 307,
+            "outputTokens": 621,
+            "reasoningTokens": 433,
+            "durationMs": 10960,
+            "outputTokensPerSec": 60.4,
+            "ttftMs": 697
+          }
+        },
+        {
+          "caseId": "B05",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "5 beats",
+          "metrics": {
+            "inputTokens": 297,
+            "outputTokens": 272,
+            "reasoningTokens": 87,
+            "durationMs": 4918,
+            "outputTokensPerSec": 64.4,
+            "ttftMs": 713
+          }
+        },
+        {
+          "caseId": "B05",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 1,
+          "note": "57s of 60s",
+          "metrics": {
+            "inputTokens": 297,
+            "outputTokens": 272,
+            "reasoningTokens": 87,
+            "durationMs": 4918,
+            "outputTokensPerSec": 64.4,
+            "ttftMs": 713
+          }
+        },
+        {
+          "caseId": "B05",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 297,
+            "outputTokens": 272,
+            "reasoningTokens": 87,
+            "durationMs": 4918,
+            "outputTokensPerSec": 64.4,
+            "ttftMs": 713
+          }
+        },
+        {
+          "caseId": "B05",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 297,
+            "outputTokens": 272,
+            "reasoningTokens": 87,
+            "durationMs": 4918,
+            "outputTokensPerSec": 64.4,
+            "ttftMs": 713
+          }
+        },
+        {
+          "caseId": "B05",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 297,
+            "outputTokens": 272,
+            "reasoningTokens": 87,
+            "durationMs": 4918,
+            "outputTokensPerSec": 64.4,
+            "ttftMs": 713
+          }
+        },
+        {
+          "caseId": "B06",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "5 beats",
+          "metrics": {
+            "inputTokens": 330,
+            "outputTokens": 373,
+            "reasoningTokens": 234,
+            "durationMs": 6870,
+            "outputTokensPerSec": 61.3,
+            "ttftMs": 799
+          }
+        },
+        {
+          "caseId": "B06",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 1,
+          "note": "90s of 90s",
+          "metrics": {
+            "inputTokens": 330,
+            "outputTokens": 373,
+            "reasoningTokens": 234,
+            "durationMs": 6870,
+            "outputTokensPerSec": 61.3,
+            "ttftMs": 799
+          }
+        },
+        {
+          "caseId": "B06",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 330,
+            "outputTokens": 373,
+            "reasoningTokens": 234,
+            "durationMs": 6870,
+            "outputTokensPerSec": 61.3,
+            "ttftMs": 799
+          }
+        },
+        {
+          "caseId": "B06",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 330,
+            "outputTokens": 373,
+            "reasoningTokens": 234,
+            "durationMs": 6870,
+            "outputTokensPerSec": 61.3,
+            "ttftMs": 799
+          }
+        },
+        {
+          "caseId": "B06",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 330,
+            "outputTokens": 373,
+            "reasoningTokens": 234,
+            "durationMs": 6870,
+            "outputTokensPerSec": 61.3,
+            "ttftMs": 799
+          }
+        },
+        {
+          "caseId": "B07",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "5 beats",
+          "metrics": {
+            "inputTokens": 292,
+            "outputTokens": 463,
+            "reasoningTokens": 309,
+            "durationMs": 8352,
+            "outputTokensPerSec": 60.6,
+            "ttftMs": 724
+          }
+        },
+        {
+          "caseId": "B07",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 1,
+          "note": "60s of 60s",
+          "metrics": {
+            "inputTokens": 292,
+            "outputTokens": 463,
+            "reasoningTokens": 309,
+            "durationMs": 8352,
+            "outputTokensPerSec": 60.6,
+            "ttftMs": 724
+          }
+        },
+        {
+          "caseId": "B07",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 292,
+            "outputTokens": 463,
+            "reasoningTokens": 309,
+            "durationMs": 8352,
+            "outputTokensPerSec": 60.6,
+            "ttftMs": 724
+          }
+        },
+        {
+          "caseId": "B07",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 292,
+            "outputTokens": 463,
+            "reasoningTokens": 309,
+            "durationMs": 8352,
+            "outputTokensPerSec": 60.6,
+            "ttftMs": 724
+          }
+        },
+        {
+          "caseId": "B07",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 292,
+            "outputTokens": 463,
+            "reasoningTokens": 309,
+            "durationMs": 8352,
+            "outputTokensPerSec": 60.6,
+            "ttftMs": 724
+          }
+        },
+        {
+          "caseId": "B08",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "4 beats",
+          "metrics": {
+            "inputTokens": 282,
+            "outputTokens": 308,
+            "reasoningTokens": 185,
+            "durationMs": 5577,
+            "outputTokensPerSec": 63,
+            "ttftMs": 706
+          }
+        },
+        {
+          "caseId": "B08",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 0,
+          "note": "40s, want 60s \u00b125%",
+          "metrics": {
+            "inputTokens": 282,
+            "outputTokens": 308,
+            "reasoningTokens": 185,
+            "durationMs": 5577,
+            "outputTokensPerSec": 63,
+            "ttftMs": 706
+          }
+        },
+        {
+          "caseId": "B08",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 282,
+            "outputTokens": 308,
+            "reasoningTokens": 185,
+            "durationMs": 5577,
+            "outputTokensPerSec": 63,
+            "ttftMs": 706
+          }
+        },
+        {
+          "caseId": "B08",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 282,
+            "outputTokens": 308,
+            "reasoningTokens": 185,
+            "durationMs": 5577,
+            "outputTokensPerSec": 63,
+            "ttftMs": 706
+          }
+        },
+        {
+          "caseId": "B08",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 282,
+            "outputTokens": 308,
+            "reasoningTokens": 185,
+            "durationMs": 5577,
+            "outputTokensPerSec": 63,
+            "ttftMs": 706
+          }
+        },
+        {
+          "caseId": "B09",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "3 beats",
+          "metrics": {
+            "inputTokens": 307,
+            "outputTokens": 200,
+            "reasoningTokens": 77,
+            "durationMs": 3843,
+            "outputTokensPerSec": 64.3,
+            "ttftMs": 748
+          }
+        },
+        {
+          "caseId": "B09",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 1,
+          "note": "30s of 30s",
+          "metrics": {
+            "inputTokens": 307,
+            "outputTokens": 200,
+            "reasoningTokens": 77,
+            "durationMs": 3843,
+            "outputTokensPerSec": 64.3,
+            "ttftMs": 748
+          }
+        },
+        {
+          "caseId": "B09",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 307,
+            "outputTokens": 200,
+            "reasoningTokens": 77,
+            "durationMs": 3843,
+            "outputTokensPerSec": 64.3,
+            "ttftMs": 748
+          }
+        },
+        {
+          "caseId": "B09",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 307,
+            "outputTokens": 200,
+            "reasoningTokens": 77,
+            "durationMs": 3843,
+            "outputTokensPerSec": 64.3,
+            "ttftMs": 748
+          }
+        },
+        {
+          "caseId": "B09",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 307,
+            "outputTokens": 200,
+            "reasoningTokens": 77,
+            "durationMs": 3843,
+            "outputTokensPerSec": 64.3,
+            "ttftMs": 748
+          }
+        },
+        {
+          "caseId": "B10",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "4 beats",
+          "metrics": {
+            "inputTokens": 296,
+            "outputTokens": 544,
+            "reasoningTokens": 364,
+            "durationMs": 9727,
+            "outputTokensPerSec": 60.5,
+            "ttftMs": 752
+          }
+        },
+        {
+          "caseId": "B10",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 0,
+          "note": "36s, want 60s \u00b125%",
+          "metrics": {
+            "inputTokens": 296,
+            "outputTokens": 544,
+            "reasoningTokens": 364,
+            "durationMs": 9727,
+            "outputTokensPerSec": 60.5,
+            "ttftMs": 752
+          }
+        },
+        {
+          "caseId": "B10",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 296,
+            "outputTokens": 544,
+            "reasoningTokens": 364,
+            "durationMs": 9727,
+            "outputTokensPerSec": 60.5,
+            "ttftMs": 752
+          }
+        },
+        {
+          "caseId": "B10",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 296,
+            "outputTokens": 544,
+            "reasoningTokens": 364,
+            "durationMs": 9727,
+            "outputTokensPerSec": 60.5,
+            "ttftMs": 752
+          }
+        },
+        {
+          "caseId": "B10",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 296,
+            "outputTokens": 544,
+            "reasoningTokens": 364,
+            "durationMs": 9727,
+            "outputTokensPerSec": 60.5,
+            "ttftMs": 752
+          }
+        },
+        {
+          "caseId": "B11",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "5 beats",
+          "metrics": {
+            "inputTokens": 345,
+            "outputTokens": 413,
+            "reasoningTokens": 187,
+            "durationMs": 7496,
+            "outputTokensPerSec": 61.4,
+            "ttftMs": 791
+          }
+        },
+        {
+          "caseId": "B11",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 1,
+          "note": "60s of 60s",
+          "metrics": {
+            "inputTokens": 345,
+            "outputTokens": 413,
+            "reasoningTokens": 187,
+            "durationMs": 7496,
+            "outputTokensPerSec": 61.4,
+            "ttftMs": 791
+          }
+        },
+        {
+          "caseId": "B11",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 345,
+            "outputTokens": 413,
+            "reasoningTokens": 187,
+            "durationMs": 7496,
+            "outputTokensPerSec": 61.4,
+            "ttftMs": 791
+          }
+        },
+        {
+          "caseId": "B11",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 345,
+            "outputTokens": 413,
+            "reasoningTokens": 187,
+            "durationMs": 7496,
+            "outputTokensPerSec": 61.4,
+            "ttftMs": 791
+          }
+        },
+        {
+          "caseId": "B11",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 345,
+            "outputTokens": 413,
+            "reasoningTokens": 187,
+            "durationMs": 7496,
+            "outputTokensPerSec": 61.4,
+            "ttftMs": 791
+          }
+        },
+        {
+          "caseId": "B12",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "5 beats",
+          "metrics": {
+            "inputTokens": 295,
+            "outputTokens": 451,
+            "reasoningTokens": 218,
+            "durationMs": 8045,
+            "outputTokensPerSec": 61.2,
+            "ttftMs": 695
+          }
+        },
+        {
+          "caseId": "B12",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 1,
+          "note": "60s of 60s",
+          "metrics": {
+            "inputTokens": 295,
+            "outputTokens": 451,
+            "reasoningTokens": 218,
+            "durationMs": 8045,
+            "outputTokensPerSec": 61.2,
+            "ttftMs": 695
+          }
+        },
+        {
+          "caseId": "B12",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 295,
+            "outputTokens": 451,
+            "reasoningTokens": 218,
+            "durationMs": 8045,
+            "outputTokensPerSec": 61.2,
+            "ttftMs": 695
+          }
+        },
+        {
+          "caseId": "B12",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 295,
+            "outputTokens": 451,
+            "reasoningTokens": 218,
+            "durationMs": 8045,
+            "outputTokensPerSec": 61.2,
+            "ttftMs": 695
+          }
+        },
+        {
+          "caseId": "B12",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 295,
+            "outputTokens": 451,
+            "reasoningTokens": 218,
+            "durationMs": 8045,
+            "outputTokensPerSec": 61.2,
+            "ttftMs": 695
+          }
+        },
+        {
+          "caseId": "B13",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "5 beats",
+          "metrics": {
+            "inputTokens": 280,
+            "outputTokens": 945,
+            "reasoningTokens": 785,
+            "durationMs": 16747,
+            "outputTokensPerSec": 58.8,
+            "ttftMs": 687
+          }
+        },
+        {
+          "caseId": "B13",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 1,
+          "note": "50s of 60s",
+          "metrics": {
+            "inputTokens": 280,
+            "outputTokens": 945,
+            "reasoningTokens": 785,
+            "durationMs": 16747,
+            "outputTokensPerSec": 58.8,
+            "ttftMs": 687
+          }
+        },
+        {
+          "caseId": "B13",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 280,
+            "outputTokens": 945,
+            "reasoningTokens": 785,
+            "durationMs": 16747,
+            "outputTokensPerSec": 58.8,
+            "ttftMs": 687
+          }
+        },
+        {
+          "caseId": "B13",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 280,
+            "outputTokens": 945,
+            "reasoningTokens": 785,
+            "durationMs": 16747,
+            "outputTokensPerSec": 58.8,
+            "ttftMs": 687
+          }
+        },
+        {
+          "caseId": "B13",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 280,
+            "outputTokens": 945,
+            "reasoningTokens": 785,
+            "durationMs": 16747,
+            "outputTokensPerSec": 58.8,
+            "ttftMs": 687
+          }
+        },
+        {
+          "caseId": "B14",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "5 beats",
+          "metrics": {
+            "inputTokens": 300,
+            "outputTokens": 678,
+            "reasoningTokens": 503,
+            "durationMs": 11649,
+            "outputTokensPerSec": 61.6,
+            "ttftMs": 658
+          }
+        },
+        {
+          "caseId": "B14",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 1,
+          "note": "51s of 60s",
+          "metrics": {
+            "inputTokens": 300,
+            "outputTokens": 678,
+            "reasoningTokens": 503,
+            "durationMs": 11649,
+            "outputTokensPerSec": 61.6,
+            "ttftMs": 658
+          }
+        },
+        {
+          "caseId": "B14",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 300,
+            "outputTokens": 678,
+            "reasoningTokens": 503,
+            "durationMs": 11649,
+            "outputTokensPerSec": 61.6,
+            "ttftMs": 658
+          }
+        },
+        {
+          "caseId": "B14",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 300,
+            "outputTokens": 678,
+            "reasoningTokens": 503,
+            "durationMs": 11649,
+            "outputTokensPerSec": 61.6,
+            "ttftMs": 658
+          }
+        },
+        {
+          "caseId": "B14",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 300,
+            "outputTokens": 678,
+            "reasoningTokens": 503,
+            "durationMs": 11649,
+            "outputTokensPerSec": 61.6,
+            "ttftMs": 658
+          }
+        },
+        {
+          "caseId": "B15",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "5 beats",
+          "metrics": {
+            "inputTokens": 340,
+            "outputTokens": 587,
+            "reasoningTokens": 400,
+            "durationMs": 10152,
+            "outputTokensPerSec": 62.3,
+            "ttftMs": 739
+          }
+        },
+        {
+          "caseId": "B15",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 1,
+          "note": "75s of 75s",
+          "metrics": {
+            "inputTokens": 340,
+            "outputTokens": 587,
+            "reasoningTokens": 400,
+            "durationMs": 10152,
+            "outputTokensPerSec": 62.3,
+            "ttftMs": 739
+          }
+        },
+        {
+          "caseId": "B15",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 340,
+            "outputTokens": 587,
+            "reasoningTokens": 400,
+            "durationMs": 10152,
+            "outputTokensPerSec": 62.3,
+            "ttftMs": 739
+          }
+        },
+        {
+          "caseId": "B15",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 340,
+            "outputTokens": 587,
+            "reasoningTokens": 400,
+            "durationMs": 10152,
+            "outputTokensPerSec": 62.3,
+            "ttftMs": 739
+          }
+        },
+        {
+          "caseId": "B15",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 340,
+            "outputTokens": 587,
+            "reasoningTokens": 400,
+            "durationMs": 10152,
+            "outputTokensPerSec": 62.3,
+            "ttftMs": 739
+          }
+        }
+      ]
+    },
+    {
+      "name": "script-plan-json",
+      "model": "onnx-community/gpt-oss-20b-ONNX",
+      "device": "webgpu",
+      "dtype": "q4f16",
+      "variant": "v2+think",
+      "repeats": 1,
+      "loadMs": 30291.090000003576,
+      "loadFrom": "cache",
+      "results": [
+        {
+          "caseId": "B01",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "6 beats",
+          "metrics": {
+            "inputTokens": 294,
+            "outputTokens": 381,
+            "reasoningTokens": 224,
+            "durationMs": 7223,
+            "outputTokensPerSec": 72.7,
+            "ttftMs": 1996
+          }
+        },
+        {
+          "caseId": "B01",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 1,
+          "note": "60s of 60s",
+          "metrics": {
+            "inputTokens": 294,
+            "outputTokens": 381,
+            "reasoningTokens": 224,
+            "durationMs": 7223,
+            "outputTokensPerSec": 72.7,
+            "ttftMs": 1996
+          }
+        },
+        {
+          "caseId": "B01",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 294,
+            "outputTokens": 381,
+            "reasoningTokens": 224,
+            "durationMs": 7223,
+            "outputTokensPerSec": 72.7,
+            "ttftMs": 1996
+          }
+        },
+        {
+          "caseId": "B01",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 294,
+            "outputTokens": 381,
+            "reasoningTokens": 224,
+            "durationMs": 7223,
+            "outputTokensPerSec": 72.7,
+            "ttftMs": 1996
+          }
+        },
+        {
+          "caseId": "B01",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 294,
+            "outputTokens": 381,
+            "reasoningTokens": 224,
+            "durationMs": 7223,
+            "outputTokensPerSec": 72.7,
+            "ttftMs": 1996
+          }
+        },
+        {
+          "caseId": "B02",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "5 beats",
+          "metrics": {
+            "inputTokens": 304,
+            "outputTokens": 363,
+            "reasoningTokens": 103,
+            "durationMs": 5509,
+            "outputTokensPerSec": 73.2,
+            "ttftMs": 567
+          }
+        },
+        {
+          "caseId": "B02",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 1,
+          "note": "50s of 60s",
+          "metrics": {
+            "inputTokens": 304,
+            "outputTokens": 363,
+            "reasoningTokens": 103,
+            "durationMs": 5509,
+            "outputTokensPerSec": 73.2,
+            "ttftMs": 567
+          }
+        },
+        {
+          "caseId": "B02",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 304,
+            "outputTokens": 363,
+            "reasoningTokens": 103,
+            "durationMs": 5509,
+            "outputTokensPerSec": 73.2,
+            "ttftMs": 567
+          }
+        },
+        {
+          "caseId": "B02",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 304,
+            "outputTokens": 363,
+            "reasoningTokens": 103,
+            "durationMs": 5509,
+            "outputTokensPerSec": 73.2,
+            "ttftMs": 567
+          }
+        },
+        {
+          "caseId": "B02",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 304,
+            "outputTokens": 363,
+            "reasoningTokens": 103,
+            "durationMs": 5509,
+            "outputTokensPerSec": 73.2,
+            "ttftMs": 567
+          }
+        },
+        {
+          "caseId": "B03",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "4 beats",
+          "metrics": {
+            "inputTokens": 280,
+            "outputTokens": 403,
+            "reasoningTokens": 282,
+            "durationMs": 6213,
+            "outputTokensPerSec": 70.8,
+            "ttftMs": 536
+          }
+        },
+        {
+          "caseId": "B03",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 0,
+          "note": "36s, want 60s \u00b125%",
+          "metrics": {
+            "inputTokens": 280,
+            "outputTokens": 403,
+            "reasoningTokens": 282,
+            "durationMs": 6213,
+            "outputTokensPerSec": 70.8,
+            "ttftMs": 536
+          }
+        },
+        {
+          "caseId": "B03",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 280,
+            "outputTokens": 403,
+            "reasoningTokens": 282,
+            "durationMs": 6213,
+            "outputTokensPerSec": 70.8,
+            "ttftMs": 536
+          }
+        },
+        {
+          "caseId": "B03",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 280,
+            "outputTokens": 403,
+            "reasoningTokens": 282,
+            "durationMs": 6213,
+            "outputTokensPerSec": 70.8,
+            "ttftMs": 536
+          }
+        },
+        {
+          "caseId": "B03",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 280,
+            "outputTokens": 403,
+            "reasoningTokens": 282,
+            "durationMs": 6213,
+            "outputTokensPerSec": 70.8,
+            "ttftMs": 536
+          }
+        },
+        {
+          "caseId": "B04",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "5 beats",
+          "metrics": {
+            "inputTokens": 307,
+            "outputTokens": 621,
+            "reasoningTokens": 433,
+            "durationMs": 9721,
+            "outputTokensPerSec": 67.7,
+            "ttftMs": 566
+          }
+        },
+        {
+          "caseId": "B04",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 1,
+          "note": "45s of 45s",
+          "metrics": {
+            "inputTokens": 307,
+            "outputTokens": 621,
+            "reasoningTokens": 433,
+            "durationMs": 9721,
+            "outputTokensPerSec": 67.7,
+            "ttftMs": 566
+          }
+        },
+        {
+          "caseId": "B04",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 307,
+            "outputTokens": 621,
+            "reasoningTokens": 433,
+            "durationMs": 9721,
+            "outputTokensPerSec": 67.7,
+            "ttftMs": 566
+          }
+        },
+        {
+          "caseId": "B04",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 307,
+            "outputTokens": 621,
+            "reasoningTokens": 433,
+            "durationMs": 9721,
+            "outputTokensPerSec": 67.7,
+            "ttftMs": 566
+          }
+        },
+        {
+          "caseId": "B04",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 307,
+            "outputTokens": 621,
+            "reasoningTokens": 433,
+            "durationMs": 9721,
+            "outputTokensPerSec": 67.7,
+            "ttftMs": 566
+          }
+        },
+        {
+          "caseId": "B05",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "5 beats",
+          "metrics": {
+            "inputTokens": 297,
+            "outputTokens": 272,
+            "reasoningTokens": 87,
+            "durationMs": 4371,
+            "outputTokensPerSec": 71,
+            "ttftMs": 556
+          }
+        },
+        {
+          "caseId": "B05",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 1,
+          "note": "57s of 60s",
+          "metrics": {
+            "inputTokens": 297,
+            "outputTokens": 272,
+            "reasoningTokens": 87,
+            "durationMs": 4371,
+            "outputTokensPerSec": 71,
+            "ttftMs": 556
+          }
+        },
+        {
+          "caseId": "B05",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 297,
+            "outputTokens": 272,
+            "reasoningTokens": 87,
+            "durationMs": 4371,
+            "outputTokensPerSec": 71,
+            "ttftMs": 556
+          }
+        },
+        {
+          "caseId": "B05",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 297,
+            "outputTokens": 272,
+            "reasoningTokens": 87,
+            "durationMs": 4371,
+            "outputTokensPerSec": 71,
+            "ttftMs": 556
+          }
+        },
+        {
+          "caseId": "B05",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 297,
+            "outputTokens": 272,
+            "reasoningTokens": 87,
+            "durationMs": 4371,
+            "outputTokensPerSec": 71,
+            "ttftMs": 556
+          }
+        },
+        {
+          "caseId": "B06",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "5 beats",
+          "metrics": {
+            "inputTokens": 330,
+            "outputTokens": 373,
+            "reasoningTokens": 234,
+            "durationMs": 5945,
+            "outputTokensPerSec": 69.6,
+            "ttftMs": 597
+          }
+        },
+        {
+          "caseId": "B06",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 1,
+          "note": "90s of 90s",
+          "metrics": {
+            "inputTokens": 330,
+            "outputTokens": 373,
+            "reasoningTokens": 234,
+            "durationMs": 5945,
+            "outputTokensPerSec": 69.6,
+            "ttftMs": 597
+          }
+        },
+        {
+          "caseId": "B06",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 330,
+            "outputTokens": 373,
+            "reasoningTokens": 234,
+            "durationMs": 5945,
+            "outputTokensPerSec": 69.6,
+            "ttftMs": 597
+          }
+        },
+        {
+          "caseId": "B06",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 330,
+            "outputTokens": 373,
+            "reasoningTokens": 234,
+            "durationMs": 5945,
+            "outputTokensPerSec": 69.6,
+            "ttftMs": 597
+          }
+        },
+        {
+          "caseId": "B06",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 330,
+            "outputTokens": 373,
+            "reasoningTokens": 234,
+            "durationMs": 5945,
+            "outputTokensPerSec": 69.6,
+            "ttftMs": 597
+          }
+        },
+        {
+          "caseId": "B07",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "5 beats",
+          "metrics": {
+            "inputTokens": 292,
+            "outputTokens": 463,
+            "reasoningTokens": 309,
+            "durationMs": 7266,
+            "outputTokensPerSec": 68.8,
+            "ttftMs": 553
+          }
+        },
+        {
+          "caseId": "B07",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 1,
+          "note": "60s of 60s",
+          "metrics": {
+            "inputTokens": 292,
+            "outputTokens": 463,
+            "reasoningTokens": 309,
+            "durationMs": 7266,
+            "outputTokensPerSec": 68.8,
+            "ttftMs": 553
+          }
+        },
+        {
+          "caseId": "B07",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 292,
+            "outputTokens": 463,
+            "reasoningTokens": 309,
+            "durationMs": 7266,
+            "outputTokensPerSec": 68.8,
+            "ttftMs": 553
+          }
+        },
+        {
+          "caseId": "B07",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 292,
+            "outputTokens": 463,
+            "reasoningTokens": 309,
+            "durationMs": 7266,
+            "outputTokensPerSec": 68.8,
+            "ttftMs": 553
+          }
+        },
+        {
+          "caseId": "B07",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 292,
+            "outputTokens": 463,
+            "reasoningTokens": 309,
+            "durationMs": 7266,
+            "outputTokensPerSec": 68.8,
+            "ttftMs": 553
+          }
+        },
+        {
+          "caseId": "B08",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "4 beats",
+          "metrics": {
+            "inputTokens": 282,
+            "outputTokens": 308,
+            "reasoningTokens": 185,
+            "durationMs": 4773,
+            "outputTokensPerSec": 72.6,
+            "ttftMs": 542
+          }
+        },
+        {
+          "caseId": "B08",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 0,
+          "note": "40s, want 60s \u00b125%",
+          "metrics": {
+            "inputTokens": 282,
+            "outputTokens": 308,
+            "reasoningTokens": 185,
+            "durationMs": 4773,
+            "outputTokensPerSec": 72.6,
+            "ttftMs": 542
+          }
+        },
+        {
+          "caseId": "B08",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 282,
+            "outputTokens": 308,
+            "reasoningTokens": 185,
+            "durationMs": 4773,
+            "outputTokensPerSec": 72.6,
+            "ttftMs": 542
+          }
+        },
+        {
+          "caseId": "B08",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 282,
+            "outputTokens": 308,
+            "reasoningTokens": 185,
+            "durationMs": 4773,
+            "outputTokensPerSec": 72.6,
+            "ttftMs": 542
+          }
+        },
+        {
+          "caseId": "B08",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 282,
+            "outputTokens": 308,
+            "reasoningTokens": 185,
+            "durationMs": 4773,
+            "outputTokensPerSec": 72.6,
+            "ttftMs": 542
+          }
+        },
+        {
+          "caseId": "B09",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "3 beats",
+          "metrics": {
+            "inputTokens": 307,
+            "outputTokens": 200,
+            "reasoningTokens": 77,
+            "durationMs": 3373,
+            "outputTokensPerSec": 71,
+            "ttftMs": 570
+          }
+        },
+        {
+          "caseId": "B09",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 1,
+          "note": "30s of 30s",
+          "metrics": {
+            "inputTokens": 307,
+            "outputTokens": 200,
+            "reasoningTokens": 77,
+            "durationMs": 3373,
+            "outputTokensPerSec": 71,
+            "ttftMs": 570
+          }
+        },
+        {
+          "caseId": "B09",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 307,
+            "outputTokens": 200,
+            "reasoningTokens": 77,
+            "durationMs": 3373,
+            "outputTokensPerSec": 71,
+            "ttftMs": 570
+          }
+        },
+        {
+          "caseId": "B09",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 307,
+            "outputTokens": 200,
+            "reasoningTokens": 77,
+            "durationMs": 3373,
+            "outputTokensPerSec": 71,
+            "ttftMs": 570
+          }
+        },
+        {
+          "caseId": "B09",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 307,
+            "outputTokens": 200,
+            "reasoningTokens": 77,
+            "durationMs": 3373,
+            "outputTokensPerSec": 71,
+            "ttftMs": 570
+          }
+        },
+        {
+          "caseId": "B10",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "4 beats",
+          "metrics": {
+            "inputTokens": 296,
+            "outputTokens": 544,
+            "reasoningTokens": 364,
+            "durationMs": 8417,
+            "outputTokensPerSec": 69.1,
+            "ttftMs": 561
+          }
+        },
+        {
+          "caseId": "B10",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 0,
+          "note": "36s, want 60s \u00b125%",
+          "metrics": {
+            "inputTokens": 296,
+            "outputTokens": 544,
+            "reasoningTokens": 364,
+            "durationMs": 8417,
+            "outputTokensPerSec": 69.1,
+            "ttftMs": 561
+          }
+        },
+        {
+          "caseId": "B10",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 296,
+            "outputTokens": 544,
+            "reasoningTokens": 364,
+            "durationMs": 8417,
+            "outputTokensPerSec": 69.1,
+            "ttftMs": 561
+          }
+        },
+        {
+          "caseId": "B10",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 296,
+            "outputTokens": 544,
+            "reasoningTokens": 364,
+            "durationMs": 8417,
+            "outputTokensPerSec": 69.1,
+            "ttftMs": 561
+          }
+        },
+        {
+          "caseId": "B10",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 296,
+            "outputTokens": 544,
+            "reasoningTokens": 364,
+            "durationMs": 8417,
+            "outputTokensPerSec": 69.1,
+            "ttftMs": 561
+          }
+        },
+        {
+          "caseId": "B11",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "5 beats",
+          "metrics": {
+            "inputTokens": 345,
+            "outputTokens": 413,
+            "reasoningTokens": 187,
+            "durationMs": 6616,
+            "outputTokensPerSec": 68.6,
+            "ttftMs": 612
+          }
+        },
+        {
+          "caseId": "B11",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 1,
+          "note": "60s of 60s",
+          "metrics": {
+            "inputTokens": 345,
+            "outputTokens": 413,
+            "reasoningTokens": 187,
+            "durationMs": 6616,
+            "outputTokensPerSec": 68.6,
+            "ttftMs": 612
+          }
+        },
+        {
+          "caseId": "B11",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 345,
+            "outputTokens": 413,
+            "reasoningTokens": 187,
+            "durationMs": 6616,
+            "outputTokensPerSec": 68.6,
+            "ttftMs": 612
+          }
+        },
+        {
+          "caseId": "B11",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 345,
+            "outputTokens": 413,
+            "reasoningTokens": 187,
+            "durationMs": 6616,
+            "outputTokensPerSec": 68.6,
+            "ttftMs": 612
+          }
+        },
+        {
+          "caseId": "B11",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 345,
+            "outputTokens": 413,
+            "reasoningTokens": 187,
+            "durationMs": 6616,
+            "outputTokensPerSec": 68.6,
+            "ttftMs": 612
+          }
+        },
+        {
+          "caseId": "B12",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "5 beats",
+          "metrics": {
+            "inputTokens": 295,
+            "outputTokens": 451,
+            "reasoningTokens": 218,
+            "durationMs": 7061,
+            "outputTokensPerSec": 69.2,
+            "ttftMs": 557
+          }
+        },
+        {
+          "caseId": "B12",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 1,
+          "note": "60s of 60s",
+          "metrics": {
+            "inputTokens": 295,
+            "outputTokens": 451,
+            "reasoningTokens": 218,
+            "durationMs": 7061,
+            "outputTokensPerSec": 69.2,
+            "ttftMs": 557
+          }
+        },
+        {
+          "caseId": "B12",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 295,
+            "outputTokens": 451,
+            "reasoningTokens": 218,
+            "durationMs": 7061,
+            "outputTokensPerSec": 69.2,
+            "ttftMs": 557
+          }
+        },
+        {
+          "caseId": "B12",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 295,
+            "outputTokens": 451,
+            "reasoningTokens": 218,
+            "durationMs": 7061,
+            "outputTokensPerSec": 69.2,
+            "ttftMs": 557
+          }
+        },
+        {
+          "caseId": "B12",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 295,
+            "outputTokens": 451,
+            "reasoningTokens": 218,
+            "durationMs": 7061,
+            "outputTokensPerSec": 69.2,
+            "ttftMs": 557
+          }
+        },
+        {
+          "caseId": "B13",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "5 beats",
+          "metrics": {
+            "inputTokens": 280,
+            "outputTokens": 945,
+            "reasoningTokens": 785,
+            "durationMs": 15141,
+            "outputTokensPerSec": 64.6,
+            "ttftMs": 533
+          }
+        },
+        {
+          "caseId": "B13",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 1,
+          "note": "50s of 60s",
+          "metrics": {
+            "inputTokens": 280,
+            "outputTokens": 945,
+            "reasoningTokens": 785,
+            "durationMs": 15141,
+            "outputTokensPerSec": 64.6,
+            "ttftMs": 533
+          }
+        },
+        {
+          "caseId": "B13",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 280,
+            "outputTokens": 945,
+            "reasoningTokens": 785,
+            "durationMs": 15141,
+            "outputTokensPerSec": 64.6,
+            "ttftMs": 533
+          }
+        },
+        {
+          "caseId": "B13",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 280,
+            "outputTokens": 945,
+            "reasoningTokens": 785,
+            "durationMs": 15141,
+            "outputTokensPerSec": 64.6,
+            "ttftMs": 533
+          }
+        },
+        {
+          "caseId": "B13",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 280,
+            "outputTokens": 945,
+            "reasoningTokens": 785,
+            "durationMs": 15141,
+            "outputTokensPerSec": 64.6,
+            "ttftMs": 533
+          }
+        },
+        {
+          "caseId": "B14",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "5 beats",
+          "metrics": {
+            "inputTokens": 300,
+            "outputTokens": 678,
+            "reasoningTokens": 503,
+            "durationMs": 11252,
+            "outputTokensPerSec": 63.8,
+            "ttftMs": 646
+          }
+        },
+        {
+          "caseId": "B14",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 1,
+          "note": "51s of 60s",
+          "metrics": {
+            "inputTokens": 300,
+            "outputTokens": 678,
+            "reasoningTokens": 503,
+            "durationMs": 11252,
+            "outputTokensPerSec": 63.8,
+            "ttftMs": 646
+          }
+        },
+        {
+          "caseId": "B14",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 300,
+            "outputTokens": 678,
+            "reasoningTokens": 503,
+            "durationMs": 11252,
+            "outputTokensPerSec": 63.8,
+            "ttftMs": 646
+          }
+        },
+        {
+          "caseId": "B14",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 300,
+            "outputTokens": 678,
+            "reasoningTokens": 503,
+            "durationMs": 11252,
+            "outputTokensPerSec": 63.8,
+            "ttftMs": 646
+          }
+        },
+        {
+          "caseId": "B14",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 300,
+            "outputTokens": 678,
+            "reasoningTokens": 503,
+            "durationMs": 11252,
+            "outputTokensPerSec": 63.8,
+            "ttftMs": 646
+          }
+        },
+        {
+          "caseId": "B15",
+          "scorer": "beatCount",
+          "repeat": 0,
+          "score": 1,
+          "note": "5 beats",
+          "metrics": {
+            "inputTokens": 340,
+            "outputTokens": 587,
+            "reasoningTokens": 400,
+            "durationMs": 9991,
+            "outputTokensPerSec": 63.2,
+            "ttftMs": 716
+          }
+        },
+        {
+          "caseId": "B15",
+          "scorer": "durationWithin",
+          "repeat": 0,
+          "score": 1,
+          "note": "75s of 75s",
+          "metrics": {
+            "inputTokens": 340,
+            "outputTokens": 587,
+            "reasoningTokens": 400,
+            "durationMs": 9991,
+            "outputTokensPerSec": 63.2,
+            "ttftMs": 716
+          }
+        },
+        {
+          "caseId": "B15",
+          "scorer": "hasCta",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 340,
+            "outputTokens": 587,
+            "reasoningTokens": 400,
+            "durationMs": 9991,
+            "outputTokensPerSec": 63.2,
+            "ttftMs": 716
+          }
+        },
+        {
+          "caseId": "B15",
+          "scorer": "parses",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 340,
+            "outputTokens": 587,
+            "reasoningTokens": 400,
+            "durationMs": 9991,
+            "outputTokensPerSec": 63.2,
+            "ttftMs": 716
+          }
+        },
+        {
+          "caseId": "B15",
+          "scorer": "schemaValid",
+          "repeat": 0,
+          "score": 1,
+          "note": "",
+          "metrics": {
+            "inputTokens": 340,
+            "outputTokens": 587,
+            "reasoningTokens": 400,
+            "durationMs": 9991,
+            "outputTokensPerSec": 63.2,
+            "ttftMs": 716
+          }
+        }
+      ]
+    }
+  ]
+}

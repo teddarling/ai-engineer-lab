@@ -35,6 +35,7 @@ import { SCHEMA_VARIANTS, type SchemaVariant } from "~/features/draft/schema-var
 import { createScriptedJsonEngine } from "~/features/draft/scripted-json-engine";
 import { STRATEGIES, type Strategy } from "~/features/draft/strategies";
 import { forEachCase } from "~/features/evals/run-each";
+import { useDownloadConfirm } from "~/features/useDownloadConfirm";
 import { getForceWasm } from "~/force-wasm";
 import { getTracer } from "~/tracer";
 import type { Route } from "./+types/labs.03-json";
@@ -150,6 +151,7 @@ export default function Lab03({ loaderData }: Route.ComponentProps) {
   const [selected, setSelected] = useState<string | null>(null);
   const [running, setRunning] = useState<string | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const { confirmDownload, confirmPrompt } = useDownloadConfirm();
 
   const schema = (SCHEMA_VARIANTS.find((v) => v.id === variant) ?? SCHEMA_VARIANTS[0]).schema;
   const unenforceable = checkConstrainable(toConstraint(schema));
@@ -161,6 +163,12 @@ export default function Lab03({ loaderData }: Route.ComponentProps) {
     const layer = STRATEGIES.find((s) => s.id === strategy) ?? STRATEGIES[0];
     setLoadError(null);
     setRunning(`Loading ${model.label}…`); // first, so a second click can't start a second run
+    if (
+      !loaderData.scripted &&
+      !(await confirmDownload(model, chooseRuntime(loaderData.profile, model).dtype))
+    ) {
+      return setRunning(null);
+    }
     const engine: TextEngine = loaderData.scripted
       ? createScriptedJsonEngine(model.id)
       : await getTextEngine(model, chooseRuntime(loaderData.profile, model));
@@ -347,6 +355,7 @@ export default function Lab03({ loaderData }: Route.ComponentProps) {
             {strategy === "retry" ? " × up to 3 attempts" : ""}
           </span>
         </div>
+        {confirmPrompt}
         {loadError ? <p className="text-red-600">{loadError}</p> : null}
       </Panel>
 
