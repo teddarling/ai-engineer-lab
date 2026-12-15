@@ -120,3 +120,31 @@ export const splitHarmony = (
     start >= 0 ? stripEnd(raw.slice(start + ANALYSIS.length, at >= 0 ? at : undefined)) : "";
   return { thinking, answer: at >= 0 ? stripEnd(raw.slice(at + FINAL.length)) : "" };
 };
+
+/** Where a streamed harmony reply is: in a message header, or in a message body. */
+export interface HarmonyState {
+  /** The header so far, or null inside a body. */
+  readonly header: string | null;
+  readonly thinking: boolean;
+}
+
+export const initialHarmonyState: HarmonyState = { header: null, thinking: false };
+
+/**
+ * splitHarmony for a stream: rewrites the channels as a think block, so whatever reads
+ * the stream needs only thinkStep. The streamer sends each special token as a piece of
+ * its own. Pure: the old state and a piece in, the new state and the text to show out.
+ */
+export const harmonyStep = (
+  state: HarmonyState,
+  piece: string,
+): readonly [HarmonyState, string] => {
+  if (piece === "<|message|>") {
+    if (state.header?.trim() === "final")
+      return [{ header: null, thinking: false }, state.thinking ? CLOSE : ""];
+    return [{ header: null, thinking: true }, state.thinking ? "" : OPEN];
+  }
+  // Every other marker ends a body or starts a header, and neither is shown.
+  if (/^<\|[^|]+\|>$/.test(piece)) return [{ ...state, header: "" }, ""];
+  return state.header === null ? [state, piece] : [{ ...state, header: state.header + piece }, ""];
+};

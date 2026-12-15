@@ -12,6 +12,8 @@ import {
 import {
   countReasoning,
   countUsage,
+  harmonyStep,
+  initialHarmonyState,
   promptOpensThinking,
   splitHarmony,
   splitThinking,
@@ -69,6 +71,10 @@ const thinkTags = (tokenizer: PreTrainedTokenizer) => {
   return { open: id("<think>"), close: id("</think>") };
 };
 
+/** True for tokenizers with harmony's channel marker as one token (gpt-oss). */
+const usesChannels = (tokenizer: PreTrainedTokenizer) =>
+  tokenizer.encode("<|channel|>", { add_special_tokens: false }).length === 1;
+
 /** Tokens in the message contents alone, without the template around them. */
 const countContent = (
   tokenizer: PreTrainedTokenizer,
@@ -88,11 +94,14 @@ export interface LoadedModel {
 const keyOf = (k: RuntimeKey) => `${k.modelId}|${k.device}|${k.dtype}`;
 
 /** Turns a load failure into words. A blocked Hub shows up as a failed fetch. */
-const loadFailure = (error: unknown): string => {
+const loadFailure = (error: unknown) => {
   const message = error instanceof Error ? error.message : String(error);
   return /fetch|network/i.test(message)
-    ? `Couldn't download from huggingface.co (${message}). A proxy or firewall may be blocking it.`
-    : message;
+    ? ({
+        code: "download_failed",
+        message: `Couldn't download from huggingface.co (${message}). A proxy or firewall may be blocking it.`,
+      } as const)
+    : ({ code: "load_failed", message } as const);
 };
 
 /**
@@ -159,7 +168,8 @@ export const createTextRuntime = (): TextRuntime => {
       emit({ type: "loaded", requestId: request.requestId, loadMs: performance.now() - start });
     } catch (error) {
       loaded.delete(key); // so the next try starts over
-      emit(workerError(request.requestId, "load_failed", loadFailure(error)));
+      const failure = loadFailure(error);
+      emit(workerError(request.requestId, failure.code, failure.message));
     }
   };
 
@@ -200,6 +210,9 @@ export const createTextRuntime = (): TextRuntime => {
         emit({ type: "token", requestId: message.requestId, text: pending });
         pending = "";
       };
+      // gpt-oss's channel markers are special tokens, which the streamer drops by default.
+      const channels = usesChannels(tokenizer);
+      let channel = initialHarmonyState;
       const stopping = new InterruptableStoppingCriteria();
       running.set(message.requestId, stopping);
 
@@ -217,8 +230,11 @@ export const createTextRuntime = (): TextRuntime => {
           stopping_criteria: stopping,
           streamer: new TextStreamer(tokenizer, {
             skip_prompt: true,
-            callback_function: (text: string) => {
+            skip_special_tokens: !channels,
+            callback_function: (piece: string) => {
               if (!message.stream) return;
+              let text = piece;
+              if (channels) [channel, text] = harmonyStep(channel, piece);
               pending += text;
               // Flush from here once a frame's worth has built up. On WASM the model keeps
               // this worker busy until generation ends, so a timer alone would never fire
@@ -327,7 +343,8 @@ export const createTextRuntime = (): TextRuntime => {
         prompt: { text, inputTokens, contentTokens: countContent(tokenizer, request.messages) },
       });
     } catch (error) {
-      emit(workerError(request.requestId, "load_failed", loadFailure(error)));
+      const failure = loadFailure(error);
+      emit(workerError(request.requestId, failure.code, failure.message));
     }
   };
 

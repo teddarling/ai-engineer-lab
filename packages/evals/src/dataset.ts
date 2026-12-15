@@ -51,12 +51,15 @@ export const seedDataset = async (db: WorkbenchDb, file: DatasetFile): Promise<s
 };
 
 /**
- * A short, stable hash of a dataset's cases (FNV-1a over their ids and inputs). Two runs
+ * A short, stable hash of a dataset's cases (over their ids and inputs). Two runs
  * with the same hash ran the same briefs; a reference run with another hash is from a
- * different dataset and must not be compared silently. Not for security.
+ * different dataset and must not be compared silently.
  */
-export const datasetHash = (file: Pick<DatasetFile, "cases">): string => {
-  const text = JSON.stringify(file.cases.map((c) => [c.id, c.input]));
+export const datasetHash = (file: Pick<DatasetFile, "cases">): string =>
+  shortHash(JSON.stringify(file.cases.map((c) => [c.id, c.input])));
+
+/** FNV-1a, as 8 hex characters. For telling things apart, not for security. */
+export const shortHash = (text: string): string => {
   let h = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) {
     h ^= text.charCodeAt(i);

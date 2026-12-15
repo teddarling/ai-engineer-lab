@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import chunks from "../../test/fixtures/think/chunks.json" with { type: "json" };
 import {
+  harmonyStep,
+  initialHarmonyState,
   initialThinkState,
   promptOpensThinking,
   splitHarmony,
@@ -109,5 +111,31 @@ describe("splitHarmony (gpt-oss)", async () => {
     const cut = fx.text.slice(0, fx.text.indexOf("<|channel|>final"));
     expect(splitHarmony(cut)).toMatchObject({ answer: "" });
     expect(splitHarmony("<think>hi</think>{}")).toBeNull();
+  });
+
+  // The streamer sends each special token as a chunk of its own, and text word by word.
+  const stream = (text: string) => {
+    let state = initialHarmonyState;
+    const shown: string[] = [];
+    for (const piece of text.split(/(<\|[^|]+\|>)|(?<= )/).filter(Boolean)) {
+      const [next, out] = harmonyStep(state, piece);
+      state = next;
+      shown.push(out);
+    }
+    return shown;
+  };
+
+  it("streams the channels as a think block, so reasoning never shows as the answer", () => {
+    const live = splitThinking(stream(fx.text));
+    const whole = splitHarmony(fx.text)!;
+    expect(live.thinking.trim()).toBe(whole.thinking);
+    expect(live.answer.trim()).toBe(whole.answer);
+  });
+
+  it("streams a cut-off reply as all thinking, and constrained JSON untouched", () => {
+    const cut = fx.text.slice(0, fx.text.indexOf("<|end|>"));
+    expect(splitThinking(stream(cut)).answer).toBe("");
+    const json = fx.constrained.text.replace("<|return|>", "");
+    expect(stream(fx.constrained.text).join("")).toBe(json);
   });
 });

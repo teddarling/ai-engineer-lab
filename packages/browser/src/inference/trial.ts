@@ -17,7 +17,6 @@ export const trialLoad = async (opts: {
   readonly previous?: { readonly model: ModelEntry; readonly choice: RuntimeChoice };
   readonly onProgress?: (loaded: number, total: number) => void;
 }): Promise<TrialOutcome> => {
-  const started = performance.now();
   const engine = await opts.switchTo(opts.model, opts.choice);
   const loaded = await engine.load((p) => opts.onProgress?.(p.loaded, p.total));
   const reply = loaded.ok
@@ -30,9 +29,10 @@ export const trialLoad = async (opts: {
     return {
       ok: true,
       tokensPerSec: speedOf(reply.value).outputTokensPerSec,
-      loadMs: performance.now() - started,
+      loadMs: loaded.ok ? loaded.value.loadMs : 0,
     };
   }
   if (opts.previous) await (await opts.switchTo(opts.previous.model, opts.previous.choice)).load();
-  return { ok: false, error: reply.error.message };
+  const failed = { ok: false, error: reply.error.message } as const;
+  return reply.error.code === "download_failed" ? { ...failed, downloadFailed: true } : failed;
 };

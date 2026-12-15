@@ -1,11 +1,11 @@
 import {
   getEvalRun,
-  insertEvalResults,
-  insertEvalRun,
+  insertEvalRunWithResults,
   listEvalResults,
   type WorkbenchDb,
 } from "@workbench/db";
 import { z } from "zod";
+import { shortHash } from "./dataset.ts";
 import { EvalMetricsSchema } from "./schemas.ts";
 
 export const ReferenceResultSchema = z.object({
@@ -24,7 +24,15 @@ export const ReferenceRunSchema = z.object({
   dtype: z.string().min(1),
   variant: z.string().min(1),
   repeats: z.int().positive(),
-  results: z.array(ReferenceResultSchema).min(1),
+  results: z
+    .array(ReferenceResultSchema)
+    .min(1)
+    .refine(
+      (rows) =>
+        new Set(rows.map((r) => JSON.stringify([r.caseId, r.scorer, r.repeat]))).size ===
+        rows.length,
+      "A run lists the same case, scorer, and repeat twice.",
+    ),
 });
 /** One exported run: what ran, and every result. */
 export interface ReferenceRun extends z.infer<typeof ReferenceRunSchema> {}
@@ -63,51 +71,51 @@ export const importReferenceRuns = async (
       error: `These runs used another dataset (${file.datasetHash}, yours is ${expectedHash}). Re-export them from the same golden set.`,
     };
   }
-  const slug = file.machine
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
   let imported = 0;
-  for (const [i, run] of file.runs.entries()) {
-    const id = `ref-${slug}-${i}-${run.model.split("/").at(-1)}-${run.variant}`.slice(0, 120);
+  for (const run of file.runs) {
+    // The id comes from the content: the same run is imported once, and different runs never collide.
+    const id = `ref-${shortHash(JSON.stringify([file.machine, file.recorded, file.datasetHash, run]))}`;
     if (await getEvalRun(db, id)) continue;
-    await insertEvalRun(db, {
-      id,
-      name: run.name,
-      datasetId: file.datasetId,
-      model: run.model,
-      device: run.device,
-      dtype: run.dtype,
-      variant: run.variant,
-      status: "done",
-      repeats: run.repeats,
-      tier: file.tier,
-      source: "reference",
-      machine: file.machine,
-      datasetHash: file.datasetHash,
-    });
-    await insertEvalResults(
+    const { results, ...details } = run;
+    await insertEvalRunWithResults(
       db,
-      run.results.map((r) => ({ runId: id, traceId: null, ...r })),
+      {
+        ...details,
+        id,
+        datasetId: file.datasetId,
+        status: "done",
+        tier: file.tier,
+        source: "reference",
+        machine: file.machine,
+        datasetHash: file.datasetHash,
+      },
+      results.map((r) => ({ runId: id, traceId: null, ...r })),
     );
     imported++;
   }
   return { ok: true, imported };
 };
 
-/** Writes stored runs in the reference format, for sharing (Lab 04's export). */
+/**
+ * Writes this machine's finished runs in the reference format, for sharing (Lab 04's
+ * export). A file has one dataset, so runs from two are refused, not relabeled.
+ */
 export const exportReferenceRuns = async (
   db: WorkbenchDb,
   runIds: readonly string[],
   meta: { readonly machine: string; readonly tier: string; readonly recorded: string },
-): Promise<ReferenceFile> => {
-  const runs = [];
-  let dataset = { id: "", hash: "" };
+): Promise<{ ok: true; file: ReferenceFile } | { ok: false; error: string }> => {
+  const runs: ReferenceRun[] = [];
+  let dataset: { readonly id: string; readonly hash: string } | undefined;
   for (const id of runIds) {
     const run = await getEvalRun(db, id);
-    if (!run || run.status !== "done" || !run.datasetHash) continue;
-    dataset = { id: run.datasetId, hash: run.datasetHash };
+    // Imported runs belong to the machine that made them.
+    if (run?.status !== "done" || run.source !== "local" || !run.datasetHash) continue;
     const results = await listEvalResults(db, id);
+    if (!results.length) continue;
+    if (dataset && dataset.hash !== run.datasetHash)
+      return { ok: false, error: "These runs used different datasets. Export one at a time." };
+    dataset = { id: run.datasetId, hash: run.datasetHash };
     runs.push({
       name: run.name,
       model: run.model,
@@ -125,10 +133,7 @@ export const exportReferenceRuns = async (
       })),
     });
   }
-  return ReferenceFileSchema.parse({
-    ...meta,
-    datasetId: dataset.id,
-    datasetHash: dataset.hash,
-    runs,
-  });
+  if (!dataset) return { ok: false, error: "No finished runs from this machine to export." };
+  const file = { ...meta, datasetId: dataset.id, datasetHash: dataset.hash, runs };
+  return { ok: true, file: ReferenceFileSchema.parse(file) };
 };

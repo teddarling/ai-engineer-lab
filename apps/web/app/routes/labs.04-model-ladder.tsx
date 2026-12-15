@@ -1,6 +1,16 @@
 import { detectCapabilities } from "@workbench/browser/capabilities";
-import { createWorkerTextEngine, listLoadedModels } from "@workbench/browser/inference";
-import { findModel, recommendModels, toProfile, type ModelEntry } from "@workbench/core/models";
+import {
+  createWorkerTextEngine,
+  listCachedWeights,
+  listLoadedModels,
+} from "@workbench/browser/inference";
+import {
+  findModel,
+  recommendModels,
+  REGISTRY,
+  toProfile,
+  type ModelEntry,
+} from "@workbench/core/models";
 import { CourseBadge } from "@workbench/ui/components/course-badge";
 import { useState } from "react";
 import { LoadedModelsPanel, type LoadedRow } from "~/components/loaded-models-panel";
@@ -17,16 +27,19 @@ export const course = courseMeta("M04", "Your machine's leaderboard");
 export async function clientLoader({ request }: Route.ClientLoaderArgs) {
   // `?engine=scripted` swaps in a scripted engine: the smoke test runs with no model.
   const scripted = new URL(request.url).searchParams.get("engine") === "scripted";
-  return { scripted, profile: toProfile(await detectCapabilities({ forcedWasm: getForceWasm() })) };
+  const profile = toProfile(await detectCapabilities({ forcedWasm: getForceWasm() }));
+  return { scripted, profile, cached: await listCachedWeights(REGISTRY) };
 }
 
 /** Lab 04: your machine's leaderboard. */
 export default function Lab04({ loaderData }: Route.ComponentProps) {
   const { on } = useCourseMode();
   const badge = on ? <CourseBadge {...course} /> : null;
-  const { profile } = loaderData;
+  const { profile, cached } = loaderData;
   // The small models that fit well, to switch between (no big downloads for a memory demo).
-  const cycle = recommendModels(profile).filter((f) => f.fit === "good" && (f.bytes ?? 0) < 1.5e9);
+  const cycle = recommendModels(profile, REGISTRY, { cached }).filter(
+    (f) => f.fit === "good" && (f.bytes ?? 0) < 1.5e9,
+  );
   const [next, setNext] = useState(0);
   const [loaded, setLoaded] = useState<readonly LoadedRow[]>([]);
   const [busy, setBusy] = useState<string | null>(null);

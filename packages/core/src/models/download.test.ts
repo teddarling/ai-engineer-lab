@@ -5,6 +5,11 @@ const qwen = findModel("onnx-community/Qwen3-0.6B-ONNX") as ModelEntry;
 const size = qwen.dtypes.q4f16 ?? 0;
 
 describe("canDownload", () => {
+  it("needs no room for weights that are already downloaded", () => {
+    const full = { quotaBytes: 1, usageBytes: 1 };
+    expect(canDownload(qwen, "q4f16", full, true).ok).toBe(true);
+  });
+
   // Assessment 01.4
   it("refuses when free quota is under size × 1.2, with a readable reason", () => {
     const result = canDownload(qwen, "q4f16", { quotaBytes: size * 1.1, usageBytes: 0 });
@@ -22,6 +27,12 @@ describe("canDownload", () => {
   it("allows it when there's room, and returns the size", () => {
     const result = canDownload(qwen, "q4f16", { quotaBytes: size * 1.3, usageBytes: 0 });
     expect(result).toEqual({ ok: true, value: { bytes: size } });
+  });
+
+  it("doesn't refuse on Chrome's 10 GiB report, which says nothing about the real room", () => {
+    const big = { ...qwen, dtypes: { q4f16: 12_624_046_638 } };
+    const reported = { quotaBytes: 10 * 2 ** 30, usageBytes: 0 };
+    expect(canDownload(big, "q4f16", reported).ok).toBe(true);
   });
 
   it("refuses a dtype the model doesn't ship", () => {

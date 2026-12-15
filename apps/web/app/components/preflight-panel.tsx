@@ -1,5 +1,6 @@
 import { Button } from "@workbench/ui/components/button";
 import type { ReactNode } from "react";
+import { Link } from "react-router";
 import { Panel } from "./panel";
 
 const STYLE = {
@@ -14,6 +15,10 @@ export function PreflightPanel(props: {
   readonly status: "ok" | "warn" | "block" | null;
   readonly reasons: readonly string[];
   readonly onTrial: () => void;
+  /** False only when there are no weights this GPU can run. A block can still be tried. */
+  readonly canTry: boolean;
+  /** For a model this device can't run: where to see it measured on another machine. */
+  readonly referenceTo?: string | null;
   readonly trialing?: string | null;
   readonly badge?: ReactNode;
 }) {
@@ -36,13 +41,22 @@ export function PreflightPanel(props: {
               <li key={r}>{r}</li>
             ))}
           </ul>
+          {props.referenceTo ? (
+            <Link
+              to={props.referenceTo}
+              className="block text-xs underline underline-offset-4"
+              data-testid="preflight-reference"
+            >
+              See it compared in Lab 04, with runs from a bigger machine →
+            </Link>
+          ) : null}
           <Button
             variant="outline"
-            disabled={props.status === "block" || !!props.trialing}
+            disabled={!props.canTry || !!props.trialing}
             onClick={props.onTrial}
             data-testid="trial-load"
           >
-            Trial load
+            {props.status === "block" && props.canTry ? "Try anyway" : "Trial load"}
           </Button>
           {props.trialing ? <p className="font-mono text-xs">{props.trialing}</p> : null}
         </div>
