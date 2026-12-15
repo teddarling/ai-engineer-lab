@@ -1,5 +1,5 @@
 import { getEvalRun, listEvalResults } from "@workbench/db";
-import { compareRuns } from "@workbench/evals";
+import { compareRuns, EVERY_SCORER, withEveryScorer } from "@workbench/evals";
 import { findModel } from "@workbench/core/models";
 import { CourseBadge } from "@workbench/ui/components/course-badge";
 import { useState } from "react";
@@ -8,6 +8,7 @@ import { CompareView, type SummaryView } from "~/components/compare-view";
 import { courseMeta } from "~/course-meta";
 import { useCourseMode } from "~/course-mode";
 import { getDb } from "~/database";
+import { casesFor } from "~/features/leaderboard/cases";
 import type { Route } from "./+types/evals.compare";
 
 export const course = courseMeta("M04", "Compare runs");
@@ -25,10 +26,18 @@ export async function clientLoader({ request }: Route.ClientLoaderArgs) {
     listEvalResults(db, b),
   ]);
   if (!runA || !runB) return null;
+  // From Lab 04: the same briefs and scorer as its leaderboard, so the two agree.
+  const scorer = url.searchParams.get("scorer") ?? "schemaValid";
+  const smoke = url.searchParams.get("cases") === "smoke";
+  const ids = new Set(casesFor(smoke ? "smoke" : "all").map((c) => c.id));
+  const scored = (all: typeof resultsA) => {
+    const inView = smoke ? all.filter((r) => ids.has(r.caseId)) : all;
+    return scorer === EVERY_SCORER ? withEveryScorer(inView) : inView;
+  };
   const compared = compareRuns(
-    { id: a, datasetHash: runA.datasetHash, results: resultsA },
-    { id: b, datasetHash: runB.datasetHash, results: resultsB },
-    "schemaValid",
+    { id: a, datasetHash: runA.datasetHash, results: scored(resultsA) },
+    { id: b, datasetHash: runB.datasetHash, results: scored(resultsB) },
+    scorer,
   );
   // A trace per case, for the links (the first repeat's).
   const traceOf = (results: typeof resultsA, caseId: string) =>
@@ -37,6 +46,8 @@ export async function clientLoader({ request }: Route.ClientLoaderArgs) {
     runA,
     runB,
     compared,
+    scorer,
+    smoke,
     traces: Object.fromEntries(
       compared.cases.map((c) => [
         c.caseId,
@@ -68,9 +79,9 @@ export default function CompareRuns({ loaderData }: Route.ComponentProps) {
       </main>
     );
   }
-  const { runA, runB, compared, traces } = loaderData;
+  const { runA, runB, compared, scorer, smoke, traces } = loaderData;
   const label = (r: typeof runA) =>
-    `${findModel(r.model)?.label ?? r.model} · ${r.variant} · ×${r.repeats}`;
+    `${findModel(r.model)?.label ?? r.model} · ${r.variant} · ×${r.repeats}${r.machine ? ` · ${r.machine}` : ""}`;
   const view = (s: typeof compared.a, r: typeof runA): SummaryView => ({
     label: label(r),
     passRate: pct(s.passRate),
@@ -90,6 +101,9 @@ export default function CompareRuns({ loaderData }: Route.ComponentProps) {
         <h1 className="text-3xl font-semibold tracking-tight">Compare runs</h1>
         <p className="font-mono text-sm text-muted-foreground" data-testid="compare-ids">
           A: {label(runA)} · B: {label(runB)}
+        </p>
+        <p className="text-sm text-muted-foreground" data-testid="compare-scope">
+          Scored by {scorer}, on {smoke ? "the smoke subset" : "every brief in the runs"}.
         </p>
       </header>
       <CompareView
