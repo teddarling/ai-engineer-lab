@@ -44,6 +44,7 @@ import { EVAL_CASE_SPAN, runCases } from "~/features/evals/run-golden";
 import { scriptPlanJson } from "~/evals/script-plan-json";
 import { STRATEGIES, type Strategy } from "~/features/draft/strategies";
 import { runVariant, thinksInRun, variantLabel } from "~/features/evals/variant";
+import { useDownloadConfirm } from "~/features/useDownloadConfirm";
 import { getForceWasm } from "~/force-wasm";
 import { getTracer } from "~/tracer";
 import type { Route } from "./+types/evals";
@@ -152,6 +153,7 @@ export default function Evals({ loaderData }: Route.ComponentProps) {
   const revalidator = useRevalidator();
   const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
   const controller = useRef<AbortController | null>(null);
+  const { confirmDownload, confirmPrompt } = useDownloadConfirm();
   const { datasetId, cases, items, tally, profile, cells, history } = loaderData;
   const [repeats, setRepeats] = useState(1);
   const [temperature, setTemperature] = useState(0);
@@ -169,6 +171,7 @@ export default function Evals({ loaderData }: Route.ComponentProps) {
     const picked = STRATEGIES.find((s) => s.id === strategy) ?? STRATEGIES[0];
     setScoreError(null);
     setScoring(`Loading ${model.label}…`);
+    if (!(await confirmDownload(model, choice.dtype))) return setScoring(null);
     const engine = await getTextEngine(model, choice);
     const loaded = await engine.load();
     if (!loaded.ok) {
@@ -327,6 +330,7 @@ export default function Evals({ loaderData }: Route.ComponentProps) {
             {scoring}
           </p>
         ) : null}
+        {confirmPrompt}
         {scoreError ? (
           <p className="text-destructive" data-testid="score-error">
             {scoreError}
