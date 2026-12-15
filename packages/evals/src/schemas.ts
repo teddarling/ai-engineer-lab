@@ -53,7 +53,8 @@ export const EvalMetricsSchema = z.object({
 /** Tokens and speed for one case of a run. */
 export interface EvalMetrics extends z.infer<typeof EvalMetricsSchema> {}
 
-export const EvalRunStatusSchema = z.enum(["running", "done", "cancelled"]);
+/** "failed": the engine broke (device lost, out of memory). That isn't a wrong answer. */
+export const EvalRunStatusSchema = z.enum(["running", "done", "cancelled", "failed"]);
 export type EvalRunStatus = z.infer<typeof EvalRunStatusSchema>;
 
 export const EvalRunSchema = z.object({

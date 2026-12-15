@@ -146,7 +146,7 @@ export const evalRuns = snakeCase.table("eval_runs", {
   dtype: text().notNull(),
   /** What changed between runs of the same eval, e.g. the strategy: "repair". */
   variant: text().notNull(),
-  /** "running" | "done" | "cancelled" */
+  /** "running" | "done" | "cancelled" | "failed" */
   status: text().notNull(),
   startedAt: timestamp({ withTimezone: true }).notNull().defaultNow(),
   endedAt: timestamp({ withTimezone: true }),

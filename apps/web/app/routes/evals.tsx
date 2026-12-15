@@ -43,6 +43,7 @@ import { getTextEngine } from "~/engines";
 import { EVAL_CASE_SPAN, runCases } from "~/features/evals/run-golden";
 import { scriptPlanJson } from "~/evals/script-plan-json";
 import { STRATEGIES, type Strategy } from "~/features/draft/strategies";
+import { runVariant, thinksInRun, variantLabel } from "~/features/evals/variant";
 import { getForceWasm } from "~/force-wasm";
 import { getTracer } from "~/tracer";
 import type { Route } from "./+types/evals";
@@ -71,9 +72,10 @@ export async function clientLoader() {
     listEvalRuns(db),
   ]);
   // The newest finished script-plan-json run per model × strategy, summed up for the matrix.
+  // Only this machine's runs: an import is newer, but it isn't a newer run of yours.
   const newest = new Map(
     runs
-      .filter((r) => r.name === scriptPlanJson.name && r.status === "done")
+      .filter((r) => r.name === scriptPlanJson.name && r.status === "done" && r.source === "local")
       .toReversed()
       .map((r) => [`${r.model}|${r.variant}`, r] as const),
   );
@@ -134,20 +136,14 @@ export async function clientLoader() {
     history: runs.map((r) => ({
       id: r.id,
       label: `${findModel(r.model)?.label ?? r.model} · ${variantLabel(r.variant)}`,
-      detail: `${r.name} · ×${r.repeats} · ${r.status} · ${r.startedAt.toLocaleTimeString()}`,
+      detail: `${r.name} · ×${r.repeats} · ${r.status} · ${
+        r.source === "reference" ? r.machine : r.startedAt.toLocaleTimeString()
+      }`,
     })) satisfies HistoryRow[],
   };
 }
 
 const TEXT_MODELS = REGISTRY.filter((m) => m.task === "text-generation");
-
-/** "retry@t0.7" → "v2 + repair + retry · t0.7" */
-function variantLabel(variant: string): string {
-  const [rest = variant, think] = variant.split("+");
-  const [id, t] = rest.split("@");
-  const label = STRATEGIES.find((s) => s.id === id)?.label ?? rest;
-  return [label, t, think === "think" ? "thinking" : ""].filter(Boolean).join(" · ");
-}
 
 /** /evals: run the golden set, then review each draft by hand. */
 export default function Evals({ loaderData }: Route.ComponentProps) {
@@ -164,29 +160,36 @@ export default function Evals({ loaderData }: Route.ComponentProps) {
   const [scoredModel, setScoredModel] = useState<string>(STARTER_MODEL_ID);
   const [strategy, setStrategy] = useState<Strategy>("v2");
   const [scoring, setScoring] = useState<string | null>(null);
+  const [scoreError, setScoreError] = useState<string | null>(null);
 
   /** One stored, code-scored run: this model × this strategy over the golden set. */
   const runScored = async () => {
     const model = findModel(scoredModel) as ModelEntry;
     const choice = chooseRuntime(profile, model);
     const picked = STRATEGIES.find((s) => s.id === strategy) ?? STRATEGIES[0];
+    setScoreError(null);
     setScoring(`Loading ${model.label}…`);
     const engine = await getTextEngine(model, choice);
     const loaded = await engine.load();
-    if (!loaded.ok) return setScoring(loaded.error.message);
+    if (!loaded.ok) {
+      setScoring(null); // or the Run button stays disabled until a reload
+      return setScoreError(loaded.error.message);
+    }
+    const thinks = thinksInRun(model, picked.id, thinking);
     await runEval(scriptPlanJson, {
       db: await getDb(),
       tracer: getTracer(),
-      context: { engine, strategy: picked, temperature, thinking },
+      context: { engine, strategy: picked, temperature, thinking: thinks },
       run: {
         model: model.id,
         device: choice.device,
         dtype: choice.dtype,
         // The temperature is part of what was tested, so it's part of the variant.
-        variant: `${picked.id}${temperature ? `@t${temperature}` : ""}${thinking || model.thinking === "always" ? "+think" : ""}`,
+        variant: runVariant(picked.id, { temperature, thinks }),
         tier: profile.recommendedTier,
       },
       repeats,
+      onError: (message) => setScoreError(`The run stopped, and isn't scored: ${message}`),
       onCase: (done, total) => setScoring(`${model.label} · ${picked.label}: ${done} of ${total}`),
     });
     setScoring(null);
@@ -322,6 +325,11 @@ export default function Evals({ loaderData }: Route.ComponentProps) {
         {scoring ? (
           <p className="font-mono text-xs" data-testid="scoring">
             {scoring}
+          </p>
+        ) : null}
+        {scoreError ? (
+          <p className="text-destructive" data-testid="score-error">
+            {scoreError}
           </p>
         ) : null}
       </EvalMatrix>
