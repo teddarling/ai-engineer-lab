@@ -104,3 +104,13 @@ describe("createWorkerTextEngine tracing", () => {
     });
   });
 });
+
+describe("createWorkerTextEngine after dispose", () => {
+  // A switch can dispose an engine before its caller gets to load it. That load must not
+  // put the old model back in memory next to the new one.
+  it("a disposed engine doesn't load again", async () => {
+    const { engine } = setup();
+    await engine.dispose();
+    expect(await engine.load()).toMatchObject({ ok: false, error: { code: "disposed" } });
+  });
+});

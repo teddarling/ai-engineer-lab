@@ -29,4 +29,37 @@ describe("createModelSwitcher", () => {
     await switcher.dispose();
     expect(live.size).toBe(0);
   });
+
+  it("two switches in the same instant still leave one alive: the last one asked for", async () => {
+    const live = new Set<string>();
+    const switcher = createModelSwitcher((m) => {
+      live.add(m.id);
+      const dispose = async () => {
+        await new Promise((done) => setTimeout(done, 5));
+        live.delete(m.id);
+      };
+      return { id: m.id, dispose } as unknown as TextEngine;
+    });
+    await switcher.switchTo(model("a"), choice);
+    await Promise.all([
+      switcher.switchTo(model("b"), choice),
+      switcher.switchTo(model("c"), choice),
+    ]);
+    expect([...live]).toEqual(["c"]);
+  });
+
+  it("a failed dispose doesn't block the switches after it", async () => {
+    const switcher = createModelSwitcher(
+      (m) =>
+        ({
+          id: m.id,
+          dispose: async () => {
+            if (m.id === "a") throw new Error("device lost");
+          },
+        }) as unknown as TextEngine,
+    );
+    await switcher.switchTo(model("a"), choice);
+    await expect(switcher.switchTo(model("b"), choice)).rejects.toThrow("device lost");
+    expect((await switcher.switchTo(model("c"), choice)).id).toBe("c");
+  });
 });

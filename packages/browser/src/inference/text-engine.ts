@@ -29,6 +29,7 @@ export const createWorkerTextEngine = (opts: WorkerTextEngineOptions): TextEngin
   const key = { modelId: model.id, device, dtype };
   const contextLength = model.contextLength ?? 2048;
   let ready = false; // loaded already: load() again is a no-op, with no new trace
+  let disposed = false; // final: a switch can dispose this engine before its caller loads it
   const modelAttrs = { [ATTR.model]: model.id, [ATTR.device]: device, [ATTR.dtype]: dtype };
 
   return {
@@ -42,6 +43,12 @@ export const createWorkerTextEngine = (opts: WorkerTextEngineOptions): TextEngin
     },
 
     load: async (onProgress) => {
+      if (disposed) {
+        return err({
+          code: "disposed",
+          message: "Another model was chosen before this one loaded.",
+        });
+      }
       if (ready) return ok({ loadMs: 0 });
       return tracer.span("load", "app", async (span) => {
         span.set({ ...modelAttrs, "workbench.download_bytes": model.dtypes[dtype] ?? 0 });
@@ -135,6 +142,7 @@ export const createWorkerTextEngine = (opts: WorkerTextEngineOptions): TextEngin
     },
 
     dispose: async () => {
+      disposed = true;
       ready = false;
       await client.request({ type: "dispose", ...key });
     },
