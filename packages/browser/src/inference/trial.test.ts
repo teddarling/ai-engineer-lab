@@ -5,12 +5,12 @@ import { trialLoad } from "./trial.ts";
 
 const model = (id: string) => ({ id, label: id }) as ModelEntry;
 const choice = { device: "webgpu", dtype: "q4f16" } as const;
-const engine = (id: string, log: string[], fails = false) =>
+const engine = (id: string, log: string[], fails = false, code = "load_failed") =>
   ({
     load: async () => {
       log.push(`load ${id}`);
       return fails
-        ? { ok: false, error: { code: "load_failed", message: "Out of memory" } }
+        ? { ok: false, error: { code, message: "Out of memory" } }
         : { ok: true, value: { loadMs: 1 } };
     },
     generate: async () => ({
@@ -33,7 +33,8 @@ describe("trialLoad", () => {
       model: model("big"),
       choice,
     });
-    expect(outcome).toMatchObject({ ok: true, tokensPerSec: 100 }); // 20 tokens in 200 ms
+    // 20 tokens in 200 ms. The load time is the engine's, without the generation.
+    expect(outcome).toEqual({ ok: true, tokensPerSec: 100, loadMs: 1 });
   });
 
   it("on failure, loads the previous model again and returns the error", async () => {
@@ -46,5 +47,14 @@ describe("trialLoad", () => {
     });
     expect(outcome).toEqual({ ok: false, error: "Out of memory" });
     expect(log).toEqual(["load big", "load small"]);
+  });
+
+  it("a failed download isn't a verdict on the device", async () => {
+    const outcome = await trialLoad({
+      switchTo: async (m) => engine(m.id, [], true, "download_failed"),
+      model: model("big"),
+      choice,
+    });
+    expect(outcome).toMatchObject({ ok: false, downloadFailed: true });
   });
 });

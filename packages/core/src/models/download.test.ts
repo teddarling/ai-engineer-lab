@@ -5,6 +5,11 @@ const qwen = findModel("onnx-community/Qwen3-0.6B-ONNX") as ModelEntry;
 const size = qwen.dtypes.q4f16 ?? 0;
 
 describe("canDownload", () => {
+  it("needs no room for weights that are already downloaded", () => {
+    const full = { quotaBytes: 1, usageBytes: 1 };
+    expect(canDownload(qwen, "q4f16", full, true).ok).toBe(true);
+  });
+
   // Assessment 01.4
   it("refuses when free quota is under size × 1.2, with a readable reason", () => {
     const result = canDownload(qwen, "q4f16", { quotaBytes: size * 1.1, usageBytes: 0 });

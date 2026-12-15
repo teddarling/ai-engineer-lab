@@ -53,6 +53,18 @@ export const insertEvalRun = async (
   await db.orm.insert(evalRuns).values(row);
 };
 
+/** Stores a finished run with all its results (an import): both, or neither. */
+export const insertEvalRunWithResults = async (
+  db: WorkbenchDb,
+  run: typeof evalRuns.$inferInsert,
+  results: readonly (typeof evalResults.$inferInsert)[],
+): Promise<void> => {
+  await db.orm.transaction(async (tx) => {
+    await tx.insert(evalRuns).values(run);
+    await tx.insert(evalResults).values([...results]);
+  });
+};
+
 /** Marks a run finished (or cancelled) and stamps its end time. */
 export const finishEvalRun = async (
   db: WorkbenchDb,

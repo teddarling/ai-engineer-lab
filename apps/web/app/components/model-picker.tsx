@@ -63,11 +63,10 @@ export function ModelPicker(props: {
               <Button
                 size="sm"
                 variant="outline"
-                disabled={row.fit === "too-big"}
                 onClick={() => props.onChoose(row.id)}
                 data-testid="picker-choose"
               >
-                Use
+                {row.fit === "too-big" ? "Why?" : "Use"}
               </Button>
             </div>
             {row.reasons.length ? (

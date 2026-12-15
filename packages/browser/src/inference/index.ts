@@ -1,3 +1,4 @@
+export { listCachedWeights } from "./cached.ts";
 export { listLoadedModels, renderPrompt } from "./render.ts";
 export { createTextRuntime, useLocalOnnxRuntime } from "./runtime.ts";
 export { createModelSwitcher } from "./switch.ts";

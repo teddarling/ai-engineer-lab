@@ -206,6 +206,7 @@ export const ErrorCodeSchema = z.enum([
   "invalid_request",
   "unsupported",
   "load_failed",
+  "download_failed",
   "not_loaded",
   "generate_failed",
 ]);

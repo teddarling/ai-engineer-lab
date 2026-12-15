@@ -3,17 +3,19 @@ import {
   canDownload,
   chooseRuntime,
   findModel,
+  latestTrials,
   modelPack,
   preflight as preflightModel,
   recommendModels,
   REGISTRY,
   STARTER_MODEL_ID,
   toProfile,
+  weightsKey,
   type CapabilityProfile,
   type ModelEntry,
-  type TrialOutcome,
+  type ModelFit,
 } from "@workbench/core/models";
-import { trialLoad } from "@workbench/browser/inference";
+import { listCachedWeights, listLoadedModels, trialLoad } from "@workbench/browser/inference";
 import { CourseBadge } from "@workbench/ui/components/course-badge";
 import { useState } from "react";
 import { useRevalidator } from "react-router";
@@ -29,6 +31,7 @@ import { PreflightPanel } from "~/components/preflight-panel";
 import { courseMeta } from "~/course-meta";
 import { useCourseMode } from "~/course-mode";
 import { getForceWasm, setForceWasm } from "~/force-wasm";
+import { getInferenceClient } from "~/inference-client";
 import { getDb } from "~/database";
 import { disposeTextEngine, getTextEngine } from "~/engines";
 import type { Route } from "./+types/setup";
@@ -41,16 +44,13 @@ export async function clientLoader() {
   // The starter model's newest WebGPU bench turns the estimate into a measurement.
   const saved = await listDeviceProfiles(await getDb());
   const bench = tierBench(saved);
-  // Trial loads (M04), newest first: model|dtype → outcome. Only a trial proves a big model fits.
-  const trials: Record<string, TrialOutcome> = {};
-  for (const row of saved) {
-    const outcome = (row.bench as { kind?: string; outcome?: TrialOutcome }).outcome;
-    const key = `${row.modelId}|${row.dtype}`;
-    if ((row.bench as { kind?: string }).kind === "trial" && outcome && !trials[key])
-      trials[key] = outcome;
-  }
-  return { profile: toProfile({ ...facts, bench }), trials };
+  // M04: what's downloaded, and what a trial load proved. Only a trial proves a big model fits.
+  const known = { cached: await listCachedWeights(REGISTRY), trials: latestTrials(saved) };
+  return { profile: toProfile({ ...facts, bench }), known };
 }
+
+/** After a big download, ask the browser not to evict it when disk space runs low. */
+const keepDownloads = async () => void (await navigator.storage.persist?.());
 
 /** Loads a model through the tab's text engine, passing progress events to the bar. */
 const download =
@@ -63,8 +63,7 @@ const download =
     if (!model) return { ok: false, error: { message: "Unknown model." } };
     const engine = await getTextEngine(model, chooseRuntime(profile, model));
     const loaded = await engine.load((p) => onProgress(p.loaded, p.total));
-    // After the first big download, ask the browser not to evict it when disk space runs low.
-    if (loaded.ok) await navigator.storage.persist?.();
+    if (loaded.ok) await keepDownloads();
     return loaded;
   };
 
@@ -100,7 +99,7 @@ export default function Setup({ loaderData }: Route.ComponentProps) {
   const { on } = useCourseMode();
   const badge = on ? <CourseBadge {...course} /> : null;
   const revalidator = useRevalidator();
-  const { profile, trials } = loaderData;
+  const { profile, known } = loaderData;
 
   const forceWasm = async (next: boolean) => {
     setForceWasm(next);
@@ -119,12 +118,13 @@ export default function Setup({ loaderData }: Route.ComponentProps) {
   const preflight = (item: PackItem) => {
     const model = findModel(item.id);
     if (!model) return { ok: false, reason: "Unknown model." };
-    const check = canDownload(model, item.dtype, profile.storage);
+    const cached = known.cached.has(weightsKey(model.id, item.dtype));
+    const check = canDownload(model, item.dtype, profile.storage, cached);
     return check.ok ? { ok: true } : { ok: false, reason: check.error.message };
   };
 
   // The picker: every text model judged for this device, with reasons.
-  const fits = recommendModels(profile);
+  const fits = recommendModels(profile, REGISTRY, known);
   const [chosen, setChosen] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<{ message: string; onConfirm: () => void } | null>(null);
   const [pickStatus, setPickStatus] = useState<string | null>(null);
@@ -151,6 +151,10 @@ export default function Setup({ loaderData }: Route.ComponentProps) {
         `Loading ${fit.model.label}: ${Math.round((p.loaded / Math.max(p.total, 1)) * 100)}%`,
       ),
     );
+    if (loaded.ok) {
+      await keepDownloads();
+      await revalidator.revalidate(); // it's downloaded now
+    }
     setPickStatus(
       loaded.ok
         ? `${fit.model.label} loaded in ${((performance.now() - started) / 1000).toFixed(1)} s.`
@@ -159,48 +163,68 @@ export default function Setup({ loaderData }: Route.ComponentProps) {
   };
   const [trialing, setTrialing] = useState<string | null>(null);
   const chosenFit = fits.find((f) => f.model.id === chosen);
-  const trialKey = chosenFit?.dtype ? `${chosenFit.model.id}|${chosenFit.dtype}` : "";
-  const check = chosenFit ? preflightModel(chosenFit.model, profile, trials[trialKey]) : null;
-  /** Downloads the model, writes a few tokens, and saves the outcome for this device. */
-  const trial = async () => {
-    if (!chosenFit?.dtype) return;
+  const check = chosenFit ? preflightModel(chosenFit.model, profile, known) : null;
+  /**
+   * Loads the model, writes a few tokens, and saves the outcome for this device. The model
+   * is an argument: the confirm button is created before `chosen` has updated.
+   */
+  const trial = async ({ model, dtype, cached }: ModelFit) => {
+    if (!dtype) return;
     setConfirm(null);
+    setPickStatus(null);
     const device = profile.webgpu.available && !profile.forcedWasm ? "webgpu" : "wasm";
-    const choice = { device, dtype: chosenFit.dtype } as const;
-    const starter = findModel(STARTER_MODEL_ID) as ModelEntry;
-    setTrialing(`Trial load of ${chosenFit.model.label}…`);
+    const choice = { device, dtype } as const;
+    setTrialing(`Trial load of ${model.label}…`);
+    // Go back to what's really loaded. Any other model could mean a download nobody asked for.
+    const live = await listLoadedModels(getInferenceClient());
+    const last = live.ok ? live.value.findLast((k) => k.modelId !== model.id) : undefined;
+    const lastModel = last && findModel(last.modelId);
+    const previous = last && lastModel ? { model: lastModel, choice: last } : undefined;
     const outcome = await trialLoad({
       switchTo: getTextEngine,
-      model: chosenFit.model,
+      model,
       choice,
-      previous: { model: starter, choice: chooseRuntime(profile, starter) },
+      previous,
       onProgress: (loaded, total) =>
         setTrialing(
-          `Downloading ${chosenFit.model.label}: ${(loaded / 1e9).toFixed(2)} of ${(total / 1e9).toFixed(2)} GB`,
+          `${cached ? "Loading" : "Downloading"} ${model.label}: ${(loaded / 1e9).toFixed(2)} of ${(total / 1e9).toFixed(2)} GB`,
         ),
     });
-    await saveDeviceProfile(await getDb(), {
-      id: crypto.randomUUID(),
-      modelId: chosenFit.model.id,
-      ...choice,
-      tokensPerSec: outcome.ok ? outcome.tokensPerSec : 0,
-      bench: { kind: "trial", outcome },
-      profile,
-    });
-    setTrialing(null);
+    if (outcome.ok) await keepDownloads();
+    else if (!previous) await disposeTextEngine();
+    if (!outcome.ok && outcome.downloadFailed) {
+      setPickStatus(`${model.label} didn't download: ${outcome.error} You can try again.`);
+    } else {
+      await saveDeviceProfile(await getDb(), {
+        id: crypto.randomUUID(),
+        modelId: model.id,
+        ...choice,
+        tokensPerSec: outcome.ok ? outcome.tokensPerSec : 0,
+        bench: { kind: "trial", outcome },
+        profile,
+      });
+    }
     await revalidator.revalidate();
+    setTrialing(null);
   };
-  /** Opt-in models show their size and this site's free space first. */
-  const choose = (id: string) => {
-    const fit = fits.find((f) => f.model.id === id);
-    if (!fit?.model.optIn || !fit.bytes) return void useModel(id);
+  /** An opt-in download shows its size and this site's free space first. */
+  const confirmThenTry = (fit: ModelFit) => {
+    if (!fit.model.optIn || fit.cached || !fit.bytes) return void trial(fit);
     const free = Math.max(profile.storage.quotaBytes - profile.storage.usageBytes, 0);
-    setChosen(id);
     setConfirm({
       message: `${fit.model.label} is a ${(fit.bytes / 1e9).toFixed(2)} GB download. This site can store ${(free / 1e9).toFixed(1)} GB more. It can take a long time, and it uses that much disk until you clear it.`,
       // Confirming downloads it as a trial load: the only real test that it fits.
-      onConfirm: () => void trial(),
+      onConfirm: () => void trial(fit),
     });
+  };
+  const choose = (id: string) => {
+    const fit = fits.find((f) => f.model.id === id);
+    if (!fit || trialing) return;
+    setChosen(id);
+    setConfirm(null);
+    if (fit.fit === "too-big") return; // only show preflight's reasons
+    if (fit.model.optIn && !fit.cached) confirmThenTry(fit);
+    else void useModel(id);
   };
 
   return (
@@ -268,7 +292,11 @@ export default function Setup({ loaderData }: Route.ComponentProps) {
         model={chosenFit?.model.label ?? null}
         status={check?.status ?? null}
         reasons={check?.reasons ?? []}
-        onTrial={() => void trial()}
+        canTry={check?.canTry ?? false}
+        onTrial={() => chosenFit && confirmThenTry(chosenFit)}
+        referenceTo={
+          chosenFit?.model.optIn && check?.status === "block" ? "/labs/04-model-ladder" : null
+        }
         trialing={trialing}
         badge={badge}
       />

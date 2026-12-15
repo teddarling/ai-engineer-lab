@@ -1,6 +1,7 @@
 import { runBench, type BenchReport } from "@workbench/core/engine";
 import {
   STARTER_MODEL_ID,
+  withoutTrials,
   type BenchResult,
   type CapabilityProfile,
   type ModelEntry,
@@ -23,7 +24,7 @@ export interface SavedBench extends BenchReport {
  * tier, and neither must a slow experiment like q8 (the lab shows q8 is slow on WebGPU).
  */
 export const tierBench = (saved: readonly DeviceProfileRow[]): BenchResult | undefined => {
-  const [latest] = saved
+  const [latest] = withoutTrials(saved)
     .filter((p) => p.device === "webgpu" && p.modelId === STARTER_MODEL_ID)
     .toSorted((a, b) => b.tokensPerSec - a.tokensPerSec);
   return latest

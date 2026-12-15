@@ -7,6 +7,7 @@ import {
   type Device,
   type Dtype,
   type ModelEntry,
+  withoutTrials,
 } from "@workbench/core/models";
 import { listDeviceProfiles } from "@workbench/db";
 import { CourseBadge } from "@workbench/ui/components/course-badge";
@@ -49,7 +50,7 @@ export async function clientLoader() {
     ...facts,
     bench: tierBench(saved),
   });
-  const rows: BenchRow[] = saved.flatMap((p) => {
+  const rows: BenchRow[] = withoutTrials(saved).flatMap((p) => {
     const bench = p.bench as SavedBench;
     const run = medianRun(bench);
     if (!run) return [];
