@@ -1,0 +1,9 @@
+{
+  "machine": "Older Windows laptop, 8 GB RAM",
+  "tier": "W",
+  "recorded": "not recorded",
+  "datasetId": "briefs-golden@1",
+  "datasetHash": "29aeaa02",
+  "note": "Not recorded yet, so there are no numbers for it. It's under the course minimum: only WASM reference runs are expected.",
+  "runs": []
+}

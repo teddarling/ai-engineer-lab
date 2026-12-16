@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { placeLabels } from "./chart-labels.ts";
 import { Panel } from "./panel";
 
 /** One dot: a leaderboard row. */
@@ -30,18 +31,11 @@ export function QualitySpeedChart(props: {
     ((Math.log10(Math.max(seconds, 0.01)) - low) / (high - low)) * (W - PAD.left - PAD.right);
   const y = (rate: number) => H - PAD.bottom - rate * (H - PAD.top - PAD.bottom);
 
-  // Dots often share a spot (many runs pass everything): stack their numbers upward.
-  const placed: { x: number; y: number }[] = [];
-  const marks = props.dots
+  const spots = props.dots
     .toSorted((a, b) => a.seconds - b.seconds)
-    .map((dot) => {
-      const at = { x: x(dot.seconds), y: y(dot.passRate) };
-      const lane = placed.filter(
-        (p) => Math.abs(p.x - at.x) < 16 && Math.abs(p.y - at.y) < 10,
-      ).length;
-      placed.push(at);
-      return { dot, ...at, labelY: at.y - 7 - lane * 11 };
-    });
+    .map((dot) => ({ dot, text: String(dot.n), x: x(dot.seconds), y: y(dot.passRate) }));
+  const labels = placeLabels(spots, H - PAD.bottom);
+  const marks = spots.map((spot, i) => ({ ...spot, label: labels[i]! }));
   return (
     <Panel
       title="Quality vs speed"
@@ -93,7 +87,7 @@ export function QualitySpeedChart(props: {
         >
           median seconds per case (log scale)
         </text>
-        {marks.map(({ dot, x: cx, y: cy, labelY }) => (
+        {marks.map(({ dot, x: cx, y: cy, label }) => (
           <g key={dot.id}>
             <title>{`${dot.n}. ${dot.label}: ${Math.round(dot.passRate * 100)}%, ${dot.seconds.toFixed(1)} s`}</title>
             <circle
@@ -104,8 +98,8 @@ export function QualitySpeedChart(props: {
               data-testid="chart-dot"
             />
             <text
-              x={cx}
-              y={labelY}
+              x={label.x}
+              y={label.y}
               textAnchor="middle"
               className="fill-foreground font-mono text-[10px]"
             >

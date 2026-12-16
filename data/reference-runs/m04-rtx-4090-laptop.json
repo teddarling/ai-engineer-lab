@@ -1,0 +1,9 @@
+{
+  "machine": "Windows laptop, RTX 4090 16 GB, 32 GB RAM",
+  "tier": "G2",
+  "recorded": "not recorded",
+  "datasetId": "briefs-golden@1",
+  "datasetHash": "29aeaa02",
+  "note": "Not recorded yet, so there are no numbers for it. It's the discrete-GPU machine: G2 by its VRAM.",
+  "runs": []
+}

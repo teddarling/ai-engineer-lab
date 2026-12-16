@@ -1,0 +1,9 @@
+{
+  "machine": "2015 MacBook Pro",
+  "tier": "W",
+  "recorded": "not recorded",
+  "datasetId": "briefs-golden@1",
+  "datasetHash": "29aeaa02",
+  "note": "Not recorded yet, so there are no numbers for it. It would be a WASM reference, if it still runs current Chrome.",
+  "runs": []
+}

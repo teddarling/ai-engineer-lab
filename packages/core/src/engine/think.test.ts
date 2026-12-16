@@ -97,6 +97,17 @@ describe("splitThinking when the prompt opened the block", async () => {
     expect(streamPrefix("<|im_start|>assistant\n")).toBe("");
   });
 
+  it("a constrained reply is all answer, even when the template opened the block", () => {
+    // Found recording Lab 04's reference runs: Qwen3 4B Thinking + constrained was 0/15.
+    const prompt = `<|im_start|>assistant\n<think>\n`;
+    const opened = promptOpensThinking(prompt, { constrained: true });
+    expect(splitThinking(['{"hook":"Hi"}'], { opened })).toMatchObject({
+      thinking: "",
+      answer: '{"hook":"Hi"}',
+    });
+    expect(streamPrefix(prompt, { constrained: true })).toBe("");
+  });
+
   it("countReasoning counts up to </think> from the first token when opened", () => {
     const tags = { open: 151667, close: 151668 };
     expect(countReasoning(closed.ids, tags)).toBe(0); // the bug: no opening tag in the ids
