@@ -1,6 +1,7 @@
 import { detectCapabilities } from "@workbench/browser/capabilities";
 import { deleteCachedWeights, listCachedWeights } from "@workbench/browser/inference";
 import {
+  DEFAULT_LOCAL_WEIGHTS,
   findModel,
   latestTrials,
   ModelPriceFileSchema,
@@ -40,6 +41,7 @@ import type { Strategy } from "~/features/draft/strategies";
 import { runVariant, thinksInRun, variantLabel } from "~/features/evals/variant";
 import { casesFor, GOLDEN_HASH } from "~/features/leaderboard/cases";
 import { jobKey, secondsLeft, type Job } from "~/features/leaderboard/queue";
+import { LocalWeightsBar } from "~/features/leaderboard/local-weights";
 import { importBundledRuns } from "~/features/leaderboard/reference-data";
 import { SCRIPTED_DEVICE } from "~/features/leaderboard/run-job";
 import { Field, SettingsBar, type LabSettings } from "~/features/leaderboard/settings";
@@ -105,6 +107,7 @@ export default function Lab04({ loaderData }: Route.ComponentProps) {
   });
   const [scorer, setScorer] = useState("schemaValid");
   const [priceId, setPriceId] = useState("");
+  const [localWeights, setLocalWeights] = useState(DEFAULT_LOCAL_WEIGHTS);
   const [sort, setSort] = useState<BoardSort>(DEFAULT_SORT);
   const [pair, setPair] = useState<{ a: string | null; b: string | null }>({ a: null, b: null });
 
@@ -127,7 +130,7 @@ export default function Lab04({ loaderData }: Route.ComponentProps) {
   const board = boards[settings.cases];
 
   const price = PRICES.find((p) => p.id === priceId);
-  const views = board.map((r) => toRowView(r, price));
+  const views = board.map((r) => toRowView(r, price, localWeights));
   const ordered = inOrder(views, !price && sort.id === "cost" ? DEFAULT_SORT : sort);
   const dots = ordered.flatMap((r, i) => (r.otherDataset ? [] : [{ ...r, n: i + 1 }]));
   const { a, b } = pair;
@@ -293,6 +296,7 @@ export default function Lab04({ loaderData }: Route.ComponentProps) {
                 </select>
               </Field>
             </div>
+            <LocalWeightsBar weights={localWeights} onChange={setLocalWeights} />
             <p className="text-xs text-muted-foreground">
               {settings.cases === "smoke" ? "The smoke subset" : "Every golden brief"}. A case
               passes only if every repeat did. Compare tokens per pass, not raw tokens, across model

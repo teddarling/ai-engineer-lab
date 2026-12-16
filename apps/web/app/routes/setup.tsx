@@ -12,6 +12,7 @@ import {
   STARTER_MODEL_ID,
   toProfile,
   weightsKey,
+  withMeasuredDefault,
   type CapabilityProfile,
   type ModelEntry,
   type ModelFit,
@@ -31,6 +32,7 @@ import { ModelPicker, type PickerRow } from "~/components/model-picker";
 import { PreflightPanel } from "~/components/preflight-panel";
 import { courseMeta } from "~/course-meta";
 import { useCourseMode } from "~/course-mode";
+import { measuredRows } from "~/features/leaderboard/measured";
 import { getForceWasm, setForceWasm } from "~/force-wasm";
 import { getInferenceClient } from "~/inference-client";
 import { getDb } from "~/database";
@@ -47,7 +49,11 @@ export async function clientLoader() {
   const bench = tierBench(saved);
   // M04: what's downloaded, and what a trial load proved. Only a trial proves a big model fits.
   const known = { cached: await listCachedWeights(REGISTRY), trials: latestTrials(saved) };
-  return { profile: toProfile({ ...facts, bench }), known };
+  return {
+    profile: toProfile({ ...facts, bench }),
+    known,
+    measured: await measuredRows(await getDb()),
+  };
 }
 
 /** After a big download, ask the browser not to evict it when disk space runs low. */
@@ -100,7 +106,7 @@ export default function Setup({ loaderData }: Route.ComponentProps) {
   const { on } = useCourseMode();
   const badge = on ? <CourseBadge {...course} /> : null;
   const revalidator = useRevalidator();
-  const { profile, known } = loaderData;
+  const { profile, known, measured } = loaderData;
 
   const forceWasm = async (next: boolean) => {
     setForceWasm(next);
@@ -125,7 +131,11 @@ export default function Setup({ loaderData }: Route.ComponentProps) {
   };
 
   // The picker: every text model judged for this device, with reasons.
-  const fits = recommendModels(profile, REGISTRY, known);
+  const fits = withMeasuredDefault(
+    recommendModels(profile, REGISTRY, known),
+    measured,
+    profile.webgpu.available && !profile.forcedWasm ? "webgpu" : "wasm",
+  );
   const [chosen, setChosen] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<{ message: string; onConfirm: () => void } | null>(null);
   const [pickStatus, setPickStatus] = useState<string | null>(null);

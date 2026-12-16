@@ -7,3 +7,5 @@ export * from "./choose.ts";
 export * from "./prices.ts";
 export * from "./picker.ts";
 export * from "./trials.ts";
+export * from "./local-cost.ts";
+export * from "./measured-default.ts";

@@ -25,6 +25,7 @@ export interface LeaderboardRowView {
   readonly coldLoadMs: number | null;
   readonly warmLoadMs: number | null;
   readonly bytes: number | null;
+  readonly localCost: number | null;
   readonly cost: number | null;
 }
 
@@ -64,6 +65,13 @@ const COLUMNS: readonly Column[] = [
   { id: "cold", label: "Cold load", value: (r) => r.coldLoadMs, show: secs, best: "asc" },
   { id: "warm", label: "Warm load", value: (r) => r.warmLoadMs, show: secs, best: "asc" },
   { id: "size", label: "Weights", value: (r) => r.bytes, show: formatBytes, best: "asc" },
+  {
+    id: "local",
+    label: "Local cost",
+    value: (r) => r.localCost,
+    show: (v) => v.toFixed(1),
+    best: "asc",
+  },
 ];
 const COST: Column = {
   id: "cost",

@@ -2,8 +2,10 @@ import {
   chooseRuntime,
   estimateCost,
   findModel,
+  localCost,
   type CapabilityProfile,
   type Dtype,
+  type LocalCostWeights,
   type ModelEntry,
   type ModelPrice,
 } from "@workbench/core/models";
@@ -42,7 +44,11 @@ export const rowFor = (
 };
 
 /** A board row as the table shows it. */
-export const toRowView = (row: BoardRow, price: ModelPrice | undefined): LeaderboardRowView => {
+export const toRowView = (
+  row: BoardRow,
+  price: ModelPrice | undefined,
+  localWeights: LocalCostWeights,
+): LeaderboardRowView => {
   const model = findModel(row.model);
   const reference = row.source === "reference";
   const where = [
@@ -54,6 +60,7 @@ export const toRowView = (row: BoardRow, price: ModelPrice | undefined): Leaderb
     inputTokens: row.meanInputTokens * 1000,
     outputTokens: row.meanOutputTokens * 1000,
   };
+  const bytes = model?.dtypes[row.dtype as Dtype] ?? null;
   return {
     id: row.id,
     label: `${model?.label ?? row.model} · ${variantLabel(row.variant)}`,
@@ -72,7 +79,11 @@ export const toRowView = (row: BoardRow, price: ModelPrice | undefined): Leaderb
     tokensPerPass: row.tokensPerPass,
     coldLoadMs: row.coldLoadMs,
     warmLoadMs: row.warmLoadMs,
-    bytes: model?.dtypes[row.dtype as Dtype] ?? null,
+    bytes,
+    localCost: localCost(
+      { secondsPerCase: row.medianMs / 1000, bytes, loadMs: row.warmLoadMs },
+      localWeights,
+    ),
     cost: price ? estimateCost(thousand, price).usd : null,
   };
 };
