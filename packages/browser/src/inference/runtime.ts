@@ -200,7 +200,8 @@ export const createTextRuntime = (): TextRuntime => {
       // Stream text in batches of about 16 ms (one frame), not one message per token,
       // so the main thread isn't flooded. The streamer decodes the text, which keeps
       // multi-byte characters and emoji whole.
-      let pending = message.stream ? streamPrefix(prompt) : "";
+      const constrained = constraint !== undefined;
+      let pending = message.stream ? streamPrefix(prompt, { constrained }) : "";
       let timer: ReturnType<typeof setTimeout> | undefined;
       let lastFlush = performance.now();
       const flush = () => {
@@ -258,7 +259,7 @@ export const createTextRuntime = (): TextRuntime => {
       const [decoded = ""] = tokenizer.batch_decode(generated, { skip_special_tokens: true });
       // Thinking is split from the answer, and its tokens are counted from the IDs.
       // A template that opens <think> itself (Qwen3 4B Thinking) means the reply starts mid-thought.
-      const opened = promptOpensThinking(prompt);
+      const opened = promptOpensThinking(prompt, { constrained });
       // gpt-oss marks reasoning with special tokens (channels), so read those from a second decode.
       const [raw = ""] = tokenizer.batch_decode(generated, { skip_special_tokens: false });
       const harmony = splitHarmony(raw);

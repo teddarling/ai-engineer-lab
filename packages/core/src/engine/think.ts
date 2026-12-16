@@ -84,15 +84,24 @@ export const finishThinking = (state: ThinkState): ThinkState =>
  * Some templates open the think block themselves, at the end of the prompt (Qwen3 4B
  * Thinking ends its prompt with "<think>\n"). Then the reply starts mid-thought, with no
  * opening tag to find, and the parser has to start inside the block.
+ *
+ * Except under a constraint: it applies from the first token, so the reply is all answer,
+ * whatever the prompt opened.
  */
-export const promptOpensThinking = (prompt: string): boolean => prompt.trimEnd().endsWith(OPEN);
+export const promptOpensThinking = (
+  prompt: string,
+  opts: { readonly constrained?: boolean } = {},
+): boolean => !opts.constrained && prompt.trimEnd().endsWith(OPEN);
 
 /**
  * What a stream sends before the first token. When the prompt opened the think block, the
  * reply has no opening tag and the stream's reader never sees the prompt, so the stream
  * supplies the tag and thinkStep works unchanged.
  */
-export const streamPrefix = (prompt: string): string => (promptOpensThinking(prompt) ? OPEN : "");
+export const streamPrefix = (
+  prompt: string,
+  opts: { readonly constrained?: boolean } = {},
+): string => (promptOpensThinking(prompt, opts) ? OPEN : "");
 
 /** Splits a whole list of chunks. `opened`: the prompt already opened the think block. */
 export const splitThinking = (
