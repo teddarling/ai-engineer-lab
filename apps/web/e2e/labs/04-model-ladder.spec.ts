@@ -18,6 +18,7 @@ test("lab 04: reference runs fill the board, a run joins it, and its export impo
   const references = await rows.count();
   await expect(page.locator('[data-testid=board-row][data-source="local"]')).toHaveCount(0);
   await expect(page.getByTestId("chart-dot")).toHaveCount(references);
+  await expect(page.getByTestId("unrecorded")).toHaveCount(3);
   await expect(page.getByTestId("reference-problem")).toHaveCount(0);
 
   await page.getByTestId("board-price").selectOption({ index: 1 });
